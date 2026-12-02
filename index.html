@@ -701,8 +701,10 @@ const validateCat = f => {
 // ── DB ────────────────────────────────────────────────────────────────────────
 const loadQ = async () => {
   try {
+    await loadTomb(SKEY);
     const r = await db.get(SKEY);
     var arr = r ? JSON.parse(r.value) : [];
+    var t = _tomb[SKEY]; if(t) arr = arr.filter(function(q){ return !(q && q.id && t[q.id]); });
     setSyncBase(SKEY, arr);
     return arr;
   } catch {
@@ -714,18 +716,24 @@ const loadQ = async () => {
 // Sirve para distinguir un BORRADO local (estaba en base y ya no está) de un
 // AGREGADO por otro dispositivo (está en la nube pero nunca estuvo en base).
 var _syncBase = {};
+// "Tombstones": ids borrados a propósito (por colección). Se guardan en la nube y
+// se sincronizan, para que un borrado NO reviva aunque otro dispositivo todavía lo tenga.
+var _tomb = {};
 function _idset(arr){ var s = {}; (arr || []).forEach(function(it){ if(it && it.id) s[it.id] = 1; }); return s; }
 function setSyncBase(key, arr){ _syncBase[key] = _idset(arr); }
-// Une localArr con la nube. Por defecto respeta borrados locales (allowDel!==false).
-// Si allowDel===false, es UNIÓN pura: nunca descarta nada de la nube (evita que un
-// merge borre por error un ítem que otro dispositivo tenía).
+async function loadTomb(key){ try{ var r=await sbGet(key+'-tomb'); var arr=Array.isArray(r)?r:(typeof r==='string'?(JSON.parse(r)||[]):[]); if(Array.isArray(arr)){ var s={}; arr.forEach(function(id){ if(id) s[id]=1; }); _tomb[key]=Object.assign(_tomb[key]||{}, s); } }catch(e){} }
+function addTomb(key, id){ if(!id) return; _tomb[key]=_tomb[key]||{}; _tomb[key][id]=1; (async function(){ try{ var r=await sbGet(key+'-tomb'); var arr=Array.isArray(r)?r.slice():(typeof r==='string'?(JSON.parse(r)||[]):[]); if(!Array.isArray(arr)) arr=[]; Object.keys(_tomb[key]).forEach(function(x){ if(arr.indexOf(x)<0) arr.push(x); }); await sbSet(key+'-tomb', arr); }catch(e){} })(); }
+// Une localArr con la nube. allowDel!==false respeta borrados locales por "base";
+// y SIEMPRE excluye lo que esté en tombstones (borrado a propósito → no revive).
 function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel){
   var base = _syncBase[baseKey] || null;
+  var tomb = _tomb[baseKey] || null;
   var out = [], seen = {};
-  (localArr || []).forEach(function(it){ if(it && it.id) seen[it.id] = 1; out.push(it); });
+  (localArr || []).forEach(function(it){ if(it && it.id){ if(tomb && tomb[it.id]) return; seen[it.id] = 1; out.push(it); } });
   (cloudArr || []).forEach(function(it){
     if(!it || !it.id || seen[it.id]) return;
-    if(allowDel!==false && base && base[it.id]) return; // borrado local intencional → no lo revivimos
+    if(tomb && tomb[it.id]) return;                     // borrado a propósito → no revivir
+    if(allowDel!==false && base && base[it.id]) return; // borrado local intencional → no revivir
     out.push(it);                                        // en la nube y no local → lo sumamos
   });
   _syncBase[baseKey] = _idset(out);
@@ -8486,6 +8494,7 @@ function App() {
     if (!confirm(msg)) return;
     var nl = cur.filter(function(q){ return q.id!==id; });
     if(orig){ nl = nl.map(function(q){ if(q.id===orig.id){ var c=Object.assign({},q,{status:'espera'}); delete c.recotizadoPor; return c; } return q; }); }
+    addTomb(SKEY, id);          // marca el borrado para que no reviva (ni acá ni en otro dispositivo)
     await persist(nl, true);   // borrado explícito: sí propaga la baja
   }, [quotesRef, persist]);
   const handleDuplicate = useCallback(async function(orig) {
@@ -9974,26 +9983,25 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
                   React.createElement('select',{value:repAno,onChange:function(e){setRepAno(e.target.value);},style:{border:'1px solid #E2E8F0',borderRadius:6,padding:'4px 6px',fontSize:12,cursor:'pointer'}}, anosR.map(function(a){ return React.createElement('option',{key:a,value:a}, a); }))
                 )
               ),
-              React.createElement('div',{style:{fontSize:11,color:'#94A3B8',marginBottom:10}},'De los ingresos de mano de obra del mes se restan sueldos y gastos/inversiones (sin materiales ni compras para clientes). Lo que queda se reparte.'),
+              React.createElement('div',{style:{fontSize:11,color:'#94A3B8',marginBottom:10}},'De los ingresos de mano de obra se restan los sueldos de los empleados y los gastos/inversiones (sin materiales ni compras para clientes). Cada socio se lleva su sueldo real del mes, y lo que sobra va a la caja de Electro BC.'),
               rowR('Ingresos de mano de obra', fM2(ingMO), '#166534'),
               rowR('− Sueldos de empleados (sin socios)', fM2(sueldosEmp), '#B91C1C'),
               rowR('− Gastos / inversiones', fM2(gastos), '#B91C1C'),
-              rowR('= Excedente a repartir', fM2(excedente), excedente>=0?NAVY:'#B91C1C', true),
+              rowR('= Disponible (antes de socios)', fM2(excedente), excedente>=0?NAVY:'#B91C1C', true),
               React.createElement('div',{style:{display:'flex',gap:8,flexWrap:'wrap',marginTop:10,marginBottom:4,alignItems:'center'}},
                 React.createElement('span',{style:{fontSize:11,fontWeight:700,color:'#94A3B8',textTransform:'uppercase'}},'Socios:'),
                 [['fedeId','Fede'],['guilleId','Guille']].map(function(s){ return React.createElement('label',{key:s[0],style:{display:'inline-flex',alignItems:'center',gap:4,fontSize:11,color:'#475569'}}, s[1]+' =', React.createElement('select',{value:reparto[s[0]]||'',onChange:function(e){ var nr=Object.assign({},reparto); nr[s[0]]=e.target.value; setReparto(nr); db.set('ebc-reparto-v1', JSON.stringify(nr)); },style:{border:'1px solid #E2E8F0',borderRadius:6,padding:'3px 6px',fontSize:11,cursor:'pointer'}}, React.createElement('option',{value:''},'—'), (personas||[]).slice().sort(function(a,b){return (a.nombre||'').localeCompare(b.nombre||'');}).map(function(p){ return React.createElement('option',{key:p.id,value:p.id}, p.nombre); }))); })
               ),
-              React.createElement('div',{style:{fontSize:10,color:'#94A3B8',marginBottom:8}},'A cada socio se le suma su propio sueldo del mes + su parte del excedente. Por eso su sueldo no se resta como costo.'),
-              React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:8}},
-                [{k:'fede',l:'Fede',sueldo:sueldoFede},{k:'guille',l:'Guille',sueldo:sueldoGuille},{k:'caja',l:'Caja Electro BC',sueldo:0}].map(function(o){ var rep=part(reparto[o.k]); var tk=o.sueldo+rep; return React.createElement('div',{key:o.k,style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,background:'#F8FAFC',border:'1px solid #E2E8F0',borderRadius:8,padding:'8px 10px'}},
-                  React.createElement('div',{style:{display:'flex',alignItems:'center',gap:6}}, React.createElement('span',{style:{fontSize:12,fontWeight:700,color:NAVY,minWidth:54}}, o.l), React.createElement('input',{type:'number',min:'0',value:reparto[o.k],onChange:function(e){ var nr=Object.assign({},reparto); nr[o.k]=e.target.value; setReparto(nr); },onBlur:function(){ db.set('ebc-reparto-v1', JSON.stringify(reparto)); },style:pInp}), React.createElement('span',{style:{fontSize:11,color:'#94A3B8'}},'%')),
-                  React.createElement('div',{style:{textAlign:'right'}},
-                    React.createElement('div',{style:{fontSize:15,fontWeight:800,color:NAVY,fontFamily:"'Oswald',system-ui"}}, fM2(tk)),
-                    o.sueldo>0 ? React.createElement('div',{style:{fontSize:9,color:'#94A3B8'}}, 'sueldo '+fM2(o.sueldo)+' + reparto '+fM2(rep)) : null
-                  )
-                ); })
-              ),
-              Math.abs(sumPct-100)>0.5 ? React.createElement('div',{style:{fontSize:10,color:'#B45309',marginTop:6}},'Los % suman '+Math.round(sumPct)+'% (se reparte proporcional). Para que sea exacto, que sumen 100%.') : null
+              React.createElement('div',{style:{fontSize:10,color:'#94A3B8',marginBottom:8}},'Cada socio se lleva lo que efectivamente cobró de sueldo (desde Personal). Lo que queda después de los socios va a la caja.'),
+              (function(){
+                var cajaV = excedente - sueldoFede - sueldoGuille;
+                return React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:8}},
+                  [{l:'Fede',v:sueldoFede,sub:'lo que cobró'},{l:'Guille',v:sueldoGuille,sub:'lo que cobró'},{l:'Caja Electro BC',v:cajaV,sub:'lo que queda'}].map(function(o){ return React.createElement('div',{key:o.l,style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,background:'#F8FAFC',border:'1px solid #E2E8F0',borderRadius:8,padding:'8px 10px'}},
+                    React.createElement('div',null, React.createElement('div',{style:{fontSize:12,fontWeight:700,color:NAVY}}, o.l), React.createElement('div',{style:{fontSize:10,color:'#94A3B8'}}, o.sub)),
+                    React.createElement('span',{style:{fontSize:16,fontWeight:800,color:(o.v>=0?NAVY:'#B91C1C'),fontFamily:"'Oswald',system-ui"}}, fM2(o.v))
+                  ); })
+                );
+              })()
             );
           })(),
           (function(){
