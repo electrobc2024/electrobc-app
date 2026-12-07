@@ -6648,6 +6648,7 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
                     React.createElement('span',{style:{fontSize:16,fontWeight:700,color:NAVY}}, p.nombre||'(sin nombre)'),
                     React.createElement('span',{style:{fontSize:11,fontWeight:700,color:est.fg,background:est.bg,border:'1px solid '+est.br,borderRadius:20,padding:'2px 9px'}}, est.label),
                     esTer? React.createElement('span',{style:{fontSize:11,fontWeight:700,color:'#6D28D9',background:'#F5F3FF',border:'1px solid #C4B5FD',borderRadius:20,padding:'2px 9px'}}, '📄 De terceros'):null,
+                    p.origen==='web'? React.createElement('span',{style:{fontSize:11,fontWeight:700,color:'#0F766E',background:'#F0FDFA',border:'1px solid #5EEAD4',borderRadius:20,padding:'2px 9px'}}, '🌐 Desde la web'):null,
                     (Array.isArray(p.tipoTrabajo)?p.tipoTrabajo:[]).map(function(t){ var m=TT_META[t]; if(!m) return null; return React.createElement('span',{key:t,style:{fontSize:11,fontWeight:700,color:m.fg,background:m.bg,border:'1px solid '+m.br,borderRadius:20,padding:'2px 9px'}}, m.i+' '+m.l); })
                   ),
                   p.direccion? React.createElement('div',{style:{fontSize:12,color:'#475569',marginTop:5}}, '📍 '+p.direccion):null,
@@ -8243,12 +8244,49 @@ function App() {
   };
   const [pedidos, setPedidos] = useState([]);
   React.useEffect(function(){
-    loadPedidos().then(function(val){ if (Array.isArray(val)) setPedidos(val); }).catch(function(){});
+    loadPedidos().then(function(val){ if (Array.isArray(val)) setPedidos(val); setPedLoaded(true); }).catch(function(){ setPedLoaded(true); });
   }, []);
   const handlePedidos = async (list) => {
     setPedidos(list);
     savePedidos(list).catch(()=>{});
   };
+  // ── Pedidos que llegan desde el formulario de la web (filas ebc-webped-*) ──
+  // La web guarda cada pedido en su propia fila; acá se suman a "Por cotizar" y la fila se borra.
+  const pedidosRef = React.useRef([]);
+  pedidosRef.current = pedidos;
+  const [pedLoaded, setPedLoaded] = useState(false);
+  React.useEffect(function(){
+    if(!pedLoaded) return;
+    var stop=false, busy=false;
+    async function importarWeb(){
+      if(busy||stop) return; busy=true;
+      try{
+        var r=await fetch(SB_URL+'/rest/v1/ebc_data?key=like.'+encodeURIComponent(sbKey('ebc-webped-'))+'*&select=key,value',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+        var rows=await r.json();
+        if(stop||!Array.isArray(rows)||!rows.length){ busy=false; return; }
+        var cur=pedidosRef.current||[]; var have={}; cur.forEach(function(p){ if(p&&p.id) have[p.id]=1; });
+        var tomb=_tomb[PDKEY]||{}; var nuevos=[], listos=[];
+        rows.forEach(function(row){
+          var v=row.value; if(typeof v==='string'){ try{ v=JSON.parse(v); }catch(e){ v=null; } }
+          if(!v||typeof v!=='object'||!v.id){ return; }
+          var id=String(v.id).slice(0,40);
+          if(have[id]||tomb[id]){ listos.push(row.key); return; }
+          var cut=function(x,n){ return String(x==null?'':x).slice(0,n); };
+          var tt=(Array.isArray(v.tipoTrabajo)?v.tipoTrabajo:[]).filter(function(t){ return TIPOS_TRABAJO.indexOf(t)>=0; });
+          nuevos.push(Object.assign(mkPedido(), {id:id, tipo:'visita', origen:'web', nombre:cut(v.nombre,120), celular:cut(v.celular,40), direccion:cut(v.direccion,200), descripcion:cut(v.descripcion,2000), tipoTrabajo:tt, estado:'por_visitar', fecha:cut(v.fecha,40)||new Date().toISOString(), autor:'Web'}));
+          have[id]=1; listos.push(row.key);
+        });
+        if(nuevos.length){ var lista=nuevos.concat(pedidosRef.current||[]); setPedidos(lista); pedidosRef.current=lista; await savePedidos(lista); }
+        listos.forEach(function(k){ fetch(SB_URL+'/rest/v1/ebc_data?key=eq.'+encodeURIComponent(k),{method:'DELETE',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}}).catch(function(){}); });
+      }catch(e){}
+      busy=false;
+    }
+    importarWeb();
+    var t=setInterval(importarWeb, 60000);
+    var onF=function(){ importarWeb(); };
+    window.addEventListener('focus', onF);
+    return function(){ stop=true; clearInterval(t); window.removeEventListener('focus', onF); };
+  }, [pedLoaded]);
   const patchPedido = (id, patch) => { handlePedidos((pedidos||[]).map(function(p){ return p.id===id ? Object.assign({}, p, patch) : p; })); };
   const pedidoAPresupuesto = (pd) => {
     var cur = quotesRef.current || [];
