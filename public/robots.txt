@@ -1,3 +1,2 @@
 User-agent: *
-Disallow: /portal-presupuestos.html
 Sitemap: https://electrobc.com.ar/sitemap.xml
