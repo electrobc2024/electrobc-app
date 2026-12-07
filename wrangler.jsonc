@@ -1,0 +1,9 @@
+{
+  // Web pública de Electro BC. Cloudflare la publica sola en cada push a la rama "web".
+  "name": "electrobc",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}
