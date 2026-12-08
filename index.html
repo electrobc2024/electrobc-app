@@ -306,6 +306,27 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-trk-more{background:none;border:1px solid var(--ln);border-radius:99px;padding:3px 9px;font:inherit;font-size:13px;line-height:1;color:var(--mut);cursor:pointer}
 .ebc-trk-more.on{border-color:var(--ink);color:var(--ink)}
 .ebc-trk-menu{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:4px}
+.ebc-pg{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;position:sticky;left:0;max-width:calc(100vw - 48px);box-sizing:border-box}
+.ebc-pg-tr td{padding:0!important;border-top:1px solid var(--ln,#E5E5E3);background:var(--bgw,#fff)}
+.ebc-pg-n{font-size:12px;color:var(--mut,#6B6B68)}
+.ebc-pg-b{display:flex;gap:4px;align-items:center}
+.ebc-pg-b button{min-width:32px;height:32px;padding:0 8px;border-radius:999px;border:1px solid var(--ln,#E5E5E3);background:var(--bgw,#fff);color:var(--ink,#151514);font:inherit;font-size:13px;cursor:pointer}
+.ebc-pg-b button.on{background:var(--ink,#151514);color:var(--bgw,#fff);border-color:var(--ink,#151514);font-weight:600}
+.ebc-pg-b button:disabled{opacity:.35;cursor:default}
+.ebc-pg-e{padding:0 4px;color:var(--mut,#6B6B68)}
+.ebc-trk-cards .ebc-pg{max-width:none;padding:14px 0}
+.ebc-ay{margin-top:14px;max-width:640px;border:1px solid var(--ln,#E5E5E3);border-radius:14px;padding:14px 16px 12px;background:var(--bgw,#fff)}
+.ebc-ay-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ebc-ay-x{border:0;background:none;color:var(--mut,#6B6B68);font-size:14px;cursor:pointer;padding:4px}
+.ebc-ay ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ebc-ay li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;color:var(--ink,#151514)}
+.ebc-ay li .n{flex:0 0 22px;height:22px;border-radius:999px;border:1px solid var(--ink,#151514);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;margin-top:-1px}
+.ebc-ay li b{font-weight:600}
+.ebc-ay-f{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mut,#6B6B68)}
+.ebc-ay-ok{border:0;border-radius:999px;background:var(--ink,#151514);color:var(--bgw,#fff);font:inherit;font-size:13px;font-weight:600;padding:8px 16px;cursor:pointer}
+.ebc-ay-abrir{margin-top:10px;display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;color:var(--mut,#6B6B68);font:inherit;font-size:13px;cursor:pointer}
+.ebc-ay-abrir:hover{color:var(--ink,#151514)}
+.ebc-ay-abrir .q{width:20px;height:20px;border-radius:999px;border:1px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
 .ebc-trk-cards{display:flex;flex-direction:column}
 .ebc-trk-card{padding:16px 2px;border-bottom:1px solid var(--ln)}
 .ebc-trk-card .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -1724,12 +1745,59 @@ const _ebcSplitTitle = (t) => {
   if(j<0) return React.createElement("b",null,x);
   return React.createElement(React.Fragment,null,x.slice(0,j+1),React.createElement("b",null,x.slice(j+1)));
 };
+
+var _ebcPgS={};
+function ebcPgSize(){ return (typeof window!=='undefined'&&window.innerWidth<700)?15:25; }
+function ebcPg(k,list){ list=list||[]; var n=list.length, st=_ebcPgS[k]||(_ebcPgS[k]={p:0,n:n}); if(st.n!==n){ st.p=0; st.n=n; } var sz=ebcPgSize(), pages=Math.max(1,Math.ceil(n/sz)); if(st.p>=pages) st.p=pages-1; return n>sz?list.slice(st.p*sz,st.p*sz+sz):list; }
+function _ebcPgGo(k,p,el){ var st=_ebcPgS[k]; if(!st) return; st.p=p; window.dispatchEvent(new Event('ebc-pg')); var t=el&&el.closest&&el.closest('.ebc-pg-scope,table,.ebc-trk-cards'); var w=t&&t.closest('.ebc-tw,table')||t; if(w&&w.scrollIntoView) setTimeout(function(){ w.scrollIntoView({block:'start',behavior:'smooth'}); },0); }
+function _ebcPgBody(k){
+  var st=_ebcPgS[k]; if(!st) return null; var sz=ebcPgSize(), n=st.n, pages=Math.ceil(n/sz); if(pages<=1) return null;
+  var p=st.p, nums=[], i;
+  for(i=0;i<pages;i++){ if(i===0||i===pages-1||Math.abs(i-p)<=1) nums.push(i); else if(nums[nums.length-1]!=='…') nums.push('…'); }
+  return React.createElement('div',{className:'ebc-pg'},
+    React.createElement('span',{className:'ebc-pg-n'}, (p*sz+1)+'–'+Math.min(n,(p+1)*sz)+' de '+n),
+    React.createElement('div',{className:'ebc-pg-b'},
+      React.createElement('button',{type:'button',disabled:p===0,'aria-label':'Hoja anterior',onClick:function(e){ _ebcPgGo(k,p-1,e.currentTarget); }},'‹'),
+      nums.map(function(x,j){ return x==='…'?React.createElement('span',{key:'e'+j,className:'ebc-pg-e'},'…'):React.createElement('button',{key:x,type:'button',className:x===p?'on':'',onClick:function(e){ _ebcPgGo(k,x,e.currentTarget); }},x+1); }),
+      React.createElement('button',{type:'button',disabled:p>=pages-1,'aria-label':'Hoja siguiente',onClick:function(e){ _ebcPgGo(k,p+1,e.currentTarget); }},'›')));
+}
+function EbcPager(props){ return _ebcPgBody(props.k); }
+function EbcPagerRow(props){ var b=_ebcPgBody(props.k); if(!b) return null; return React.createElement('tr',{className:'ebc-pg-tr'},React.createElement('td',{colSpan:40},b)); }
+var EBC_AYUDA={
+  inicio:{t:'Inicio',p:[['Arrancá por "Hoy"','visitas, obras y cobros del día, en orden.'],['Elegí "Lo mío" o "Todo el equipo"','para ver solo lo que está a tu cargo.'],['Tocá un trabajo','y se abre su ficha con el próximo paso.'],['Con el botón +','cargás un pedido rápido o un presupuesto nuevo.']]},
+  pedidos:{t:'Por cotizar',p:[['Anotá cada consulta','con "Pedido rápido": nombre, teléfono, dirección y, si querés, un audio.'],['Agendá la visita','y el pedido pasa a "Visitas agendadas".'],['Después de visitar','tocá "Ya visité: cargar relevamiento" y después "Convertir en presupuesto".'],['Si borrás uno sin querer','tenés unos segundos para tocar "Deshacer".']]},
+  tracker:{t:'Presupuestos',p:[['Filtrá por estado','con las pestañas (Todos, En revisión, En espera…) o buscá por cliente, número o dirección.'],['Cada fila tiene un botón negro','con el próximo paso: enviar, marcar aceptado, cobrar. El resto está en "⋯".'],['Tocá el número','(#612) para abrir la ficha completa del trabajo.'],['Los vencidos','aparecen en "Recotizar" para actualizarlos.']]},
+  clients:{t:'Clientes',p:[['Buscá','por nombre, empresa o administración.'],['Tocá un cliente','para ver sus datos y el historial de presupuestos.'],['Desde el cliente','copiás el link del portal para que vea sus presupuestos.']]},
+  form:{t:'Nuevo presupuesto',p:[['Seguí los cuatro pasos','cliente, mano de obra, materiales y revisar.'],['Para ir más rápido','arrancá desde uno anterior o desde una plantilla.'],['En el último paso','revisá los totales y tocá "Generar" para armar el PDF.']]},
+  planificacion:{t:'Agenda',p:[['Cada actividad','dice qué se hace, para qué cliente y quién va.'],['Arrastrá una actividad','para pasarla a otro día.'],['En "Sin planificar"','están los trabajos aceptados que todavía no tienen fecha.']]},
+  movimientos:{t:'Ingresos y egresos',p:[['Cargá cada movimiento','con su categoría: cobros, materiales, sueldos.'],['Filtrá por año y mes','para ver un período.'],['Descargá el Excel o el PDF','cuando lo pida el contador.']]},
+  dashboard:{t:'Salud del negocio',p:[['El semáforo','resume cómo viene el negocio. Es orientativo.'],['Elegí años y meses','para comparar períodos.'],['Los números salen','de lo cargado en Ingresos y egresos: si falta algo, cargalo ahí.']]},
+  personal:{t:'Personal y sueldos',p:[['Dá de alta a cada persona','con su valor por hora.'],['Si cambia el valor','cargalo con fecha y queda el historial.'],['Las horas y los pagos','se cargan en Ingresos y egresos, con la categoría Sueldos.']]},
+  catMdo:{t:'Mano de obra',p:[['Buscá un trabajo','o agregalo con su precio.'],['Al cambiar un precio','queda guardado el historial.'],['Lo que está acá','aparece como sugerencia cuando armás un presupuesto.']]},
+  catMat:{t:'Materiales',p:[['Buscá un material','o agregalo con su precio.'],['Al cambiar un precio','queda guardado el historial.'],['Lo que está acá','aparece como sugerencia cuando armás un presupuesto.']]},
+  backups:{t:'Copias de seguridad',p:[['Descargá una copia','cada tanto y guardala en la compu o en la nube.'],['La app también hace copias solas','y las ves en la lista de abajo.'],['Restaurar reemplaza los datos actuales','úsalo solo si se perdió algo.']]}
+};
+function _ebcAyLeer(){ try{ return JSON.parse(localStorage.getItem('ebc-ayuda-v1')||'{}')||{}; }catch(e){ return {}; } }
+function EbcAyuda(){
+  var v=window.__ebcView; var g=EBC_AYUDA[v];
+  var _s=React.useState(0), _f=_s[1];
+  if(!g) return null;
+  var vis=_ebcAyLeer(); var cerrada=!!vis[v];
+  function set(x){ var o=_ebcAyLeer(); o[v]=x; try{ localStorage.setItem('ebc-ayuda-v1',JSON.stringify(o)); }catch(e){} _f(function(n){ return n+1; }); }
+  if(cerrada) return React.createElement('button',{type:'button',className:'ebc-ay-abrir no-print',onClick:function(){ set(0); }}, React.createElement('span',{className:'q'},'?'),'Cómo se usa esta pantalla');
+  return React.createElement('div',{className:'ebc-ay no-print',role:'note'},
+    React.createElement('div',{className:'ebc-ay-h'}, React.createElement('span',{className:'ebc-lbl'},'Cómo se usa'), React.createElement('button',{type:'button',className:'ebc-ay-x','aria-label':'Cerrar',onClick:function(){ set(1); }},'✕')),
+    React.createElement('ol',null, g.p.map(function(x,i){ return React.createElement('li',{key:i}, React.createElement('span',{className:'n'},i+1), React.createElement('span',null, React.createElement('b',null,x[0]),' ',x[1])); })),
+    React.createElement('div',{className:'ebc-ay-f'}, React.createElement('button',{type:'button',className:'ebc-ay-ok',onClick:function(){ set(1); }},'Entendido'), React.createElement('span',null,'La volvés a ver con "Cómo se usa esta pantalla".')));
+}
+
 const PageHeader = ({ title, subtitle, right }) => /*#__PURE__*/React.createElement("div", {
   className: "ebc-ph",
   style: { display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap", marginBottom: 22 }
 }, /*#__PURE__*/React.createElement("div", { style: { minWidth: 0 } },
   /*#__PURE__*/React.createElement("h1", { className: "ebc-h1" }, _ebcSplitTitle(title)),
-  subtitle ? /*#__PURE__*/React.createElement("div", { className: "ebc-sub" }, subtitle) : null
+  subtitle ? /*#__PURE__*/React.createElement("div", { className: "ebc-sub" }, subtitle) : null,
+  React.createElement(EbcAyuda, null)
 ), right || null);
 const LogoIcon = ({
   size = 28
@@ -2770,7 +2838,7 @@ function CatalogView({
       textAlign: "center",
       width: 130
     }
-  }, "Acciones"))), /*#__PURE__*/React.createElement("tbody", null, sortedItems.map((item, i, arr) => {
+  }, "Acciones"))), /*#__PURE__*/React.createElement("tbody", null, ebcPg('cat', sortedItems).map((item, i, arr) => {
     const hist = item.historial || [];
     const prev = hist.length >= 2 ? hist[hist.length - 2] : null;
     const pct = prev && parseFloat(prev.precio) > 0 ? (parseFloat(item.precioBase) - parseFloat(prev.precio)) / parseFloat(prev.precio) * 100 : null;
@@ -2877,7 +2945,7 @@ function CatalogView({
     }, /*#__PURE__*/React.createElement(PriceHistory, {
       historial: hist
     })))];
-  })))));
+  }), React.createElement(EbcPagerRow,{k:'cat'})))));
 }
 function TipoTrabajoBadge({
   tipo
@@ -3373,7 +3441,7 @@ function ClientesView({
     /*#__PURE__*/React.createElement("th", {style:{padding:"9px 12px",fontSize:10,fontWeight:700,color:"var(--c94A3B8,#94A3B8)",textTransform:"uppercase",letterSpacing:"0.08em",backgroundColor:"var(--cF8FAFC,#F8FAFC)",borderBottom:"1px solid var(--cE2E8F0,#E2E8F0)",textAlign:"left",whiteSpace:"nowrap"}}, "\xDAlt. presupuesto"),
     /*#__PURE__*/React.createElement("th", {style:{padding:"9px 12px",fontSize:10,fontWeight:700,color:"var(--c94A3B8,#94A3B8)",textTransform:"uppercase",letterSpacing:"0.08em",backgroundColor:"var(--cF8FAFC,#F8FAFC)",borderBottom:"1px solid var(--cE2E8F0,#E2E8F0)",textAlign:"left",whiteSpace:"nowrap"}}, "Portal"),
     /*#__PURE__*/React.createElement("th", {style:{padding:"9px 12px",fontSize:10,fontWeight:700,color:"var(--c94A3B8,#94A3B8)",textTransform:"uppercase",letterSpacing:"0.08em",backgroundColor:"var(--cF8FAFC,#F8FAFC)",borderBottom:"1px solid var(--cE2E8F0,#E2E8F0)",textAlign:"right",whiteSpace:"nowrap"}}, "Acciones")
-  )), /*#__PURE__*/React.createElement("tbody", null, [...clients].filter(cl => {
+  )), /*#__PURE__*/React.createElement("tbody", null, ebcPg('cli', [...clients].filter(cl => {
     if (tipoFilter === "todos") return true;
     const t = cl.tipo || "particular";
     return Array.isArray(t) ? t.includes(tipoFilter) : t === tipoFilter;
@@ -3385,7 +3453,7 @@ function ClientesView({
     if (sortCl === "recent") return (lB ? new Date(lB.createdAt) : new Date(0)) - (lA ? new Date(lA.createdAt) : new Date(0));
     if (sortCl === "oldest") return (lA ? new Date(lA.createdAt) : new Date(9999999999999)) - (lB ? new Date(lB.createdAt) : new Date(9999999999999));
     return 0;
-  }).map((cl, i, arr) => {
+  })).map((cl, i, arr) => {
     const clQuotes = [...quotes].filter(q => q.cliente.nombre === cl.nombre).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     const last = clQuotes[0];
     const isExp = expandCl === cl.id;
@@ -3869,7 +3937,7 @@ function ClientesView({
         status: q.status
       })));
     }))))))];
-  }))))));
+  }), React.createElement(EbcPagerRow,{k:'cli'}))))));
 }
 
 // ── PrintDoc ──────────────────────────────────────────────────────────────────
@@ -4671,7 +4739,7 @@ function Tracker({
       position: "relative"
     },
     className: "ebc-trk-tbl"
-  }, isMobile && React.createElement("div",{className:"ebc-trk-cards"}, filtered.map(function(q){
+  }, isMobile && React.createElement("div",{className:"ebc-trk-cards"}, ebcPg('trk', filtered).map(function(q){
     var tot=calcSub(q.mdo||[])+calcSub(q.mat||[]); var pg=(q.pagos||[]).reduce(function(s,p){ return s+parseFloat(p.monto||0); },0); var rs=Math.max(0,tot-pg);
     var st=effectiveStatus(q); var ac=accionDe(q, rs); var c=q.cliente||{};
     return React.createElement("div",{key:q.id,className:"ebc-trk-card"},
@@ -4679,7 +4747,7 @@ function Tracker({
       React.createElement("div",{className:"d"}, [c.calle, c.numero].filter(Boolean).join(" ") || "Sin dirección", " · ", fmtFecha(q.fecha)),
       React.createElement("div",{className:"m"}, React.createElement("b",null,"$ "+Math.round(tot).toLocaleString("es-AR")), (q.status==="aceptado" && rs>0.5) ? React.createElement("span",null," · resta $ "+Math.round(rs).toLocaleString("es-AR")) : null),
       React.createElement("div",{className:"ac"}, React.createElement("button",{type:"button",className:"p",onClick:ac.f}, ac.l), React.createElement("button",{type:"button",className:"u",onClick:function(){ setPrintQuote(q); }},"PDF"), React.createElement("button",{type:"button",className:"u",onClick:function(){ if(onOpenFicha) onOpenFicha(q.id); }},"Ver ficha")));
-  })), !isMobile && /*#__PURE__*/React.createElement("table", {
+  }), React.createElement(EbcPager,{k:'trk'})), !isMobile && /*#__PURE__*/React.createElement("table", {
     style: {
       width: "100%",
       borderCollapse: "collapse",
@@ -4765,7 +4833,7 @@ function Tracker({
       textAlign: "center",
       width: 124
     }
-  }, "Acciones"))), /*#__PURE__*/React.createElement("tbody", null, filtered.map((q, ri) => {
+  }, "Acciones"))), /*#__PURE__*/React.createElement("tbody", null, ebcPg('trk', filtered).map((q, ri) => {
     const subMdo = calcSub(q.mdo),
       subMat = calcSub(q.mat),
       total = subMdo + subMat;
@@ -5428,7 +5496,7 @@ function Tracker({
         cursor: "pointer"
       }
     }, "\u2713 Guardar cambios")))));
-  })))), dropId && /*#__PURE__*/React.createElement("div", {
+  }), React.createElement(EbcPagerRow,{k:'trk'})))), dropId && /*#__PURE__*/React.createElement("div", {
     onClick: () => setDropId(null),
     style: {
       position: "fixed",
@@ -7004,6 +7072,7 @@ function TrabajosView({ quotes, pedidos, actividades, personas, facturas, onPatc
         React.createElement('button',{type:'button',className:!mine?'on':'',onClick:function(){ setMine(false); }},'Todo el equipo')
       )
     ),
+    React.createElement('div',{style:{marginTop:14}}, React.createElement(EbcAyuda,null)),
     banners.length? React.createElement('div',{style:{marginTop:8}}, banners):null,
     React.createElement(HoyPanel,{quotes:quotes, pedidos:pedidos, actividades:actividades, mine:mine, onOpenFicha:onGoTracker, setView:setView, onGoPlan:onGoPlan}),
     React.createElement('div',{className:'ebc-sec'}, React.createElement('h2',null,'Todos los trabajos ',React.createElement('b',null,'pendientes')), React.createElement('span',null,'Prioridad, plazo y responsables. Lo que escribas se guarda al salir del campo')),
@@ -7015,7 +7084,7 @@ function TrabajosView({ quotes, pedidos, actividades, personas, facturas, onPatc
               React.createElement('thead',null, React.createElement('tr',null,
                 ['Prioridad','Tipo','Cliente','Dirección','Rubro','Fecha aprob.','Descripción','Estado','Plazo','Resp. técnico','Resp. ingeniería','Acción'].map(function(h){ return React.createElement('th',{key:h,style:thS}, h); })
               )),
-              React.createElement('tbody',null, rows.map(function(r){ return r.kind==='obra'?filaObra(r):filaPedido(r); }))
+              React.createElement('tbody',null, ebcPg('pend', rows).map(function(r){ return r.kind==='obra'?filaObra(r):filaPedido(r); }), React.createElement(EbcPagerRow,{k:'pend'}))
             )
           )
         ),
@@ -7223,7 +7292,7 @@ function BackupView({ quotes, catalog, clients, egresos, personas, pedidos, auto
               React.createElement('th',{style:Object.assign({},thS,{textAlign:'right'})},'Movim.'),
               React.createElement('th',{style:Object.assign({},thS,{textAlign:'right'})},'Acciones')
             )),
-            React.createElement('tbody',null, autoBackups.map(function(e,i){ var n=e.n||{}; return React.createElement('tr',{key:e.key||i},
+            React.createElement('tbody',null, ebcPg('bk', autoBackups).map(function(e,i){ var n=e.n||{}; return React.createElement('tr',{key:e.key||i},
               React.createElement('td',{style:Object.assign({},tdS,{fontWeight:600,color:'var(--c475569,#475569)'})}, fmtFecha(e.fecha)),
               React.createElement('td',{style:Object.assign({},tdS,{textAlign:'right'})}, n.presupuestos!=null?n.presupuestos:'—'),
               React.createElement('td',{style:Object.assign({},tdS,{textAlign:'right'})}, n.clientes!=null?n.clientes:'—'),
@@ -7232,7 +7301,7 @@ function BackupView({ quotes, catalog, clients, egresos, personas, pedidos, auto
                 React.createElement('button',{type:'button',onClick:function(){descargarAuto(e);},style:{background:'none',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:6,padding:'4px 9px',fontSize:11,color:'var(--c475569,#475569)',cursor:'pointer',marginRight:6}},'⬇ Descargar'),
                 React.createElement('button',{type:'button',onClick:function(){restaurarAuto(e);},style:{background:'none',border:'1px solid var(--cFDBA74,#FDBA74)',borderRadius:6,padding:'4px 9px',fontSize:11,color:'var(--cB45309,#B45309)',cursor:'pointer'}},'Restaurar')
               )
-            ); }))
+            ); }), React.createElement(EbcPagerRow,{k:'bk'}))
           ))
     ),
     // Historial
@@ -8612,6 +8681,7 @@ function QuickPedido({ onClose, onSave }){
 }
 
 function App() {
+  const _pgTk = React.useState(0); React.useEffect(function(){ var f=function(){ _pgTk[1](function(n){ return n+1; }); }; window.addEventListener('ebc-pg',f); return function(){ window.removeEventListener('ebc-pg',f); }; },[]);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [navDrop, setNavDrop] = React.useState(null);
   const [view, setView] = useState("inicio");
@@ -9204,6 +9274,7 @@ function App() {
       React.createElement("button",{type:"button",onClick:function(){ goView("planificacion"); }}, React.createElement("b",null,"Actividad en la agenda"), React.createElement("span",null,"Abre Planificación."))
     )),
   quickOpen && React.createElement(QuickPedido,{ onClose:function(){ setQuickOpen(false); }, onSave:function(p){ handlePedidos([p].concat(pedidos||[])); } }),
+  (window.__ebcView=view, null),
   /*#__PURE__*/React.createElement("main", {
     style: {
       flex: 1,
@@ -10806,7 +10877,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
               })
             )),
             React.createElement('tbody',null,
-              filtered.map(function(m,i){
+              ebcPg('mov', filtered).map(function(m,i){
                 return React.createElement('tr',{key:m.id,style:{borderTop:'1px solid var(--cF1F5F9,#F1F5F9)',backgroundColor:i%2===0?'var(--bgw,#fff)':'var(--cFAFAFA,#FAFAFA)'}},
                   React.createElement('td',{style:{padding:'9px 14px',fontSize:12,color:'var(--c64748B,#64748B)',fontWeight:600,whiteSpace:'nowrap'}}, (m.eObj&&m.eObj.num)?codeStr('MOV',m.eObj.num):'—'),
                   React.createElement('td',{style:{padding:'9px 14px',fontSize:12,color:'var(--ink,#151514)'}},
@@ -10833,7 +10904,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
                     React.createElement('button',{type:'button',onClick:function(){handleDeleteEgreso(m.eObj.id);},style:{background:'none',border:'1px solid var(--cFECACA,#FECACA)',borderRadius:5,padding:'3px 8px',fontSize:12,cursor:'pointer',color:'var(--cDC2626,#DC2626)'}},'✕')
                   ))
                 );
-              })
+              }), React.createElement(EbcPagerRow,{k:'mov'})
             )
           )
         );
