@@ -8805,7 +8805,7 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
     h('div',{className:'ebc-fi-grid'},
       h('div',null,
         h('section',{className:'ebc-fi-blk'},
-          h('div',{className:'ebc-fi-h'}, h('h2',null,'Presu',h('b',null,'puesto')), h('div',{className:'ebc-fi-lk'}, h('button',{type:'button',onClick:function(){ onPdf(q); }},'Ver PDF'), h('button',{type:'button',onClick:function(){ onEdit(q); }},'Editar'), h('button',{type:'button',onClick:function(){ if(confirm('¿Duplicar presupuesto #'+q.numero+'? El original quedará como Recotizado.')) onDuplicate(q); }},'Duplicar'))),
+          h('div',{className:'ebc-fi-h'}, h('h2',null,h('b',null,'Presupuesto')), h('div',{className:'ebc-fi-lk'}, h('button',{type:'button',onClick:function(){ onPdf(q); }},'Ver PDF'), h('button',{type:'button',onClick:function(){ onEdit(q); }},'Editar'), h('button',{type:'button',onClick:function(){ if(confirm('¿Duplicar presupuesto #'+q.numero+'? El original quedará como Recotizado.')) onDuplicate(q); }},'Duplicar'))),
           kv('Mano de obra', $(mdo)+_nIt(q.mdo)),
           kv('Materiales', $(mat)+_nIt(q.mat)),
           kv('Total', h('b',null,$(total))),
@@ -8814,7 +8814,7 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
           kv('A cargo de', h('span',{className:'ebc-resp'}, EBC_EQUIPO.map(function(u){ var on=(q.responsable||q.autor)===u[0]; return h('button',{key:u[0],type:'button',className:on?'on':'',onClick:function(){ if(onPatch) onPatch(q.id,{responsable:u[0]}); }},u[1]); })))
         ),
         h('section',{className:'ebc-fi-blk',ref:pagosRef},
-          h('div',{className:'ebc-fi-h'}, h('h2',null,'Co',h('b',null,'bros'))),
+          h('div',{className:'ebc-fi-h'}, h('h2',null,h('b',null,'Cobros'))),
           h('div',{className:'ebc-fi-big'}, $(pagado), h('span',null,' de '+$(total))),
           h('div',{className:'ebc-fi-bar'}, h('i',{style:{width:pct+'%'}})),
           pagos.filter(function(p){ return parseFloat(p.monto)>0; }).slice().sort(function(a,b){ return String(b.fecha||'').localeCompare(String(a.fecha||'')); }).map(function(p){
@@ -8852,7 +8852,7 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
       ),
       h('div',null,
         h('section',{className:'ebc-fi-blk'},
-          h('div',{className:'ebc-fi-h'}, h('h2',null,'Cli',h('b',null,'ente')), (c.nombre ? h('div',{className:'ebc-fi-lk'}, h('button',{type:'button',onClick:function(){ onGoToClient(c.nombre); }},'Ver en clientes')) : null)),
+          h('div',{className:'ebc-fi-h'}, h('h2',null,h('b',null,'Cliente')), (c.nombre ? h('div',{className:'ebc-fi-lk'}, h('button',{type:'button',onClick:function(){ onGoToClient(c.nombre); }},'Ver en clientes')) : null)),
           kv('Nombre', c.nombre),
           kv('Tipo', TC[(cli&&cli.tipo)||c.tipo] || null),
           kv('Administración', c.administracion),
@@ -8862,7 +8862,7 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
           kv('Otros trabajos', otros.length ? h('span',null, otros.slice(0,4).map(function(o,i){ return h(React.Fragment,{key:o.id}, i?' · ':'', h('button',{type:'button',className:'ebc-fi-inl',onClick:function(){ onOpenFicha(o.id); }}, '#'+o.numero)); }), otros.length>4?(' y '+(otros.length-4)+' más'):'') : 'Es el primero')
         ),
         h('section',{className:'ebc-fi-blk'},
-          h('div',{className:'ebc-fi-h'}, h('h2',null,'Histo',h('b',null,'rial'))),
+          h('div',{className:'ebc-fi-h'}, h('h2',null,h('b',null,'Historial'))),
           ev.length ? ev.map(function(e,i){ return h('div',{key:i,className:'ebc-fi-ev'}, h('span',null, fmtFecha(e.f)), h('div',null, h('b',null,e.b), ' ', e.r, e.q ? h('em',null,' · '+e.q) : null)); }) : h('p',{className:'ebc-fi-mut'},'Sin movimientos todavía.')
         )
       )
