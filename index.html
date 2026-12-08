@@ -1446,6 +1446,7 @@ const _ebcSplitTitle = (t) => {
   if(typeof t!=="string") return t;
   var x=t.replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9¿¡]+/,"").trim();
   if(!x) return t;
+  var _map={"Clientes":"Base de clientes","Materiales":"Catálogo de materiales","Personal":"Personal y sueldos","Dashboard":"Salud del negocio","Mano de Obra":"Catálogo de mano de obra","Mano de obra":"Catálogo de mano de obra"}; if(_map[x]) x=_map[x];
   x=x.charAt(0)+x.slice(1).replace(/ (Presupuesto|Presupuestos|Obra|Material|Materiales)\b/g,function(m){return m.toLowerCase();});
   var i=x.indexOf(" · ");
   if(i>0) return React.createElement(React.Fragment,null,x.slice(0,i)+" · ",React.createElement("b",null,x.slice(i+3)));
