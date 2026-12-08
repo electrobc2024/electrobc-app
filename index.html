@@ -344,6 +344,18 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-sk-e.atencion{color:#EC6C0C}.ebc-sk-e.atencion i{background:#EC6C0C}
 .ebc-sk-d{margin-top:10px;padding-top:10px;border-top:1px dashed var(--ln,#E5E5E3);font-size:12px;color:var(--mut,#6B6B68);line-height:1.45}
 @media (max-width:768px){.ebc-sk-g{grid-template-columns:repeat(2,1fr)}.ebc-sk{padding:14px 12px 16px}.ebc-sk:nth-child(odd){border-left:0;padding-left:0}.ebc-sk:nth-child(n+3){border-top:1px solid var(--ln,#E5E5E3)}.ebc-sk-v{font-size:24px}}
+.ebc-evo{border-top:1px solid var(--ink,#151514);padding:20px 0 8px;margin-top:20px}
+.ebc-evo-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ebc-evo-h h3{margin:0;font-size:22px;font-weight:300;letter-spacing:-.01em;color:var(--ink,#151514)}.ebc-evo-h h3 b{font-weight:600}
+.ebc-evo-lg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut,#6B6B68)}
+.ebc-evo-lg span{display:inline-flex;align-items:center;gap:6px}
+.ebc-evo-lg i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.ebc-evo-lg i.bar{width:10px;height:10px;border-radius:2px;background:var(--ln,#DADAD6)}
+.ebc-evo-lg i.dash{background:none;border-top:2px dashed var(--mut,#6B6B68);height:0}
+.ebc-evo-tt{position:absolute;width:190px;background:var(--bgw,#fff);border:1px solid var(--ln,#E5E5E3);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink,#151514);pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.ebc-evo-tt b{display:block;font-weight:600;margin-bottom:6px}
+.ebc-evo-tt div{display:flex;justify-content:space-between;gap:8px;margin-top:2px}.ebc-evo-tt span{color:var(--mut,#6B6B68)}.ebc-evo-tt .neg{color:#EC6C0C}
+.ebc-evo-n{font-size:12px;color:var(--mut,#6B6B68);margin:10px 0 0}
 .ebc-trk-cards{display:flex;flex-direction:column}
 .ebc-trk-card{padding:16px 2px;border-bottom:1px solid var(--ln)}
 .ebc-trk-card .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -9641,100 +9653,87 @@ function DashboardEvolutionChart({quotes, egresos, dashAnosVer}) {
     }
   });
 
-  if(allData.length === 0) return null;
-
-  var W = 700, H = 280, PL = 70, PR = 20, PT = 20, PB = 55;
-  var chartW = W - PL - PR, chartH = H - PT - PB;
-  var vals = allData.flatMap(function(d){return [d.cobrado, d.egresos, Math.abs(d.ganancia)];});
-  var maxVal = Math.max.apply(null, vals) || 1;
-  var minVal = Math.min.apply(null, allData.map(function(d){return d.ganancia;}));
-  var range = maxVal - Math.min(0, minVal) || 1;
-  var yScale = function(v){ return PT + chartH - ((v - Math.min(0,minVal)) / range) * chartH; };
-  var xScale = function(i){ return PL + (i / Math.max(allData.length-1,1)) * chartW; };
-
-  var mkPath = function(key, color) {
-    var d = allData.map(function(p,i){
-      return (i===0?'M':'L') + xScale(i).toFixed(1) + ',' + yScale(p[key]).toFixed(1);
-    }).join(' ');
-    return React.createElement('path',{key:key,d:d,fill:'none',stroke:color,strokeWidth:2.5,strokeLinejoin:'round'});
-  };
-
-  var mkDots = function(key, color) {
-    return allData.map(function(p,i){
-      return React.createElement('circle',{
-        key:key+i, cx:xScale(i), cy:yScale(p[key]), r:5,
-        fill:color, stroke:'#fff', strokeWidth:2, style:{cursor:'pointer'},
-        onMouseEnter:function(e){
-          setTooltip({x:xScale(i),y:yScale(p[key]),data:p,key:key});
-        },
-        onMouseLeave:function(){setTooltip(null);}
-      });
-    });
-  };
-
-  var fmtV = function(v){ return (v<0?'- ':'')+'$ '+Math.abs(v).toLocaleString('es-AR'); };
-
-  // Y axis ticks
-  var ticks = [0,0.25,0.5,0.75,1].map(function(t){
-    var v = Math.min(0,minVal) + t*range;
-    return {y:yScale(v), label:(v>=1000000?(v/1000000).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':Math.round(v).toString())};
+  var wrapRef = React.useRef(null);
+  var _w = React.useState(900), cw = _w[0], setCw = _w[1];
+  React.useEffect(function(){
+    var el = wrapRef.current; if(!el) return;
+    var f = function(){ var w = el.clientWidth; if(w && Math.abs(w-cw)>2) setCw(w); };
+    f(); var ro = (typeof ResizeObserver!=='undefined') ? new ResizeObserver(f) : null; if(ro) ro.observe(el); window.addEventListener('resize', f);
+    return function(){ if(ro) ro.disconnect(); window.removeEventListener('resize', f); };
   });
-
-  var NAVY = "#0A0F1E";
-
-  return React.createElement('div',{style:{backgroundColor:'var(--bgw,#fff)',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:12,padding:'20px',marginTop:16}},
-    React.createElement('div',{style:{fontSize:13,fontWeight:700,color:NAVY_TX,marginBottom:4}},'Evolución mensual'),
-    // Legend
-    React.createElement('div',{style:{display:'flex',gap:16,marginBottom:12,fontSize:11}},
-      React.createElement('span',{style:{color:'var(--c059669,#059669)',fontWeight:700}},'● Cobrado'),
-      React.createElement('span',{style:{color:'var(--cDC2626,#DC2626)',fontWeight:700}},'● Egresos'),
-      React.createElement('span',{style:{color:'var(--c2563EB,#2563EB)',fontWeight:700}},'● Ganancia')
+  if(allData.length === 0) return null;
+  // Mes en curso y proyección (promedio de los últimos 3 meses completos)
+  var lastYear = Math.max.apply(null, years);
+  var hayActual = lastYear === currentYear;
+  var nReal = allData.length;
+  if(hayActual) allData[nReal-1].enCurso = true;
+  var completos = allData.filter(function(d){ return !d.enCurso; }).slice(-3);
+  var proy = [];
+  if(hayActual && completos.length){
+    var avgC = Math.round(completos.reduce(function(s,d){return s+d.cobrado;},0)/completos.length);
+    var avgE = Math.round(completos.reduce(function(s,d){return s+d.egresos;},0)/completos.length);
+    for(var k=1;k<=3;k++){ var mm=(currentMonth+k)%12, yy=currentYear+Math.floor((currentMonth+k)/12);
+      proy.push({label:MES_LABELS[mm]+(yy!==currentYear||years.length>1?" '"+String(yy).slice(2):''), cobrado:avgC, egresos:avgE, ganancia:avgC-avgE, proy:true}); }
+  }
+  var pts = allData.concat(proy);
+  var W = Math.max(320, cw), H = isMobile ? 240 : 300, PL = isMobile ? 44 : 56, PR = 16, PT = 28, PB = 34;
+  var chartW = W - PL - PR, chartH = H - PT - PB;
+  var maxVal = Math.max.apply(null, pts.map(function(d){ return Math.max(d.cobrado, d.egresos, d.ganancia); })) || 1;
+  var minVal = Math.min(0, Math.min.apply(null, pts.map(function(d){ return d.ganancia; })));
+  var range = (maxVal - minVal) || 1;
+  var yScale = function(v){ return PT + chartH - ((v - minVal) / range) * chartH; };
+  var step = chartW / pts.length;
+  var xScale = function(i){ return PL + step*(i+0.5); };
+  var fmtS = function(v){ var a=Math.abs(v), sg=v<0?'-':''; return sg+'$'+(a>=1e6?(a/1e6).toFixed(a>=1e7?0:1).replace('.',',')+'M':a>=1e3?Math.round(a/1e3)+'K':Math.round(a)); };
+  var fmtV = function(v){ return (v<0?'- ':'')+'$ '+Math.abs(Math.round(v)).toLocaleString('es-AR'); };
+  var ticks = [0,0.25,0.5,0.75,1].map(function(t){ var v = minVal + t*range; return {y:yScale(v), label:fmtS(v)}; });
+  var INK='var(--ink,#151514)', MUT='var(--mut,#6B6B68)', LN='var(--ln,#E5E5E3)', EG='#A3A39E', OR='#EC6C0C';
+  var path = function(key, from, to){ var d=''; for(var i=from;i<=to;i++){ d+=(i===from?'M':'L')+xScale(i).toFixed(1)+','+yScale(pts[i][key]).toFixed(1)+' '; } return d; };
+  var lastReal = nReal-1;
+  var serie = function(key, color, w){
+    return React.createElement('g',{key:key},
+      React.createElement('path',{d:path(key,0,lastReal),fill:'none',style:{stroke:color},strokeWidth:w,strokeLinejoin:'round',strokeLinecap:'round'}),
+      proy.length ? React.createElement('path',{d:path(key,lastReal,pts.length-1),fill:'none',style:{stroke:color},strokeWidth:w,strokeDasharray:'5 5',strokeLinecap:'round',opacity:0.6}) : null,
+      pts.map(function(p,i){ return React.createElement('circle',{key:i,cx:xScale(i),cy:yScale(p[key]),r:(p.proy||p.enCurso)?3.5:4,strokeWidth:2,style:{fill:(p.proy||p.enCurso)?'var(--bgw,#fff)':color,stroke:color},opacity:p.proy?0.7:1}); })
+    );
+  };
+  var y0 = yScale(0), bw = Math.min(36, step*0.42);
+  return React.createElement('div',{className:'ebc-evo'},
+    React.createElement('div',{className:'ebc-evo-h'},
+      React.createElement('h3',null,'Evolución ',React.createElement('b',null,'mensual')),
+      React.createElement('div',{className:'ebc-evo-lg'},
+        React.createElement('span',null,React.createElement('i',{style:{background:INK}}),'Cobrado'),
+        React.createElement('span',null,React.createElement('i',{style:{background:EG}}),'Egresos'),
+        React.createElement('span',null,React.createElement('i',{className:'bar'}),'Ganancia'),
+        proy.length ? React.createElement('span',null,React.createElement('i',{className:'dash'}),'Proyección') : null)
     ),
-    React.createElement('div',{style:{overflowX:'auto'}},
-      React.createElement('svg',{viewBox:'0 0 '+Math.max(W, allData.length*60)+' '+H,width:isMobile?'100%':Math.max(W, allData.length*60),height:isMobile?'auto':H,preserveAspectRatio:'xMidYMid meet',style:{display:'block',maxWidth:'100%'}},
-        // Grid lines
-        ticks.map(function(t,i){
-          return React.createElement('g',{key:i},
-            React.createElement('line',{x1:PL,y1:t.y,x2:W-PR,y2:t.y,stroke:'#F1F5F9',strokeWidth:1}),
-            React.createElement('text',{x:PL-6,y:t.y+4,textAnchor:'end',fontSize:9,fill:'#94A3B8'},t.label)
-          );
-        }),
-        // Zero line
-        minVal < 0 && React.createElement('line',{x1:PL,y1:yScale(0),x2:W-PR,y2:yScale(0),stroke:'#E2E8F0',strokeWidth:1,strokeDasharray:'4 2'}),
-        // Lines
-        mkPath('cobrado','var(--c059669,#059669)'),
-        mkPath('egresos','var(--cDC2626,#DC2626)'),
-        mkPath('ganancia','var(--c2563EB,#2563EB)'),
-        // Dots
-        mkDots('cobrado','var(--c059669,#059669)'),
-        mkDots('egresos','var(--cDC2626,#DC2626)'),
-        mkDots('ganancia','var(--c2563EB,#2563EB)'),
-        // X axis labels
-        allData.map(function(p,i){
-          return React.createElement('text',{key:i,x:xScale(i),y:H-8,textAnchor:'middle',fontSize:10,fill:'#94A3B8'},p.label);
-        }),
-        // Etiquetas fijas del monto Cobrado sobre cada punto
-        allData.map(function(p,i){
-          var lbl = p.cobrado>=1000000 ? '$'+(p.cobrado/1000000).toFixed(1)+'M' : (p.cobrado>=1000 ? '$'+Math.round(p.cobrado/1000)+'K' : '$'+Math.round(p.cobrado));
-          var anchor = i===0 ? 'start' : (i===allData.length-1 ? 'end' : 'middle');
-          return React.createElement('text',{key:'lbl'+i,x:xScale(i),y:Math.max(12,yScale(p.cobrado)-10),textAnchor:anchor,fontSize:9,fontWeight:'bold',fill:'#059669'},lbl);
-        }),
-        // Tooltip (se voltea a la izquierda si no entra a la derecha)
-        tooltip && (function(){
-          var tw = 140, th = 70;
-          var bx = (tooltip.x + 8 + tw > W - 2) ? tooltip.x - 8 - tw : tooltip.x + 8;
-          var by = Math.min(Math.max(4, tooltip.y - th/2), H - th - 4);
-          var tx = bx + 8;
-          return React.createElement('g',null,
-            React.createElement('rect',{x:bx,y:by,width:tw,height:th,fill:'#fff',stroke:'#E2E8F0',strokeWidth:1,rx:6}),
-            React.createElement('text',{x:tx,y:by+17,fontSize:10,fontWeight:'bold',fill:NAVY},tooltip.data.label),
-            React.createElement('text',{x:tx,y:by+32,fontSize:9,fill:'#059669'},'Cobrado: '+fmtV(tooltip.data.cobrado)),
-            React.createElement('text',{x:tx,y:by+44,fontSize:9,fill:'#DC2626'},'Egresos: '+fmtV(tooltip.data.egresos)),
-            React.createElement('text',{x:tx,y:by+56,fontSize:9,fill:'#2563EB'},'Ganancia: '+fmtV(tooltip.data.ganancia))
-          );
-        })()
-      )
-    )
+    React.createElement('div',{ref:wrapRef,style:{position:'relative',width:'100%'}},
+      React.createElement('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,style:{display:'block',overflow:'visible'}},
+        proy.length ? React.createElement('g',null,
+          React.createElement('rect',{x:PL+step*nReal,y:PT-18,width:step*proy.length,height:chartH+18,style:{fill:'var(--chipbg,#F4F4F2)'},opacity:0.7}),
+          React.createElement('text',{x:PL+step*nReal+8,y:PT-5,fontSize:11,style:{fill:MUT}},'Proyección')) : null,
+        ticks.map(function(t,i){ return React.createElement('g',{key:'t'+i},
+          React.createElement('line',{x1:PL,y1:t.y,x2:W-PR,y2:t.y,strokeWidth:1,style:{stroke:LN}}),
+          React.createElement('text',{x:PL-8,y:t.y+4,textAnchor:'end',fontSize:11,style:{fill:MUT}},t.label)); }),
+        minVal<0 ? React.createElement('line',{x1:PL,y1:y0,x2:W-PR,y2:y0,strokeWidth:1,style:{stroke:MUT}}) : null,
+        pts.map(function(p,i){ var g=p.ganancia, y=yScale(g); var neg=g<0;
+          return React.createElement('rect',{key:'b'+i,x:xScale(i)-bw/2,y:Math.min(y,y0),width:bw,height:Math.max(1,Math.abs(y0-y)),rx:2,
+            style:{fill:neg?OR:(p.proy?'none':'var(--ln,#DADAD6)'),stroke:p.proy?(neg?OR:EG):'none'},strokeDasharray:p.proy?'3 3':null,opacity:neg?0.85:1}); }),
+        serie('egresos',EG,2),
+        serie('cobrado',INK,2.5),
+        pts.map(function(p,i){ return React.createElement('text',{key:'v'+i,x:xScale(i),y:Math.max(12,yScale(p.cobrado)-10),textAnchor:'middle',fontSize:11,fontWeight:600,style:{fill:p.proy?MUT:INK}},fmtS(p.cobrado)); }),
+        pts.map(function(p,i){ return React.createElement('text',{key:'x'+i,x:xScale(i),y:H-10,textAnchor:'middle',fontSize:12,style:{fill:p.enCurso?INK:MUT},fontWeight:p.enCurso?600:400},p.label+(p.enCurso?' (en curso)':'')); }),
+        pts.map(function(p,i){ return React.createElement('rect',{key:'h'+i,x:PL+step*i,y:PT,width:step,height:chartH,fill:'transparent',
+          onMouseEnter:function(){ setTooltip({i:i}); }, onMouseLeave:function(){ setTooltip(null); }}); })
+      ),
+      tooltip && pts[tooltip.i] && (function(){ var p=pts[tooltip.i]; var x=xScale(tooltip.i); var left = x+12+190 > W ? x-12-190 : x+12;
+        return React.createElement('div',{className:'ebc-evo-tt',style:{left:left,top:PT}},
+          React.createElement('b',null,p.label+(p.proy?' · proyección':p.enCurso?' · en curso':'')),
+          React.createElement('div',null,React.createElement('span',null,'Cobrado'),fmtV(p.cobrado)),
+          React.createElement('div',null,React.createElement('span',null,'Egresos'),fmtV(p.egresos)),
+          React.createElement('div',{className:p.ganancia<0?'neg':''},React.createElement('span',null,'Ganancia'),fmtV(p.ganancia))); })()
+    ),
+    proy.length ? React.createElement('p',{className:'ebc-evo-n'},'La proyección repite el promedio de los últimos '+completos.length+' meses completos. '+allData[lastReal].label+' está en curso: suma lo cargado hasta hoy.') : null
   );
 }
 
