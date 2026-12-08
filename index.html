@@ -162,6 +162,49 @@ html[data-theme=dark] .ebc-mm-cta{background:#F2F2F0!important;color:#151514!imp
 .ebc-acts>*{background:none!important;border:0!important;color:var(--mut)!important;padding:4px 6px!important;font-weight:400!important;font-size:13px!important;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln)}
 .ebc-acts>*:hover{color:var(--ink)!important}
 .ebc-acts>.pri{background:var(--pri)!important;color:var(--prit)!important;text-decoration:none;border-radius:99px!important;padding:7px 16px!important;font-weight:600!important;margin-right:6px}
+
+/* ── Ficha del trabajo ── */
+.ebc-fi{max-width:1320px;padding-top:12px}
+.ebc-fi-crumb{font-size:13px;color:var(--mut)}.ebc-fi-crumb button{background:none;border:0;padding:0;font:inherit;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln);cursor:pointer}
+.ebc-fi-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-top:12px}
+.ebc-fi-h1{font-size:44px!important;overflow-wrap:anywhere}
+.ebc-fi-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;color:var(--mut);font-size:14px}
+.ebc-fi-acts{display:flex;gap:16px;align-items:center;font-size:14px;flex-wrap:wrap}
+.ebc-fi-acts a,.ebc-fi-acts button,.ebc-fi-lk button,.ebc-fi-inl{background:none;border:0;padding:0;font:inherit;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln);cursor:pointer}
+.ebc-fi-acts a:hover,.ebc-fi-acts button:hover,.ebc-fi-lk button:hover,.ebc-fi-inl:hover{color:var(--ink)}
+.ebc-fi-inl{color:var(--ink)}
+.ebc-fi-tl{display:grid;grid-template-columns:repeat(6,1fr);margin-top:34px;border-top:1px solid var(--ln)}
+.ebc-fi-tl>div{padding:16px 12px 0 0;position:relative}
+.ebc-fi-tl>div:before{content:"";position:absolute;top:-6px;left:0;width:11px;height:11px;border-radius:50%;background:var(--ink)}
+.ebc-fi-tl>div.ok{border-top:2px solid var(--ink);margin-top:-1px}
+.ebc-fi-tl>div.now:before{background:#EC6C0C;box-shadow:0 0 0 4px rgba(236,108,12,.2)}
+.ebc-fi-tl>div.todo:before,.ebc-fi-tl>div.no:before{background:var(--sf);border:1.5px solid var(--line2)}
+.ebc-fi-tl b{display:block;font-size:14px;font-weight:600;color:var(--ink)}.ebc-fi-tl span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+.ebc-fi-tl .now b{color:#EC6C0C}.ebc-fi-tl .todo b{color:var(--mut);font-weight:500}.ebc-fi-tl .no b{color:var(--mut);text-decoration:line-through}
+.ebc-fi-tl.m{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--ln);margin-left:5px;gap:14px}
+.ebc-fi-tl.m>div{padding:0 0 0 18px}.ebc-fi-tl.m>div:before{top:3px;left:-6px}.ebc-fi-tl.m>div.ok{border-top:0;margin-top:0}
+.ebc-fi-next{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:34px;padding:22px 26px;background:#151514;color:#fff;border-radius:4px}
+html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
+.ebc-fi-next .ebc-lbl{color:#B5B4AF!important}
+.ebc-fi-next h3{margin:6px 0 0;font-size:24px;font-weight:300;letter-spacing:-.02em;color:#fff}.ebc-fi-next h3 b{font-weight:700}
+.ebc-fi-next p{margin:6px 0 0;font-size:13px;color:#B5B4AF}
+.ebc-fi-next-r{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ebc-fi-next .bt{background:#fff;color:#151514;border:0;border-radius:99px;padding:12px 22px;font:inherit;font-weight:600;font-size:15px;white-space:nowrap;cursor:pointer}
+.ebc-fi-next .alt{background:none;border:0;padding:0;color:#D9D8D4;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;cursor:pointer}
+.ebc-fi-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;margin-top:42px}
+@media (max-width:900px){.ebc-fi-grid{grid-template-columns:1fr;gap:0}.ebc-fi-h1{font-size:32px!important}.ebc-fi-next{padding:18px}.ebc-fi-next h3{font-size:20px}}
+.ebc-fi-blk{margin-bottom:38px}
+.ebc-fi-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:1.5px solid var(--ink);margin-bottom:4px}
+.ebc-fi-h h2{margin:0;font-size:24px;font-weight:300;letter-spacing:-.02em;color:var(--ink)}.ebc-fi-h h2 b{font-weight:700}
+.ebc-fi-lk{display:flex;gap:14px;font-size:13px}
+.ebc-fi-kv{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln2);font-size:14px;color:var(--ink)}.ebc-fi-kv>span{color:var(--mut)}
+.ebc-fi-big{font-size:38px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin-top:10px}.ebc-fi-big span{font-size:16px;font-weight:400;color:var(--mut)}
+.ebc-fi-bar{height:4px;background:var(--ln2);border-radius:2px;overflow:hidden;margin:10px 0 14px}.ebc-fi-bar i{display:block;height:100%;background:var(--ink)}
+.ebc-fi-mut{color:var(--mut);font-size:13px}
+.ebc-fi-txt{white-space:pre-wrap;font-size:14px;line-height:1.55;color:var(--ink);padding-top:10px}
+.ebc-fi-ev{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--ln2);font-size:13px;color:var(--ink)}.ebc-fi-ev>span{color:var(--mut)}.ebc-fi-ev b{font-weight:600}.ebc-fi-ev em{font-style:normal;color:var(--mut)}
+.ebc-fi-num{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2);cursor:pointer}
+.ebc-fi-num:hover{text-decoration-color:var(--ink)}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -4524,6 +4567,7 @@ function EsperaCountdown({
 // ── Tracker ───────────────────────────────────────────────────────────────────
 function Tracker({
   quotes,
+  onOpenFicha,
   actividades,
   onGoToPlan,
   onToggleSent,
@@ -4896,7 +4940,7 @@ function Tracker({
         color: NAVY_TX,
         fontSize: 13
       }
-    }, "#", q.numero), /*#__PURE__*/React.createElement(TipoTrabajoBadge, {
+    }, onOpenFicha ? React.createElement("button",{type:"button",className:"ebc-fi-num",title:"Abrir la ficha del trabajo",onClick:function(e){ e.stopPropagation(); onOpenFicha(q.id); }}, "#", q.numero) : ["#", q.numero]), /*#__PURE__*/React.createElement(TipoTrabajoBadge, {
       tipo: q.tipoTrabajo
     })), /*#__PURE__*/React.createElement("td", {
       style: {
@@ -6901,7 +6945,7 @@ function TrabajosView({ quotes, pedidos, actividades, personas, facturas, onPatc
     var prio=pl.prioridad||''; var pm=prioMeta[prio];
     return React.createElement('tr',{key:'o'+q.id,style:{background: prio==='alta'?'var(--cFFFBFB,#FFFBFB)':'var(--bgw,#fff)'}},
       React.createElement('td',{style:Object.assign({},tdS,{borderLeft:'4px solid '+(pm?pm.br:'var(--cE2E8F0,#E2E8F0)')})}, React.createElement('select',{value:prio,onChange:function(e){ setPlan(r,{prioridad:e.target.value}); },style:Object.assign({},sel,pm?{color:pm.fg,fontWeight:700,background:pm.bg,border:'1px solid '+pm.br}:{})}, React.createElement('option',{value:''},'—'), React.createElement('option',{value:'alta'},'Alta'), React.createElement('option',{value:'media'},'Media'), React.createElement('option',{value:'baja'},'Baja'))),
-      React.createElement('td',{style:tdS}, React.createElement('button',{type:'button',onClick:function(){ onGoTracker(q.id); },title:'Ver en Seguimiento',style:{background:'var(--cECFDF5,#ECFDF5)',border:'1px solid var(--c6EE7B7,#6EE7B7)',color:'var(--c065F46,#065F46)',borderRadius:20,padding:'2px 9px',fontSize:11,fontWeight:700,cursor:'pointer',whiteSpace:'nowrap'}},'#'+(q.numero||''))),
+      React.createElement('td',{style:tdS}, React.createElement('button',{type:'button',onClick:function(){ onGoTracker(q.id); },title:'Abrir la ficha del trabajo',style:{background:'var(--cECFDF5,#ECFDF5)',border:'1px solid var(--c6EE7B7,#6EE7B7)',color:'var(--c065F46,#065F46)',borderRadius:20,padding:'2px 9px',fontSize:11,fontWeight:700,cursor:'pointer',whiteSpace:'nowrap'}},'#'+(q.numero||''))),
       React.createElement('td',{style:Object.assign({},tdS,{fontWeight:600,color:NAVY_TX})}, clienteRow(r)),
       React.createElement('td',{style:tdS}, dirRow(r)),
       React.createElement('td',{style:tdS}, React.createElement('div',{style:{display:'flex',gap:3,flexWrap:'wrap'}}, tiposRow(r).map(function(t){ var m=TTM[t]; if(!m) return null; return React.createElement('span',{key:t,title:m.l,style:{fontSize:13}}, m.i); }))),
@@ -8320,10 +8364,158 @@ function ActividadEditor({ act, onChange, onSave, onDelete, onClose, quotesAcept
   );
 }
 
+// ── Ficha del trabajo: todo un presupuesto en una página, con su recorrido y el próximo paso ──
+function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, onBack, onEdit, onPdf, onUpdatePagos, onStatus, onGoToPlan, onGoToClient, onDuplicate, onOpenFicha }){
+  var h = React.createElement;
+  var q = (quotes||[]).find(function(x){ return x.id===qid; });
+  var isMobile = useIsMobile();
+  var pagosRef = React.useRef(null);
+  if(!q) return h(Pane, null, h('div',{className:'ebc-fi'}, h('div',{className:'ebc-fi-crumb'}, h('button',{type:'button',onClick:onBack},'Seguimiento'),' / —'), h('p',{style:{marginTop:30,color:'var(--mut)'}},'No encontramos este presupuesto. Puede que lo hayan borrado.')));
+  var c = q.cliente||{};
+  var $ = function(n){ return '$ '+Math.round(n||0).toLocaleString('es-AR'); };
+  var dd = function(v){ var f=fmtFecha(v); return f ? f.slice(0,5) : ''; };
+  var diasDesde = function(v){ if(!v) return null; var d=new Date(v); if(isNaN(d)) return null; return Math.max(0, Math.floor((Date.now()-d.getTime())/864e5)); };
+  var haceTxt = function(n){ return n===0?'hoy':(n===1?'hace 1 día':'hace '+n+' días'); };
+  var mdo = calcSub(q.mdo||[]), mat = calcSub(q.mat||[]), total = mdo+mat;
+  var pagos = (q.pagos||[]);
+  var pagado = pagos.reduce(function(s,p){ var m=parseFloat(p.monto||0); return s + ((p.moneda||'$')==='USD' ? m*parseFloat(p.tcambio||0) : m); }, 0);
+  var resta = Math.max(0, total - pagado);
+  var pct = total>0 ? Math.min(100, Math.round(pagado/total*100)) : 0;
+  var ped = q.desdePedido ? (pedidos||[]).find(function(p){ return p.id===q.desdePedido; }) : null;
+  var acts = (actividades||[]).filter(function(a){ return a.quoteId===q.id; });
+  var actsHechas = acts.filter(function(a){ return a.estado==='hecho'; }).length;
+  var obraHecha = q.trabajoManual==='hecho' || (acts.length>0 && actsHechas===acts.length);
+  var fechasAct = acts.map(function(a){ return a.fecha; }).filter(Boolean).sort();
+  var st = effectiveStatus(q);
+  var enviado = !!(q.enviadoDesde || q.esperaDesde || st==='espera' || st==='aceptado' || st==='rechazado' || st==='recotizar' || st==='recotizado');
+  var dirTxt = [c.calle, c.numero, c.depto?('Dto '+c.depto):''].filter(Boolean).join(' ');
+  var tel = String(c.telefono||c.telefonoAdm||'').replace(/[^0-9]/g,'');
+  var waUrl = function(txt){ return 'https://wa.me/'+(tel.length===10?('549'+tel):tel)+(txt?('?text='+encodeURIComponent(txt)):''); };
+  var _tt0 = (Array.isArray(q.tipoTrabajo)?q.tipoTrabajo[0]:q.tipoTrabajo)||'';
+  var _ttL = {electricidad:'Electricidad',pintura:'Pintura',plomeria:'Plomería',gas:'Gas'}[_tt0] || 'Trabajo';
+  var _cn = (c.nombre||'').trim();
+  var tituloEl = _cn ? [_ttL+' · ', h('b',{key:'b'}, _cn.length>48?_cn.slice(0,46)+'…':_cn)] : [_ttL+' · ', h('b',{key:'b'},'#'+q.numero)];
+  var _nIt = function(rows){ var n=(rows||[]).filter(function(r){return r.desc;}).length; return n ? (' · '+n+(n===1?' ítem':' ítems')) : ''; };
+
+  // ── Recorrido ──
+  var pasos = [
+    { k:'pedido', l:'Pedido', ok: true, d: ped ? (dd(ped.fecha)+(ped.origen==='web'?' · desde la web':'')) : 'Directo' },
+    { k:'visita', l:'Visita', ok: !!(q.notasVisita || (ped && ped.fechaVisita) || !ped), d: ped && ped.fechaVisita ? dd(ped.fechaVisita) : (q.notasVisita ? 'Con relevamiento' : 'Sin visita cargada') },
+    { k:'pres', l:'Presupuesto', ok: enviado, d: enviado ? ('Enviado'+(q.enviadoDesde||q.esperaDesde ? ' '+dd(q.enviadoDesde||q.esperaDesde) : '')) : ('Armado '+dd(q.createdAt||q.fecha)+' · sin enviar') },
+    { k:'resp', l: st==='rechazado' ? 'Rechazado' : 'Aceptado', ok: st==='aceptado', no: st==='rechazado', d: st==='aceptado' ? (q.aceptadoDesde ? dd(q.aceptadoDesde) : 'Sí') : (st==='rechazado' ? 'El cliente no aceptó' : (st==='recotizar' ? 'Venció sin respuesta' : (enviado ? 'Esperando respuesta' : '—'))) },
+    { k:'obra', l:'Obra', ok: obraHecha, d: obraHecha ? 'Terminada' : (acts.length ? (actsHechas+' de '+acts.length+' hechas · desde '+dd(fechasAct[0])) : 'Sin fecha todavía') },
+    { k:'cobro', l:'Cobro', ok: total>0 && resta<=0.5, d: total>0 && resta<=0.5 ? 'Cobrado completo' : (pagado>0 ? ('Resta '+$(resta)) : 'Sin cobros') }
+  ];
+  var cur = -1;
+  if(st!=='rechazado'){ for(var i=0;i<pasos.length;i++){ if(!pasos[i].ok){ cur=i; break; } } }
+
+  // ── Próximo paso según el estado ──
+  var next = null;
+  var nEnv = diasDesde(q.esperaDesde || q.enviadoDesde);
+  if(st==='rechazado') next = { t:'Este presupuesto ', b:'no fue aceptado', sub:'Podés duplicarlo para armar uno nuevo con otros números.', bt:'Duplicar', fn:function(){ if(confirm('¿Duplicar presupuesto #'+q.numero+'?')) onDuplicate(q); } };
+  else if(st==='recotizar') next = { t:'Venció sin respuesta: ', b:'recotizar', sub:'Pasaron más de '+DIAS_ESPERA+' días. Actualizá precios y volvé a mandarlo.', bt:'Duplicar y recotizar', fn:function(){ if(confirm('¿Duplicar presupuesto #'+q.numero+'? El original quedará como Recotizado.')) onDuplicate(q); } };
+  else if(st==='generado' || st==='revision') next = { t:'Revisar y ', b:'mandar el presupuesto', sub:'Abrí el PDF, revisalo y compartilo con el cliente. Queda marcado como enviado.', bt:'Ver PDF y enviar', fn:function(){ onPdf(q); }, alt:'Editar', altFn:function(){ onEdit(q); } };
+  else if(st==='espera') next = { t:'Esperando respuesta: ', b:'hacer seguimiento', sub:(nEnv!=null?('Enviado '+haceTxt(nEnv)+'. '):'')+'Vence a los '+DIAS_ESPERA+' días sin respuesta.', bt: tel ? 'Mandar recordatorio' : 'Marcar aceptado', fn: tel ? function(){ window.open(waUrl('Hola '+(c.nombre||'')+', ¿pudiste ver el presupuesto #'+q.numero+' de Electro BC? Cualquier duda te la respondemos.'),'_blank'); } : function(){ onStatus(q.id,'aceptado'); }, alt: tel ? 'Marcar aceptado' : 'Marcar rechazado', altFn: tel ? function(){ onStatus(q.id,'aceptado'); } : function(){ if(confirm('¿Marcar como rechazado?')) onStatus(q.id,'rechazado'); } };
+  else if(st==='aceptado' && !acts.length && !obraHecha) next = { t:'Aceptado: ', b:'agendar la obra', sub:'Elegí los días y quién va. Se suma a Planificación.', bt:'Elegir fechas', fn:function(){ onGoToPlan(q.id); } };
+  else if(st==='aceptado' && !obraHecha) next = { t:'En obra: ', b:actsHechas+' de '+acts.length+' actividades hechas', sub:'Marcá cada actividad como hecha cuando terminen.', bt:'Abrir en la agenda', fn:function(){ onGoToPlan(q.id); } };
+  else if(st==='aceptado' && resta>0.5) next = { t:'Obra terminada: ', b:'cobrar '+$(resta), sub: pagado>0 ? ('Ya cobraron '+$(pagado)+' de '+$(total)+'.') : 'Todavía no hay cobros cargados.', bt:'Registrar cobro', fn:function(){ if(pagosRef.current) pagosRef.current.scrollIntoView({behavior:'smooth',block:'start'}); }, alt: tel ? 'Pedir el pago por WhatsApp' : null, altFn: function(){ window.open(waUrl('Hola '+(c.nombre||'')+', te paso el saldo del trabajo (presupuesto #'+q.numero+'): '+$(resta)+'. ¡Gracias!'),'_blank'); } };
+  else if(st==='aceptado') next = { t:'Trabajo ', b:'terminado y cobrado', sub:'No queda nada pendiente.', bt:null };
+
+  // ── Historial (armado con lo que ya guarda la app) ──
+  var ev = [];
+  var push = function(fecha, b, rest, quien){ if(fecha) ev.push({f:String(fecha), b:b, r:rest||'', q:quien||''}); };
+  if(ped){ push(ped.fecha, 'Pedido', ped.origen==='web'?'desde la web':'cargado', ebcUserLabel(ped.autor)); if(ped.fechaVisita) push(ped.fechaVisita, 'Visita', 'agendada para ese día'); }
+  push(q.createdAt, 'Presupuesto #'+q.numero, 'armado', ebcUserLabel(q.autor));
+  if(q.enviadoDesde) push(q.enviadoDesde, 'Enviado', 'al cliente');
+  if(q.esperaDesde && q.esperaDesde!==q.enviadoDesde) push(q.esperaDesde, 'En espera', 'de respuesta');
+  if(q.aceptadoDesde) push(q.aceptadoDesde, 'Aceptado', 'por el cliente');
+  pagos.forEach(function(p){ if(parseFloat(p.monto)>0) push(p.fecha, 'Cobro', ((p.moneda||'$')==='USD'?'US$ '+p.monto:$(p.monto))+(p.desc?(' · '+p.desc):''), ebcUserLabel(p.autor)); });
+  acts.forEach(function(a){ push(a.fecha, a.estado==='hecho'?'Obra hecha':'Obra agendada', (a.titulo||'actividad')+(a.horasEst?(' · '+a.horasEst+' h'):'')); });
+  ev.sort(function(a,b){ return b.f.localeCompare(a.f); });
+
+  var cli = (clients||[]).find(function(x){ return (x.nombre||'').trim().toLowerCase()===(c.nombre||'').trim().toLowerCase(); });
+  var otros = (quotes||[]).filter(function(x){ return x.id!==q.id && ((x.cliente&&x.cliente.nombre)||'').trim().toLowerCase()===(c.nombre||'').trim().toLowerCase() && (c.nombre||'').trim(); });
+  var TT = {electricidad:'Electricidad', pintura:'Pintura', plomeria:'Plomería', gas:'Gas'};
+  var TC = {particular:'Particular', admin:'Administración', empresa:'Empresa', licitacion:'Licitación'};
+  var tipos = (Array.isArray(q.tipoTrabajo)?q.tipoTrabajo:[q.tipoTrabajo]).filter(Boolean);
+  var kv = function(k, v){ return v ? h('div',{className:'ebc-fi-kv',key:k}, h('span',null,k), h('div',null,v)) : null; };
+  var relev = [q.notasVisita, ped && !q.notasVisita ? ped.notas : ''].filter(function(x){ return x && String(x).trim(); }).join('\n\n');
+
+  return h(Pane, null, h('div',{className:'ebc-fi'},
+    h('div',{className:'ebc-fi-crumb'}, h('button',{type:'button',onClick:onBack},'Seguimiento'), ' / ', (c.nombre||'Sin cliente')),
+    h('div',{className:'ebc-fi-top'},
+      h('div',{style:{minWidth:0}},
+        h('h1',{className:'ebc-h1 ebc-fi-h1'}, tituloEl),
+        h('div',{className:'ebc-fi-meta'}, 'Presupuesto #'+q.numero+(dirTxt?' · '+dirTxt:'')+(q.referencia&&q.referencia.trim()?' · '+q.referencia.trim().slice(0,80):''),
+          tipos.map(function(t){ return h('span',{key:t,className:'ebc-tag'}, TT[t]||t); }))
+      ),
+      h('div',{className:'ebc-fi-acts'},
+        tel ? h('a',{href:waUrl(''),target:'_blank',rel:'noopener'},'WhatsApp') : null,
+        tel ? h('a',{href:'tel:'+tel},'Llamar') : null,
+        h('button',{type:'button',onClick:function(){ onPdf(q); }},'Ver PDF'),
+        h('button',{type:'button',onClick:function(){ onEdit(q); }},'Editar')
+      )
+    ),
+    h('div',{className:'ebc-fi-tl'+(isMobile?' m':'')}, pasos.map(function(p,i){
+      var cls = p.no ? 'no' : (p.ok ? 'ok' : (i===cur ? 'now' : 'todo'));
+      return h('div',{key:p.k,className:cls}, h('b',null,p.l), h('span',null,p.d));
+    })),
+    next ? h('div',{className:'ebc-fi-next'},
+      h('div',null, h('div',{className:'ebc-lbl'},'Próximo paso'), h('h3',null, next.t, h('b',null,next.b)), next.sub ? h('p',null,next.sub) : null),
+      h('div',{className:'ebc-fi-next-r'},
+        next.alt ? h('button',{type:'button',className:'alt',onClick:next.altFn}, next.alt) : null,
+        next.bt ? h('button',{type:'button',className:'bt',onClick:next.fn}, next.bt+' →') : null)
+    ) : null,
+    h('div',{className:'ebc-fi-grid'},
+      h('div',null,
+        h('section',{className:'ebc-fi-blk'},
+          h('div',{className:'ebc-fi-h'}, h('h2',null,'Presu',h('b',null,'puesto')), h('div',{className:'ebc-fi-lk'}, h('button',{type:'button',onClick:function(){ onPdf(q); }},'Ver PDF'), h('button',{type:'button',onClick:function(){ onEdit(q); }},'Editar'), h('button',{type:'button',onClick:function(){ if(confirm('¿Duplicar presupuesto #'+q.numero+'? El original quedará como Recotizado.')) onDuplicate(q); }},'Duplicar'))),
+          kv('Mano de obra', $(mdo)+_nIt(q.mdo)),
+          kv('Materiales', $(mat)+_nIt(q.mat)),
+          kv('Total', h('b',null,$(total))),
+          kv('Fecha', fmtFecha(q.fecha)),
+          kv('Estado', (STATUS_MAP[st]&&STATUS_MAP[st].label) || st)
+        ),
+        h('section',{className:'ebc-fi-blk',ref:pagosRef},
+          h('div',{className:'ebc-fi-h'}, h('h2',null,'Co',h('b',null,'bros'))),
+          h('div',{className:'ebc-fi-big'}, $(pagado), h('span',null,' de '+$(total))),
+          h('div',{className:'ebc-fi-bar'}, h('i',{style:{width:pct+'%'}})),
+          st==='aceptado'
+            ? h('div',{className:'ebc-fi-pay'}, h(PaymentsPanel,{qid:q.id, pagos:pagos, total:total, onUpdatePagos:onUpdatePagos, qstatus:q.status}))
+            : h('p',{className:'ebc-fi-mut'},'Los cobros se cargan cuando el presupuesto está aceptado.')
+        ),
+        relev ? h('section',{className:'ebc-fi-blk'},
+          h('div',{className:'ebc-fi-h'}, h('h2',null,'Relevamiento ',h('b',null,'de la visita')), h('div',{className:'ebc-fi-lk'}, h('button',{type:'button',onClick:function(){ onEdit(q); }},'Editar'))),
+          h('div',{className:'ebc-fi-txt'}, relev)
+        ) : null
+      ),
+      h('div',null,
+        h('section',{className:'ebc-fi-blk'},
+          h('div',{className:'ebc-fi-h'}, h('h2',null,'Cli',h('b',null,'ente')), (c.nombre ? h('div',{className:'ebc-fi-lk'}, h('button',{type:'button',onClick:function(){ onGoToClient(c.nombre); }},'Ver en clientes')) : null)),
+          kv('Nombre', c.nombre),
+          kv('Tipo', TC[(cli&&cli.tipo)||c.tipo] || null),
+          kv('Administración', c.administracion),
+          kv('Teléfono', c.telefono),
+          kv('Tel. administración', c.telefonoAdm),
+          kv('Dirección', dirTxt + (c.entreCalles?(' (entre '+c.entreCalles+')'):'')),
+          kv('Otros trabajos', otros.length ? h('span',null, otros.slice(0,4).map(function(o,i){ return h(React.Fragment,{key:o.id}, i?' · ':'', h('button',{type:'button',className:'ebc-fi-inl',onClick:function(){ onOpenFicha(o.id); }}, '#'+o.numero)); }), otros.length>4?(' y '+(otros.length-4)+' más'):'') : 'Es el primero')
+        ),
+        h('section',{className:'ebc-fi-blk'},
+          h('div',{className:'ebc-fi-h'}, h('h2',null,'Histo',h('b',null,'rial'))),
+          ev.length ? ev.map(function(e,i){ return h('div',{key:i,className:'ebc-fi-ev'}, h('span',null, fmtFecha(e.f)), h('div',null, h('b',null,e.b), ' ', e.r, e.q ? h('em',null,' · '+e.q) : null)); }) : h('p',{className:'ebc-fi-mut'},'Sin movimientos todavía.')
+        )
+      )
+    )
+  ));
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [navDrop, setNavDrop] = React.useState(null);
   const [view, setView] = useState("inicio");
+  const [fichaId, setFichaId] = useState(null);
+  const [fichaBack, setFichaBack] = useState("tracker");
+  const openFicha = function(id){ setFichaBack(function(b){ return view==="trabajo" ? b : view; }); setFichaId(id); setView("trabajo"); };
   React.useEffect(function(){ try { localStorage.setItem("ebc-last-view", view); } catch(e){} }, [view]);
   const [quotes, setQuotes] = useState([]);
   const [quote, setQuote] = useState(null);
@@ -8863,7 +9055,7 @@ function App() {
     facturas: facturas,
     onPatchQuote: patchQuote,
     onPatchPedido: patchPedido,
-    onGoTracker: function(id){ setTrackerHighlight(id); setView("tracker"); },
+    onGoTracker: function(id){ openFicha(id); },
     onGoTrackerFilter: function(key){ setTrackerHighlight(null); setTrackerFilter(key); setView("tracker"); },
     onGoPlan: function(){ setView("planificacion"); },
     setView: setView
@@ -8914,7 +9106,13 @@ function App() {
       ...catalog,
       mat: items
     })
+  }), view === "trabajo" && React.createElement(TrabajoFicha, {
+    key: fichaId, qid: fichaId, quotes: quotes, pedidos: pedidos, actividades: actividades, clients: clients, personas: personas,
+    onBack: function(){ setView(fichaBack || "tracker"); },
+    onEdit: handleEdit, onPdf: function(q){ setPdfQuote(q); }, onUpdatePagos: handlePagos, onStatus: handleStatus,
+    onGoToPlan: goToPlan, onGoToClient: function(nombre){ setClientsFilter(nombre); setView("clients"); }, onDuplicate: handleDuplicate, onOpenFicha: openFicha
   }), view === "tracker" && /*#__PURE__*/React.createElement(Tracker, {
+    onOpenFicha: openFicha,
     quotes: quotes,
     actividades: actividades,
     onGoToPlan: goToPlan,
