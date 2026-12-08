@@ -333,6 +333,11 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-qp-aud audio{flex:1;min-width:0;height:40px}
 .ebc-qp-aud .x{flex:0 0 auto!important;border:0!important;padding:0!important;color:var(--mut)!important;font-weight:400!important;text-decoration:underline}
 .ebc-aud-btn{display:inline-block;margin-top:8px;background:none;border:1px solid var(--ln);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+
+.ebc-undo{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:10050;display:flex;align-items:center;gap:22px;background:var(--pri);color:var(--prit);border-radius:99px;padding:12px 14px 12px 22px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.18);max-width:calc(100vw - 32px)}
+.ebc-undo button{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 8px}
+@media (max-width:768px){.ebc-undo{bottom:96px}}
+.ebc-sr:hover{background:var(--chipbg,#F4F4F3)}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -6808,7 +6813,10 @@ function PersonasView({ personas, onSave, egresos }){
 function PedidosView({ pedidos, clients, onSave, onConvertir }){
   const NAVY = "#0A0F1E", ORANGE = "#F26B1D";
   const isMobile = useIsMobile();
-  const list = pedidos || [];
+  const [ocultos, setOcultos] = React.useState([]);
+  const [deshacer, setDeshacer] = React.useState(null);
+  const pedRef = React.useRef(pedidos||[]); pedRef.current = pedidos||[];
+  const list = (pedidos || []).filter(function(x){ return ocultos.indexOf(x.id)<0; });
   const clientesOrd = (clients||[]).slice().sort(function(a,b){ return (a.nombre||'').localeCompare(b.nombre||''); });
   const [form, setForm] = React.useState(mkPedido());
   const [editId, setEditId] = React.useState(null);
@@ -6888,7 +6896,13 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
     setForm(mkPedido()); setEditId(null); setShowForm(false);
   }
   function setEstado(p, est){ onSave(list.map(function(x){ return x.id===p.id ? Object.assign({}, x, {estado:est}) : x; })); }
-  function borrar(p){ if(!confirm('¿Borrar el pedido de "'+(p.nombre||'')+'"? No se puede deshacer.')) return; onSave(list.filter(function(x){ return x.id!==p.id; })); }
+  function borrar(p){
+    if(deshacer && deshacer.t){ clearTimeout(deshacer.t); onSave(pedRef.current.filter(function(x){ return x.id!==deshacer.p.id; })); }
+    setOcultos(function(o){ return o.concat([p.id]); });
+    var t = setTimeout(function(){ onSave(pedRef.current.filter(function(x){ return x.id!==p.id; })); setOcultos(function(o){ return o.filter(function(i){ return i!==p.id; }); }); setDeshacer(null); }, 7000);
+    setDeshacer({p:p, t:t});
+  }
+  function deshacerBorrado(){ if(!deshacer) return; clearTimeout(deshacer.t); var p=deshacer.p; setOcultos(function(o){ return o.filter(function(i){ return i!==p.id; }); }); if(!pedRef.current.some(function(x){ return x.id===p.id; })) onSave(pedRef.current.concat([p])); setDeshacer(null); }
   var conEstado = list.map(function(p){ return Object.assign({}, p, {_e:estadoPedido(p)}); });
   var porVisitar = conEstado.filter(function(p){ return p._e==='por_visitar'; });
   var porCotizar = conEstado.filter(function(p){ return p._e==='por_cotizar'; });
@@ -6908,7 +6922,8 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
   var adjNombreForm = (form._adjMeta && form._adjMeta.name) || (form.adjunto && form.adjunto.name) || '';
   var terInput = esTerceros ? (form._terInput || (tieneAdjForm ? 'pdf' : 'texto')) : null;
   var tipoChip = function(val, label){ var on=(form.tipo||'visita')===val; return React.createElement('button',{type:'button',onClick:function(){ setForm(Object.assign({},form,{tipo:val})); },style:{padding:'7px 14px',borderRadius:20,border:'1px solid '+(on?OR_TX:'var(--cE2E8F0,#E2E8F0)'),background:on?PRI_BG:'var(--bgw,#fff)',color:on?PRI_TX:'var(--c475569,#475569)',fontSize:12,fontWeight:on?700:500,cursor:'pointer'}}, label); };
-  return React.createElement(Pane, null,
+  var _toastDes = deshacer ? React.createElement('div',{className:'ebc-undo'}, 'Pedido de '+(deshacer.p.nombre||'sin nombre')+' borrado', React.createElement('button',{type:'button',onClick:deshacerBorrado},'Deshacer')) : null;
+  return React.createElement(Pane, null, _toastDes,
     React.createElement(PageHeader, { title: 'Por cotizar', subtitle: 'Visitas por hacer, relevamientos por cotizar y presupuestos de terceros para pasar en limpio. Lo que hoy anotan por WhatsApp, acá no se pierde.', right:
       React.createElement('button',{type:'button',onClick:function(){ if(editId){setEditId(null);} setForm(mkPedido()); setShowForm(function(s){return !s;}); },style:{backgroundColor:showForm?'var(--bgw,#fff)':PRI_BG,color:showForm?OR_TX:PRI_TX,border:'1px solid '+OR_TX,borderRadius:8,padding:'9px 16px',fontSize:13,fontWeight:700,cursor:'pointer',whiteSpace:'nowrap',flexShrink:0}}, showForm?'✕ Cerrar':'+ Nuevo pedido')
     }),
@@ -8857,6 +8872,7 @@ function App() {
   const [fichaBack, setFichaBack] = useState("tracker");
   const openFicha = function(id){ setFichaBack(function(b){ return view==="trabajo" ? b : view; }); setFichaId(id); setView("trabajo"); };
   React.useEffect(function(){ try { localStorage.setItem("ebc-last-view", view); } catch(e){} }, [view]);
+  React.useEffect(function(){ if(view!=="trabajo"||!fichaId) return; try{ var r=JSON.parse(localStorage.getItem("ebc-recientes")||"[]"); r=[fichaId].concat(r.filter(function(x){ return x!==fichaId; })).slice(0,6); localStorage.setItem("ebc-recientes", JSON.stringify(r)); }catch(e){} }, [view, fichaId]);
   // ── Links directos: cada pantalla y cada ficha tienen su dirección ──
   const RUTAS = {inicio:"/", pedidos:"/trabajos/por-cotizar", tracker:"/trabajos/presupuestos", clients:"/trabajos/clientes", form:"/presupuesto/nuevo", planificacion:"/agenda", movimientos:"/plata", dashboard:"/plata/salud", personal:"/plata/personal", catMdo:"/catalogo/mano-de-obra", catMat:"/catalogo/materiales", backups:"/catalogo/copias"};
   const rutaActual = function(){ return (window.location.pathname||"/").replace(/\/+$/,"") || "/"; };
@@ -9580,6 +9596,8 @@ function App() {
     var norm = function(s){ return String(s||'').toLowerCase(); };
     var presu = qq ? quotes.filter(function(x){ var c=x.cliente||{}; return norm('#'+(x.numero||'')).indexOf(qq)>=0 || ('#'+(x.numero||'')).indexOf(qq)>=0 || norm(x.numero).indexOf(qq)>=0 || norm(c.nombre).indexOf(qq)>=0 || norm(c.administracion).indexOf(qq)>=0 || norm([c.calle,c.numero].filter(Boolean).join(' ')).indexOf(qq)>=0; }).slice(0,8) : [];
     var cli = qq ? clients.filter(function(c){ return norm(c.nombre).indexOf(qq)>=0 || norm(c.administracion).indexOf(qq)>=0 || norm(c.empresa).indexOf(qq)>=0; }).slice(0,8) : [];
+    var recientes = []; if(!qq){ try{ recientes = JSON.parse(localStorage.getItem("ebc-recientes")||"[]").map(function(id){ return quotes.find(function(x){ return x.id===id; }); }).filter(Boolean); }catch(e){} }
+    var peds = qq ? (pedidos||[]).filter(function(p){ var e=p.estado||'por_visitar'; return (e==='por_visitar'||e==='por_cotizar') && (norm(p.nombre).indexOf(qq)>=0 || norm(p.direccion).indexOf(qq)>=0 || norm(p.descripcion).indexOf(qq)>=0); }).slice(0,6) : [];
     var mats = qq ? (catalog.mat||[]).map(function(m){return {m:m,tipo:'mat'};}).concat((catalog.mdo||[]).map(function(m){return {m:m,tipo:'mdo'};})).filter(function(o){ return norm(o.m.nombre||o.m.desc).indexOf(qq)>=0; }).slice(0,8) : [];
     var go = function(fn){ setSearchOpen(false); setSearchQ(""); fn(); };
     var itemS = { padding:"9px 12px", borderRadius:8, cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center", gap:10, fontSize:13 };
@@ -9588,17 +9606,23 @@ function App() {
       React.createElement("div",{onMouseDown:function(e){e.stopPropagation();},style:{background:"var(--bgw,#fff)",borderRadius:14,width:640,maxWidth:"100%",boxShadow:"0 20px 60px rgba(0,0,0,0.3)",overflow:"hidden"}},
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,padding:"12px 14px",borderBottom:"1px solid var(--cE2E8F0,#E2E8F0)"}},
           React.createElement("span",{style:{fontSize:16}},"🔍"),
-          React.createElement("input",{autoFocus:true,value:searchQ,onChange:function(e){setSearchQ(e.target.value);},placeholder:"Buscar N° de presupuesto, cliente, dirección o material…",style:{flex:1,border:"none",outline:"none",fontSize:15,color:"var(--c1E293B,#1E293B)"}}),
+          React.createElement("input",{autoFocus:true,value:searchQ,onChange:function(e){setSearchQ(e.target.value);},onKeyDown:function(e){ if(e.key==="Escape"){ setSearchOpen(false); } if(e.key==="Enter"){ var f=presu[0]||(!qq&&recientes[0]); if(f){ go(function(){ openFicha(f.id); }); } else if(peds[0]){ go(function(){ setView("pedidos"); }); } else if(cli[0]){ var c0=cli[0]; go(function(){ setClientsFilter(c0.nombre); setView("clients"); }); } } },placeholder:"Buscar N° de presupuesto, cliente, dirección o material…",style:{flex:1,border:"none",outline:"none",fontSize:15,color:"var(--c1E293B,#1E293B)"}}),
           React.createElement("button",{type:"button",onClick:function(){setSearchOpen(false);},style:{background:"none",border:"none",fontSize:16,color:"var(--c94A3B8,#94A3B8)",cursor:"pointer"}},"✕")
         ),
         React.createElement("div",{style:{maxHeight:"60vh",overflowY:"auto",padding:"6px 8px 12px"}},
-          !qq ? React.createElement("div",{style:{color:"var(--c94A3B8,#94A3B8)",fontSize:13,textAlign:"center",padding:"24px 0"}},"Escribí para buscar en presupuestos, clientes y materiales.")
-          : (presu.length===0 && cli.length===0 && mats.length===0) ? React.createElement("div",{style:{color:"var(--c94A3B8,#94A3B8)",fontSize:13,textAlign:"center",padding:"24px 0"}},"Sin resultados para \""+searchQ+"\".")
+          !qq ? (recientes.length ? React.createElement("div",null, React.createElement("div",{style:secTit},"Abriste hace poco"), recientes.map(function(x){ var c=x.cliente||{}; var st=STATUS_MAP[effectiveStatus(x)]||STATUS_MAP[x.status]||STATUS_MAP.generado; return React.createElement("div",{key:x.id,className:"ebc-sr",onClick:function(){ go(function(){ openFicha(x.id); }); },style:itemS},
+              React.createElement("span",null, React.createElement("b",null,"#"+(x.numero||"")), "  "+(c.nombre||"—")+([c.calle,c.numero].filter(Boolean).length?("  ·  "+[c.calle,c.numero].filter(Boolean).join(" ")):"")),
+              React.createElement("span",{style:{fontSize:12,color:"var(--mut)"}},st.label)); }))
+            : React.createElement("div",{style:{color:"var(--c94A3B8,#94A3B8)",fontSize:13,textAlign:"center",padding:"24px 0"}},"Escribí para buscar en presupuestos, pedidos, clientes y materiales."))
+          : (presu.length===0 && cli.length===0 && mats.length===0 && peds.length===0) ? React.createElement("div",{style:{color:"var(--c94A3B8,#94A3B8)",fontSize:13,textAlign:"center",padding:"24px 0"}},"Sin resultados para \""+searchQ+"\".")
           : React.createElement("div",null,
-            presu.length ? React.createElement("div",null, React.createElement("div",{style:secTit},"Presupuestos"), presu.map(function(x){ var c=x.cliente||{}; var st=STATUS_MAP[effectiveStatus(x)]||STATUS_MAP[x.status]||STATUS_MAP.generado; return React.createElement("div",{key:x.id,onMouseEnter:function(e){e.currentTarget.style.background="var(--cF1F5F9,#F1F5F9)";},onMouseLeave:function(e){e.currentTarget.style.background="transparent";},onClick:function(){ go(function(){ setTrackerHighlight(x.id); setView("tracker"); }); },style:itemS},
+            presu.length ? React.createElement("div",null, React.createElement("div",{style:secTit},"Presupuestos"), presu.map(function(x){ var c=x.cliente||{}; var st=STATUS_MAP[effectiveStatus(x)]||STATUS_MAP[x.status]||STATUS_MAP.generado; return React.createElement("div",{key:x.id,onMouseEnter:function(e){e.currentTarget.style.background="var(--cF1F5F9,#F1F5F9)";},onMouseLeave:function(e){e.currentTarget.style.background="transparent";},onClick:function(){ go(function(){ openFicha(x.id); }); },style:itemS},
               React.createElement("span",null, React.createElement("b",{style:{color:OR_TX}},"#"+(x.numero||"")), "  "+(c.nombre||"—")+([c.calle,c.numero].filter(Boolean).length?("  ·  "+[c.calle,c.numero].filter(Boolean).join(" ")):"")),
               React.createElement("span",{style:{fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:20,color:st.fg,background:st.bg,border:"1px solid "+st.br,whiteSpace:"nowrap"}},st.label)
             ); })) : null,
+            peds.length ? React.createElement("div",null, React.createElement("div",{style:secTit},"Pedidos por cotizar"), peds.map(function(p){ return React.createElement("div",{key:p.id,className:"ebc-sr",onClick:function(){ go(function(){ setView("pedidos"); }); },style:itemS},
+              React.createElement("span",null, React.createElement("b",null,p.nombre||"Sin nombre"), p.direccion?("  ·  "+p.direccion):""),
+              React.createElement("span",{style:{fontSize:12,color:"var(--mut)"}}, (p.estado||'por_visitar')==='por_visitar'?'Por visitar':'Por cotizar')); })) : null,
             cli.length ? React.createElement("div",null, React.createElement("div",{style:secTit},"Clientes"), cli.map(function(c){ return React.createElement("div",{key:c.id,onMouseEnter:function(e){e.currentTarget.style.background="var(--cF1F5F9,#F1F5F9)";},onMouseLeave:function(e){e.currentTarget.style.background="transparent";},onClick:function(){ go(function(){ setClientsFilter(c.nombre); setView("clients"); }); },style:itemS},
               React.createElement("span",null, React.createElement("b",{style:{color:NAVY_TX}},c.nombre||"—"), (c.administracion&&c.administracion!==c.nombre)?("  ·  🏢 "+c.administracion):""),
               React.createElement("span",{style:{fontSize:11,color:"var(--c94A3B8,#94A3B8)"}}, c.telefono||c.telefonoAdm||"")
