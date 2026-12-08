@@ -10507,6 +10507,8 @@ function LoginScreen({onLogin}){
       ), cont));
 }
 const PORTKEY = 'ebc-portales-v1';
+const PZ_CSS = ".pz{background:#fff;color:#151514;font-family:'Inter Tight',system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100%}\n.pz *{box-sizing:border-box}.pz .w{width:min(1320px,100% - 64px);margin-inline:auto}\n.pz .tb{background:#151514;color:#fff;font-size:13px}.pz .tb .w{display:flex;justify-content:space-between;padding-block:9px;gap:12px}.pz .tb a{color:#fff;text-decoration:none;opacity:.8}\n.pz header .w{display:flex;align-items:center;justify-content:space-between;padding-block:22px;border-bottom:1px solid #E3E3E1;gap:12px}\n.pz .brand{display:flex;align-items:center;gap:12px;color:#151514;text-decoration:none}.pz .brand strong{font-weight:700;letter-spacing:.02em}.pz .brand small{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#7A7974}\n.pz .ro{font-size:13px;color:#7A7974;display:flex;align-items:center;gap:8px}.pz .ro i{width:7px;height:7px;border-radius:50%;background:#2E9E5B;flex:none}\n.pz .lbl{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#7A7974;margin:0}\n.pz h1{font-size:clamp(32px,5vw,64px);line-height:1.04;letter-spacing:-.03em;font-weight:300;margin:16px 0 0}.pz h1 b{font-weight:700}\n.pz .hero{padding:56px 0 36px}.pz .hero p.s{color:#5C5B57;max-width:46ch;margin:18px 0 0;font-size:17px}\n.pz .help{margin-top:0;background:none;border:0;padding:0;font:inherit;font-size:14px;color:#151514;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.pz .hg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 32px;margin-top:18px;border-top:1px solid #E3E3E1}\n.pz .hg div{padding:14px 0;border-bottom:1px solid #EFEFED;font-size:14px;color:#5C5B57}.pz .hg b{display:block;color:#151514;font-weight:600;margin-bottom:2px}\n.pz .kpi{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid #151514;border-bottom:1px solid #E3E3E1}\n.pz .kpi>*{padding:22px 24px 22px 0;background:none;border:0;text-align:left;font:inherit;color:inherit}.pz .kpi>*+*{padding-left:24px;border-left:1px solid #E3E3E1}\n.pz .kpi button{cursor:pointer}.pz .kpi button.on span{color:#151514;text-decoration:underline}\n.pz .kpi span{display:block;font-size:13px;color:#7A7974}.pz .kpi b{display:block;font-size:clamp(24px,3vw,40px);font-weight:600;letter-spacing:-.02em;margin-top:4px;white-space:nowrap}\n.pz .kpi .due b{color:#EC6C0C}\n.pz .tabs{display:flex;gap:28px;margin:40px 0 0;border-bottom:1px solid #E3E3E1;overflow-x:auto}\n.pz .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 0 12px;font:inherit;font-size:15px;color:#7A7974;white-space:nowrap;cursor:pointer}.pz .tabs button.on{color:#151514;border-color:#151514;font-weight:600}.pz .tabs sup{font-size:11px;margin-left:3px}\n.pz .chips{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}.pz .chips button{background:#fff;border:1px solid #D9D8D4;border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;color:#151514;cursor:pointer}.pz .chips button.on{background:#151514;color:#fff;border-color:#151514}\n.pz .tw{overflow-x:auto}.pz table{width:100%;border-collapse:collapse;font-size:15px;min-width:900px}\n.pz th{font-size:12px;font-weight:500;color:#7A7974;text-align:left;padding:12px 12px 12px 0;border-bottom:1px solid #E3E3E1;letter-spacing:.04em;white-space:nowrap}.pz th.so{cursor:pointer;user-select:none}\n.pz td{padding:18px 12px 18px 0;border-bottom:1px solid #EFEFED;vertical-align:middle;white-space:nowrap}.pz .r{text-align:right}\n.pz .num{background:none;border:0;padding:0;font:inherit;font-weight:600;color:#151514;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.pz .st{display:inline-flex;align-items:center;gap:7px;font-size:14px}.pz .st i{width:8px;height:8px;border-radius:50%;flex:none}\n.pz .bar{height:4px;background:#EFEFED;border-radius:2px;width:160px;overflow:hidden}.pz .bar i{display:block;height:100%;background:#151514;border-radius:2px}.pz .pg small{display:block;font-size:12px;color:#7A7974;margin-top:6px}\n.pz .lk{background:none;border:0;padding:0;font:inherit;color:#151514;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pz .mut{color:#B5B4AF}\n.pz .empty{padding:48px 0;color:#7A7974;border-bottom:1px solid #E3E3E1}\n.pz .card{border-bottom:1px solid #E3E3E1;padding:18px 0}.pz .card .t{display:flex;justify-content:space-between;align-items:center;gap:10px}.pz .card .num{font-size:17px}.pz .card .m{color:#7A7974;font-size:14px;margin-top:2px}\n.pz .card .tot{display:flex;justify-content:space-between;margin-top:12px;font-size:15px}.pz .card .bar{width:100%;margin-top:8px}.pz .card .ft{display:flex;gap:18px;margin-top:12px;font-size:14px;flex-wrap:wrap;align-items:center}\n.pz .note{font-size:13px;color:#7A7974;margin-top:18px}\n.pz .rev{background:#151514;color:#fff;margin-top:64px}.pz .rev .w{display:flex;justify-content:space-between;align-items:center;gap:32px;padding-block:48px;flex-wrap:wrap}\n.pz .rev h2{font-weight:300;font-size:clamp(26px,3vw,40px);letter-spacing:-.02em;margin:0;line-height:1.1}.pz .rev h2 b{font-weight:700}.pz .rev p{color:#B5B4AF;margin:10px 0 0;max-width:52ch}\n.pz .b1{background:#EC6C0C;color:#fff;border-radius:99px;padding:15px 26px;font-weight:600;text-decoration:none;white-space:nowrap}\n.pz footer{font-size:13px;color:#7A7974}.pz footer .w{display:flex;justify-content:space-between;padding-block:24px;flex-wrap:wrap;gap:8px}.pz footer a{color:#7A7974}\n.pz .nw{position:fixed;inset:0;z-index:9000;background:rgba(21,21,20,.55);display:flex;align-items:center;justify-content:center;padding:20px}.pz .nwb{background:#fff;max-width:560px;width:100%;padding:44px 40px;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.25)}.pz .nwb h2{font-weight:300;font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;line-height:1.05;margin:14px 0 18px}.pz .nwb h2 b{font-weight:700}.pz .nwb p{color:#5C5B57;margin:0 0 12px}.pz .nwa{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;align-items:center}.pz .b2{background:none;border:1.5px solid #151514;border-radius:99px;padding:13px 24px;font:inherit;font-weight:600;color:#151514;cursor:pointer}@media(max-width:760px){.pz .nwb{padding:32px 24px}}@media(max-width:760px){.pz .w{width:calc(100% - 40px)}.pz .ro,.pz .brand small{display:none}.pz .hero{padding:40px 0 28px}\n.pz .kpi{grid-template-columns:1fr 1fr}.pz .kpi .due{grid-column:1/-1;border-left:0!important;padding-left:0!important;border-top:1px solid #E3E3E1}.pz .kpi>*:nth-child(2){padding-right:0}.pz .tabs{gap:20px;margin-top:32px}}";
+const PZ_LOGO = "<svg width=\"36\" height=\"34\" viewBox=\"0 0 341 320\"><path d=\"M 168.5 4.0 L 154.3 87.4 L 198.5 84.8 L 172.8 159.6 L 217.2 161.1 L 206.3 180.3 L 165.9 197.2 L 167.0 193.6 L 119.8 198.1 L 146.6 121.4 L 101.6 124.4 Z\" fill=\"#EC6C0C\"/><path d=\"M 180.6 224.1 L 127.4 316.3 L 154.9 233.4 Z\" fill=\"#EC6C0C\"/><path d=\"M 188.4 214.1 C 101.4 247.7 22.2 252.5 11.5 224.8 C 4.0 205.4 32.1 175.1 79.6 147.2 C 45.2 169.3 25.6 192.2 31.4 207.4 C 40.6 231.1 108.4 227.0 182.8 198.2 C 257.2 169.5 310.1 126.9 300.9 103.2 C 295.3 88.6 267.3 84.5 229.2 90.4 C 280.5 80.4 319.2 84.3 326.4 103.1 C 337.2 130.8 275.3 180.5 188.4 214.1\" fill=\"#151514\"/></svg>";
 function PortalView({ token }){
   const [ld,setLd]=React.useState(true);
   const [admin,setAdmin]=React.useState(null);
@@ -10524,6 +10526,8 @@ function PortalView({ token }){
   const [sortBy,setSortBy]=React.useState('numero');
   const [sortDir,setSortDir]=React.useState('desc');
   const [showHelp,setShowHelp]=React.useState(false);
+  const [showNews,setShowNews]=React.useState(function(){ try{ return !localStorage.getItem('ebc-portal-novedad-v1'); }catch(e){ return false; } });
+  const cerrarNews=function(){ try{ localStorage.setItem('ebc-portal-novedad-v1','1'); }catch(e){} setShowNews(false); };
   const [isMobile,setIsMobile]=React.useState(function(){ try{ return window.innerWidth<720; }catch(e){ return false; } });
   React.useEffect(function(){ function r(){ try{ setIsMobile(window.innerWidth<720); }catch(e){} } window.addEventListener('resize',r); return function(){ window.removeEventListener('resize',r); }; },[]);
   React.useEffect(function(){
@@ -10540,20 +10544,16 @@ function PortalView({ token }){
       }catch(e){ setErr('No se pudo cargar la información.'); setLd(false); }
     })();
   },[token]);
-  const wrap = function(children){ return React.createElement('div',{style:{height:'100%',overflowY:'auto',background:'#EEF0F5'}},
-    React.createElement('div',{style:{background:NAVY,borderBottom:'3px solid '+ORANGE,padding:'14px 20px',display:'flex',alignItems:'center',gap:12}},
-      React.createElement(LogoIcon,{size:30}),
-      React.createElement('div',null,
-        React.createElement('div',{style:{fontFamily:"'Oswald',system-ui",fontSize:18,fontWeight:700,color:'#fff',lineHeight:1}},'ELECTRO BC'),
-        React.createElement('div',{style:{fontSize:9,color:'#fff',letterSpacing:'0.2em',opacity:0.85}},'SERVICIOS INTEGRALES')
-      ),
-      React.createElement('div',{style:{marginLeft:'auto',fontSize:11,color:'rgba(255,255,255,0.6)'}},'Seguimiento · solo lectura')
-    ),
-    React.createElement('div',{style:{padding:'20px 28px'}}, children)
+  React.useEffect(function(){ var id='pz-css'; if(!document.getElementById(id)){ var st=document.createElement('style'); st.id=id; st.textContent=PZ_CSS; document.head.appendChild(st); } if(!document.getElementById('pz-font')){ var l=document.createElement('link'); l.id='pz-font'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap'; document.head.appendChild(l); } try{ document.body.style.background='#fff'; }catch(e){} },[]);
+  const wrap = function(children){ return React.createElement('div',{className:'pz',style:{height:'100%',overflowY:'auto'}},
+    React.createElement('div',{className:'tb'},React.createElement('div',{className:'w'},React.createElement('span',null,'Portal de clientes'),React.createElement('a',{href:'https://electrobc.com.ar',target:'_blank',rel:'noopener'},'electrobc.com.ar →'))),
+    React.createElement('header',null,React.createElement('div',{className:'w'},
+      React.createElement('a',{className:'brand',href:'https://electrobc.com.ar',target:'_blank',rel:'noopener'},React.createElement('span',{dangerouslySetInnerHTML:{__html:PZ_LOGO},style:{display:'flex'}}),React.createElement('span',null,React.createElement('strong',null,'ELECTRO BC'),React.createElement('small',null,'Servicios integrales · La Plata'))),
+      React.createElement('div',{className:'ro'},React.createElement('i',null),React.createElement('span',null,'Actualizado en tiempo real · solo lectura')))),
+    children
   ); };
-  if(ld) return wrap(React.createElement('div',{style:{textAlign:'center',color:'#94A3B8',padding:'60px 0',fontSize:14}},'Cargando…'));
-  if(err) return wrap(React.createElement('div',{style:{background:'#fff',border:'1px solid #FECACA',borderRadius:12,padding:'40px',textAlign:'center',color:'#B91C1C',fontSize:15,fontWeight:600}}, '⚠ '+err));
-
+  if(ld) return wrap(React.createElement('main',{className:'w',style:{padding:'80px 0',color:'#7A7974'}},'Cargando…'));
+  if(err) return wrap(React.createElement('main',{className:'w',style:{padding:'80px 0'}},React.createElement('h1',{style:{fontSize:32}},'No pudimos abrir tu portal.'),React.createElement('p',{style:{color:'#5C5B57'}},err+' Escribinos por WhatsApp y te pasamos el link de nuevo.')));
   var mine=quotes.filter(function(q){ return (q.cliente&&(q.cliente.administracion||q.cliente.nombre)||'')===admin; }).sort(function(a,b){ return String(b.numero||'').localeCompare(String(a.numero||'')); });
   function cobradoDe(q){ return (q.pagos||[]).reduce(function(s,p){ var m=parseFloat(p.monto||0); if(p.moneda==='USD') m=m*(parseFloat(p.tcambio)||0); return s+m; },0); }
   var totFact=0, totCob=0, deuda=0;
@@ -10589,107 +10589,87 @@ function PortalView({ token }){
   visibles=visibles.slice().sort(function(a,b){ var x=sortVal(a), y=sortVal(b); var r = x<y?-1:(x>y?1:0); return sortDir==='asc'?r:-r; });
   function thSort(key,label,extra){ var on=sortBy===key; return React.createElement('th',{style:Object.assign({},thS,{cursor:'pointer',userSelect:'none'},extra||{}),onClick:function(){ if(sortBy===key){ setSortDir(sortDir==='asc'?'desc':'asc'); } else { setSortBy(key); setSortDir('asc'); } },title:'Ordenar por '+label}, label+(on?(sortDir==='asc'?' ▲':' ▼'):' ⇅')); }
 
-  return wrap(React.createElement('div',null,
-    React.createElement('div',{style:{fontFamily:"'Oswald',system-ui",fontSize:22,fontWeight:700,color:NAVY,marginBottom:2}}, admin),
-    React.createElement('div',{style:{fontSize:13,color:'#64748B',marginBottom:10}},'Seguimiento de presupuestos y estado de cuenta en tiempo real.'),
-    // Guía / manual de uso del portal
-    React.createElement('div',{style:{marginBottom:14}},
-      React.createElement('button',{type:'button',onClick:function(){setShowHelp(!showHelp);},style:{display:'inline-flex',alignItems:'center',gap:6,background:'#fff',border:'1px solid #E2E8F0',borderRadius:8,padding:'7px 12px',fontSize:12,fontWeight:700,color:NAVY,cursor:'pointer'}}, (showHelp?'▲':'▼')+' ℹ️ ¿Cómo usar este portal?'),
-      showHelp ? React.createElement('div',{style:{background:'#fff',border:'1px solid #E2E8F0',borderRadius:12,padding:'16px 18px',marginTop:8}},
-        React.createElement('div',{style:{fontSize:13,color:'#334155',lineHeight:1.6,marginBottom:12}}, 'Este portal es tu espacio privado para seguir, en vivo, todos los trabajos que ELECTRO BC presupuestó para vos. Es de ',React.createElement('b',null,'solo lectura'),': no tenés que cargar nada, se actualiza solo a medida que avanzamos con los trabajos y los pagos. El link es personal — podés guardarlo en favoritos y volver cuando quieras.'),
-        React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))',gap:10}},
-          [
-            ['🗂 Estados','Las tarjetas de arriba (En espera, Para recotizar, Aceptado, etc.) muestran cuántos presupuestos hay en cada estado. Tocá una para filtrar la tabla por ese estado.'],
-            ['⚡ Tipo de trabajo','Filtrá por rubro: electricidad, pintura o plomería. Podés combinar varios.'],
-            ['💰 Estado de cuenta','Total presupuestado, lo cobrado y lo pendiente de cobro, sumando tus trabajos aceptados. Tocá "Cobrado" o "Pendiente de cobro" para filtrar la tabla por esos presupuestos.'],
-            ['📊 Progreso de pago','En cada presupuesto ves el porcentaje cobrado y cuánto resta.'],
-            ['🔀 Ordenar','Tocá los títulos N°, Fecha, Estado o Total para ordenar la tabla como prefieras.'],
-            ['📄 Ver el PDF','Tocá el N° de cada presupuesto para ver o descargar el presupuesto en PDF.'],
-            ['📅 Cronograma','Donde dice "Ver cronograma" abrís la planificación de los trabajos (qué se hace cada día, cortes de luz/agua avisados y la fecha límite). También lo podés descargar en PDF.'],
-            ['⏰ Para recotizar','Si un presupuesto figura "Para recotizar ⏰" significa que venció el plazo y conviene pedir una actualización de precios.']
-          ].map(function(it){ return React.createElement('div',{key:it[0],style:{background:'#F8FAFC',border:'1px solid #EDF1F6',borderRadius:10,padding:'10px 12px'}}, React.createElement('div',{style:{fontSize:12,fontWeight:700,color:NAVY,marginBottom:3}},it[0]), React.createElement('div',{style:{fontSize:12,color:'#64748B',lineHeight:1.5}},it[1])); })
-        ),
-        React.createElement('div',{style:{fontSize:12,color:'#94A3B8',marginTop:12}}, '¿Dudas o algo no coincide? Escribinos y lo revisamos.')
-      ) : null
-    ),
-    // tarjetas de estado (filtro)
-    React.createElement('div',{style:{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14}}, cardsDef.map(function(cd){ var n=mine.filter(function(q){return coincide(q,cd[0]);}).length; var on=pf===cd[0]; return React.createElement('button',{key:cd[0],type:'button',onClick:function(){setPf(cd[0]);},style:{flex:'1 1 130px',textAlign:'left',cursor:'pointer',background:on?cd[3]:'#fff',border:'2px solid '+(on?cd[4]:'#E2E8F0'),borderRadius:10,padding:'8px 12px'}}, React.createElement('div',{style:{fontSize:10,fontWeight:700,color:cd[2],textTransform:'uppercase'}},cd[1]), React.createElement('div',{style:{fontSize:20,fontWeight:700,color:cd[2],fontFamily:"'Oswald',system-ui"}}, n)); })),
-    // resumen
-    React.createElement('div',{style:{display:'flex',gap:10,flexWrap:'wrap',marginBottom:14}},
-      [['Total presupuestado','$ '+Math.round(totFact).toLocaleString('es-AR'),'#0369A1',null],
-       ['Cobrado','$ '+Math.round(totCob).toLocaleString('es-AR'),'#166534','cobrado'],
-       ['Pendiente de cobro','$ '+Math.round(deuda).toLocaleString('es-AR'), deuda>0?'#B91C1C':'#166534','pendiente']
-      ].map(function(k){ var clickable=!!k[3]; var on=clickable&&pf===k[3]; var inner=[React.createElement('div',{key:'t',style:{fontSize:10,color:'#94A3B8',fontWeight:700,textTransform:'uppercase'}},k[0]), React.createElement('div',{key:'v',style:{fontSize:19,fontWeight:700,color:k[2],fontFamily:"'Oswald',system-ui"}},k[1])]; return clickable ? React.createElement('button',{key:k[0],type:'button',onClick:function(){ setPf(on?'todos':k[3]); },title:'Filtrar por '+k[0],style:{textAlign:'left',cursor:'pointer',background:on?'#F8FAFC':'#fff',border:'2px solid '+(on?k[2]:'#E2E8F0'),borderRadius:10,padding:'10px 14px',flex:'1 1 160px'}}, inner) : React.createElement('div',{key:k[0],style:{background:'#fff',border:'2px solid #E2E8F0',borderRadius:10,padding:'10px 14px',flex:'1 1 160px'}}, inner); })
-    ),
-    // filtro por tipo de trabajo (debajo del resumen)
-    React.createElement('div',{style:{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginBottom:14}},
-      React.createElement('span',{style:{fontSize:9,fontWeight:700,color:'#94A3B8',textTransform:'uppercase',letterSpacing:'0.06em',marginRight:2}},'Tipo:'),
-      ['electricidad','pintura','plomeria'].map(function(t){ var on=pt.indexOf(t)>=0; var m=tipoMeta(t); return React.createElement('button',{key:t,type:'button',onClick:function(){ setPt(on?pt.filter(function(x){return x!==t;}):pt.concat([t])); },style:{padding:'5px 11px',borderRadius:20,fontSize:12,fontWeight:on?700:500,cursor:'pointer',border:'1.5px solid '+(on?m.fg:'#E2E8F0'),backgroundColor:on?m.bg:'#fff',color:on?m.fg:'#64748B',whiteSpace:'nowrap'}}, m.i+' '+m.l); }),
-      pt.length>0 && React.createElement('button',{type:'button',onClick:function(){setPt([]);},title:'Limpiar tipo',style:{background:'none',border:'none',color:'#94A3B8',cursor:'pointer',fontSize:13}},'✕')
-    ),
-    // tabla
-    visibles.length===0
-      ? React.createElement('div',{style:{background:'#fff',border:'1px solid #E2E8F0',borderRadius:12,padding:'40px',textAlign:'center',color:'#94A3B8'}}, mine.length===0?'Todavía no hay presupuestos para esta administración.':'No hay presupuestos con este estado.')
-      : isMobile
-      ? React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:10}}, visibles.map(function(q){
-          var t=calcSub(q.mdo)+calcSub(q.mat); var c=cobradoDe(q); var saldo=Math.max(0,t-c);
-          var st=STATUS_MAP[effectiveStatus(q)]||STATUS_MAP[q.status]||STATUS_MAP.generado; var ea=estAct(q);
-          var dir=[q.cliente&&q.cliente.calle,q.cliente&&q.cliente.numero,q.cliente&&q.cliente.depto?('Dto '+q.cliente.depto):''].filter(Boolean).join(' ')||'—';
-          var tieneAct=(acts||[]).some(function(x){return x.quoteId===q.id;});
-          var fila=function(label,val){ return React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:10,fontSize:12,marginTop:5}}, React.createElement('span',{style:{color:'#94A3B8',fontWeight:600}},label), React.createElement('span',{style:{textAlign:'right'}},val)); };
-          return React.createElement('div',{key:q.id,style:{background:'#fff',border:'1px solid #E2E8F0',borderRadius:12,padding:'12px 14px'}},
-            React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8}},
-              React.createElement('button',{type:'button',onClick:function(){setPdfQuote(q);},title:'Ver / descargar PDF',style:{background:'none',border:'none',color:ORANGE,fontWeight:700,cursor:'pointer',textDecoration:'underline',fontSize:16,padding:0,fontFamily:"'Oswald',system-ui"}}, '#'+(q.numero||'')),
-              React.createElement('span',{style:{fontSize:10,fontWeight:700,padding:'3px 9px',borderRadius:20,color:st.fg,background:st.bg,border:'1px solid '+st.br,whiteSpace:'nowrap'}}, st.label+(isVencido(q)?' ⏰':''))
-            ),
-            React.createElement('div',{style:{fontSize:12,color:'#64748B',marginTop:2}}, fmtFecha(q.fecha)+' · '+dir),
-            fila('Total', React.createElement('span',{style:{fontWeight:700,color:NAVY,fontSize:14}}, '$ '+Math.round(t).toLocaleString('es-AR'))),
-            (q.status==='aceptado' && t>0) ? (function(){ var pct=Math.min(100,Math.round(c/t*100)); var col=pct>=100?'#059669':pct>=50?'#2563EB':'#F59E0B'; return React.createElement('div',{style:{marginTop:8}}, React.createElement('div',{style:{height:7,background:'#E2E8F0',borderRadius:4,overflow:'hidden'}}, React.createElement('div',{style:{width:pct+'%',height:'100%',background:col,borderRadius:4}})), React.createElement('div',{style:{display:'flex',justifyContent:'space-between',gap:6,marginTop:3}}, React.createElement('span',{style:{fontSize:11,fontWeight:700,color:col}}, pct+'% cobrado'), React.createElement('span',{style:{fontSize:11,color:'#94A3B8'}}, 'Resta $'+Math.round(saldo).toLocaleString('es-AR')))); })() : null,
-            React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,marginTop:10,paddingTop:10,borderTop:'1px solid #F1F5F9'}},
-              ea? React.createElement('span',{style:{fontSize:10,fontWeight:700,padding:'2px 8px',borderRadius:20,color:ea.color,background:ea.bg,border:'1px solid '+ea.dot}}, ea.label) : React.createElement('span',{style:{fontSize:11,color:'#CBD5E1'}},'Sin trabajo'),
-              tieneAct ? React.createElement('button',{type:'button',onClick:function(){setCronQ(q);},style:{background:'none',border:'none',color:ORANGE,fontWeight:700,cursor:'pointer',textDecoration:'underline',fontSize:12,padding:0,whiteSpace:'nowrap'}}, '📅 Ver cronograma') : React.createElement('span',{style:{fontSize:11,color:'#94A3B8',fontStyle:'italic'}},'Sin programar')
-            ),
-            facturasIdx[q.id] ? React.createElement('button',{type:'button',onClick:function(){verFactura(q);},style:{marginTop:8,background:'#ECFDF5',border:'1px solid #86EFAC',borderRadius:8,padding:'7px 10px',fontSize:12,fontWeight:700,color:'#16A34A',cursor:'pointer',width:'100%'}},'🧾 Ver factura') : React.createElement('div',{style:{marginTop:8,fontSize:11,color:'#94A3B8',fontStyle:'italic',textAlign:'center'}},'Sin factura')
-          );
-        }))
-      : React.createElement('div',{style:{background:'#fff',border:'1px solid #E2E8F0',borderRadius:12,overflow:'hidden'}},
-          React.createElement('div',{style:{overflowX:'auto'}}, React.createElement('table',{style:{width:'100%',borderCollapse:'collapse',minWidth:920}},
-            React.createElement('thead',null,React.createElement('tr',{style:{background:'#F8FAFC'}},
-              thSort('numero','N°'),
-              thSort('fecha','Fecha'),
-              React.createElement('th',{style:thS},'Dirección'),
-              thSort('estado','Estado'),
-              thSort('total','Total',{textAlign:'right'}),
-              React.createElement('th',{style:Object.assign({},thS,{minWidth:150})},'Progreso de pago'),
-              React.createElement('th',{style:Object.assign({},thS,{textAlign:'center'})},'Factura'),
-              React.createElement('th',{style:thS},'Trabajo'),
-              React.createElement('th',{style:Object.assign({},thS,{textAlign:'center'})},'Cronograma')
-            )),
+  var fmt=function(n){ return '$ '+Math.round(n).toLocaleString('es-AR'); };
+  var dirDe=function(q){ var c=q.cliente||{}; var cal=c.calle||''; var n=c.numero||''; return ([cal, n?('N° '+n):''].filter(Boolean).join(' ')+(c.depto?(', dto '+c.depto):''))||'—'; };
+  var dotDe=function(q){ var e=effectiveStatus(q); return e==='aceptado'?'#2E9E5B':e==='rechazado'?'#C2412D':(e==='recotizar'||isVencido(q))?'#EC6C0C':'#E0A100'; };
+  var stLbl=function(q){ var st=STATUS_MAP[effectiveStatus(q)]||STATUS_MAP[q.status]||STATUS_MAP.generado; return st.label+(isVencido(q)?' · vencido':''); };
+  var estado=function(q){ return React.createElement('span',{className:'st'},React.createElement('i',{style:{background:dotDe(q)}}),stLbl(q)); };
+  var pago=function(q,t,c){ if(q.status!=='aceptado'||t<=0) return null; var pct=Math.min(100,Math.round(c/t*100)); var saldo=Math.max(0,t-c); return {pct:pct, txt: pct>=100?'Pagado':(pct>0?(pct+'% · resta '+fmt(saldo)):('Resta '+fmt(saldo)))}; };
+  var trabajo=function(q){ var ea=estAct(q); var tiene=(acts||[]).some(function(x){return x.quoteId===q.id;}); var lbl=ea?(ea===EST_ACT.hecho?'Terminado':ea.label):null;
+    if(tiene) return React.createElement('span',{style:{display:'inline-flex',gap:12,alignItems:'center'}}, lbl?React.createElement('span',null,lbl):null, React.createElement('button',{type:'button',className:'lk',onClick:function(){setCronQ(q);}},'Ver cronograma'));
+    return lbl?React.createElement('span',null,lbl):React.createElement('span',{className:'mut'},q.status==='aceptado'?'Sin programar':'—'); };
+  var factura=function(q){ return facturasIdx[q.id]?React.createElement('button',{type:'button',className:'lk',onClick:function(){verFactura(q);}},'Ver factura'):React.createElement('span',{className:'mut'},'—'); };
+  var tabsDef=[['todos','Todos'],['espera','En espera'],['aceptado','Aceptados'],['recotizar','Para recotizar'],['rechazado','Rechazados']];
+  function thS2(key,label,cls){ var on=sortBy===key; return React.createElement('th',{className:'so'+(cls?' '+cls:''),onClick:function(){ if(sortBy===key){ setSortDir(sortDir==='asc'?'desc':'asc'); } else { setSortBy(key); setSortDir('asc'); } },title:'Ordenar por '+label}, label+(on?(sortDir==='asc'?' ↑':' ↓'):'')); }
+  var ayuda=[['Estados','Las pestañas (En espera, Aceptados, etc.) filtran la lista por estado.'],['Estado de cuenta','Total presupuestado, cobrado y pendiente suman tus trabajos aceptados. Tocá Cobrado o Pendiente para ver esos presupuestos.'],['Rubros','Filtrá por electricidad, plomería o pintura. Podés combinar varios.'],['Ordenar','Tocá N°, Fecha, Estado o Total para ordenar la lista.'],['PDF','Tocá el número de cada presupuesto para verlo o descargarlo.'],['Cronograma','En "Ver cronograma" está la planificación del trabajo, día por día, y la podés descargar.'],['Vencido','Si un presupuesto figura vencido, conviene pedirnos una actualización de precios.']];
+
+  return wrap(React.createElement('main',null,
+    React.createElement('div',{className:'w'},
+      React.createElement('section',{className:'hero'},
+        React.createElement('p',{className:'lbl'},'Portal de clientes'),
+        React.createElement('h1',null,'Hola, ',React.createElement('b',null,admin+(/[.!?]$/.test(admin)?'':'.'))),
+        React.createElement('p',{className:'s'},'Acá ves todos tus presupuestos, en qué estado está cada trabajo y lo que queda por pagar.'),
+        React.createElement('div',{style:{display:'flex',gap:'10px 24px',flexWrap:'wrap',alignItems:'center',marginTop:18}},React.createElement('button',{type:'button',className:'help',onClick:function(){setShowHelp(!showHelp);}},showHelp?'Ocultar ayuda':'¿Cómo usar este portal?'),React.createElement('a',{className:'help',href:'https://electrobc.com.ar',target:'_blank',rel:'noopener'},'Conocé nuestra nueva web →')),
+        showHelp?React.createElement('div',{className:'hg'},ayuda.map(function(it){ return React.createElement('div',{key:it[0]},React.createElement('b',null,it[0]),it[1]); })):null
+      ),
+      React.createElement('div',{className:'kpi'},
+        React.createElement('div',null,React.createElement('span',null,'Total presupuestado'),React.createElement('b',null,fmt(totFact))),
+        React.createElement('button',{type:'button',className:pf==='cobrado'?'on':'',onClick:function(){setPf(pf==='cobrado'?'todos':'cobrado');}},React.createElement('span',null,'Cobrado'),React.createElement('b',null,fmt(totCob))),
+        React.createElement('button',{type:'button',className:'due'+(pf==='pendiente'?' on':''),onClick:function(){setPf(pf==='pendiente'?'todos':'pendiente');}},React.createElement('span',null,'Pendiente de pago'),React.createElement('b',{style:deuda>0?null:{color:'#151514'}},fmt(deuda)))
+      ),
+      React.createElement('nav',{className:'tabs'},tabsDef.map(function(td){ var n=mine.filter(function(q){return coincide(q,td[0]);}).length; return React.createElement('button',{key:td[0],type:'button',className:pf===td[0]?'on':'',onClick:function(){setPf(td[0]);}},td[1],React.createElement('sup',null,n)); })),
+      React.createElement('div',{className:'chips'},
+        React.createElement('button',{type:'button',className:pt.length===0?'on':'',onClick:function(){setPt([]);}},'Todos los rubros'),
+        ['electricidad','plomeria','pintura'].map(function(t){ var on=pt.indexOf(t)>=0; return React.createElement('button',{key:t,type:'button',className:on?'on':'',onClick:function(){ setPt(on?pt.filter(function(x){return x!==t;}):pt.concat([t])); }},tipoMeta(t).l); })
+      ),
+      visibles.length===0
+        ? React.createElement('div',{className:'empty'}, mine.length===0?'Todavía no hay presupuestos para esta administración.':'No hay presupuestos con este filtro.')
+        : isMobile
+        ? React.createElement('div',null, visibles.map(function(q){
+            var t=calcSub(q.mdo)+calcSub(q.mat); var c=cobradoDe(q); var pg=pago(q,t,c); var tiene=(acts||[]).some(function(x){return x.quoteId===q.id;});
+            return React.createElement('div',{key:q.id,className:'card'},
+              React.createElement('div',{className:'t'},React.createElement('button',{type:'button',className:'num',onClick:function(){setPdfQuote(q);}},'#'+(q.numero||'')),estado(q)),
+              React.createElement('div',{className:'m'},fmtFecha(q.fecha)+' · '+dirDe(q)),
+              React.createElement('div',{className:'tot'},React.createElement('span',null,'Total'),React.createElement('b',null,fmt(t))),
+              pg?React.createElement('div',{className:'bar'},React.createElement('i',{style:{width:pg.pct+'%'}})):null,
+              pg?React.createElement('div',{className:'m'},pg.txt):null,
+              (tiene||facturasIdx[q.id]||estAct(q))?React.createElement('div',{className:'ft'},trabajo(q),facturasIdx[q.id]?factura(q):null):null
+            );
+          }))
+        : React.createElement('div',{className:'tw'},React.createElement('table',null,
+            React.createElement('thead',null,React.createElement('tr',null,
+              thS2('numero','N°'), thS2('fecha','Fecha'), React.createElement('th',null,'Dirección'), thS2('estado','Estado'), thS2('total','Total','r'),
+              React.createElement('th',{style:{paddingLeft:24}},'Pago'), React.createElement('th',null,'Trabajo'), React.createElement('th',null,'Factura'))),
             React.createElement('tbody',null, visibles.map(function(q){
-              var t=calcSub(q.mdo)+calcSub(q.mat); var c=cobradoDe(q); var saldo=Math.max(0,t-c);
-              var st=STATUS_MAP[effectiveStatus(q)]||STATUS_MAP[q.status]||STATUS_MAP.generado; var ea=estAct(q);
+              var t=calcSub(q.mdo)+calcSub(q.mat); var c=cobradoDe(q); var pg=pago(q,t,c);
               return React.createElement('tr',{key:q.id},
-                React.createElement('td',{style:tdS}, React.createElement('button',{type:'button',onClick:function(){setPdfQuote(q);},title:'Ver / descargar PDF',style:{background:'none',border:'none',color:ORANGE,fontWeight:700,cursor:'pointer',textDecoration:'underline',fontSize:12,padding:0}}, '#'+(q.numero||''))),
-                React.createElement('td',{style:tdS}, fmtFecha(q.fecha)),
-                React.createElement('td',{style:tdS}, [q.cliente&&q.cliente.calle,q.cliente&&q.cliente.numero,q.cliente&&q.cliente.depto?('Dto '+q.cliente.depto):''].filter(Boolean).join(' ')||'—'),
-                React.createElement('td',{style:tdS}, React.createElement('span',{title:isVencido(q)?'Venció el plazo de espera — hay que recotizar':'',style:{fontSize:10,fontWeight:700,padding:'2px 8px',borderRadius:20,color:st.fg,background:st.bg,border:'1px solid '+st.br}}, st.label+(isVencido(q)?' ⏰':''))),
-                React.createElement('td',{style:Object.assign({},tdS,{textAlign:'right',fontWeight:700,color:NAVY})}, '$ '+Math.round(t).toLocaleString('es-AR')),
-                React.createElement('td',{style:tdS}, (function(){ if(q.status!=='aceptado' || t<=0) return React.createElement('span',{style:{color:'#CBD5E1'}},'—'); var pct=Math.min(100,Math.round(c/t*100)); var col=pct>=100?'#059669':pct>=50?'#2563EB':'#F59E0B'; return React.createElement('div',{style:{minWidth:140}}, React.createElement('div',{style:{height:6,background:'#E2E8F0',borderRadius:3,overflow:'hidden'}}, React.createElement('div',{style:{width:pct+'%',height:'100%',background:col,borderRadius:3}})), React.createElement('div',{style:{display:'flex',justifyContent:'space-between',gap:6,marginTop:2}}, React.createElement('span',{style:{fontSize:9,fontWeight:700,color:col}}, pct+'% cobrado'), React.createElement('span',{style:{fontSize:9,color:'#94A3B8'}}, 'Resta $'+Math.round(saldo).toLocaleString('es-AR')))); })()),
-                React.createElement('td',{style:Object.assign({},tdS,{textAlign:'center'})}, facturasIdx[q.id] ? React.createElement('button',{type:'button',onClick:function(){verFactura(q);},title:'Ver la factura',style:{background:'none',border:'none',color:'#16A34A',fontWeight:700,cursor:'pointer',textDecoration:'underline',fontSize:12,padding:0,whiteSpace:'nowrap'}},'🧾 Ver') : React.createElement('span',{style:{color:'#CBD5E1'}},'—')),
-                React.createElement('td',{style:tdS}, ea? React.createElement('span',{style:{fontSize:10,fontWeight:700,padding:'2px 8px',borderRadius:20,color:ea.color,background:ea.bg,border:'1px solid '+ea.dot}}, ea.label) : React.createElement('span',{style:{color:'#CBD5E1'}},'—')),
-                React.createElement('td',{style:Object.assign({},tdS,{textAlign:'center'})}, (acts||[]).some(function(x){return x.quoteId===q.id;}) ? React.createElement('button',{type:'button',onClick:function(){setCronQ(q);},title:'Ver el cronograma de este presupuesto',style:{background:'none',border:'none',color:ORANGE,fontWeight:700,cursor:'pointer',textDecoration:'underline',fontSize:12,padding:0,whiteSpace:'nowrap'}}, '📅 Ver cronograma') : React.createElement('span',{style:{fontSize:11,color:'#94A3B8',fontStyle:'italic'}},'Sin programar'))
+                React.createElement('td',null,React.createElement('button',{type:'button',className:'num',title:'Ver / descargar PDF',onClick:function(){setPdfQuote(q);}},'#'+(q.numero||''))),
+                React.createElement('td',null,fmtFecha(q.fecha)),
+                React.createElement('td',null,dirDe(q)),
+                React.createElement('td',null,estado(q)),
+                React.createElement('td',{className:'r'},fmt(t)),
+                React.createElement('td',{className:'pg',style:{paddingLeft:24}},pg?[React.createElement('div',{key:'b',className:'bar'},React.createElement('i',{style:{width:pg.pct+'%'}})),React.createElement('small',{key:'s'},pg.txt)]:React.createElement('span',{className:'mut'},'—')),
+                React.createElement('td',null,trabajo(q)),
+                React.createElement('td',null,factura(q))
               );
             }))
-          ))
-        ),
-    React.createElement('div',{style:{fontSize:11,color:'#94A3B8',marginTop:14,textAlign:'center'}},'Este tablero es de solo lectura y se actualiza automáticamente. Tocá el N° de cada presupuesto para ver o descargar el PDF.'),
-    // ── Pedido de reseña en Google ──
-    React.createElement('div',{style:{background:'#fff',border:'1px solid #FED7AA',borderRadius:14,padding:'22px 22px',marginTop:16,textAlign:'center',boxShadow:'0 2px 10px rgba(0,0,0,0.04)'}},
-      React.createElement('div',{style:{fontSize:24,letterSpacing:3,color:'#F59E0B',marginBottom:6}},'★★★★★'),
-      React.createElement('div',{style:{fontFamily:"'Oswald',system-ui",fontSize:19,fontWeight:700,color:NAVY,marginBottom:6}},'¿Nos dejás una reseña?'),
-      React.createElement('div',{style:{fontSize:13,color:'#64748B',lineHeight:1.6,maxWidth:540,margin:'0 auto 16px'}},'Gracias por confiar en ELECTRO BC ⚡ Si quedaste conforme con el trabajo, una reseña en Google nos ayuda muchísimo a que más personas nos conozcan. Son 2 minutos: ponés las estrellas y contás en un par de líneas cómo fue tu experiencia.'),
-      React.createElement('a',{href:'https://g.page/r/CWy-GBHHGnuMECE/review',target:'_blank',rel:'noopener noreferrer',style:{display:'inline-flex',alignItems:'center',gap:8,background:ORANGE,color:'#fff',textDecoration:'none',fontWeight:700,fontSize:14,padding:'12px 24px',borderRadius:10}},'⭐ Dejar mi reseña en Google')
+          )),
+      React.createElement('p',{className:'note'},'Tocá el número de cada presupuesto para ver o descargar el PDF.')
     ),
+    React.createElement('section',{className:'rev'},React.createElement('div',{className:'w'},
+      React.createElement('div',null,React.createElement('h2',null,'¿Quedaste conforme? ',React.createElement('b',null,'Dejanos una reseña.')),React.createElement('p',null,'Nos ayuda muchísimo a que más gente nos conozca. Son dos minutos en Google.')),
+      React.createElement('a',{className:'b1',href:'https://g.page/r/CWy-GBHHGnuMECE/review',target:'_blank',rel:'noopener noreferrer'},'Dejar mi reseña →'))),
+    React.createElement('footer',null,React.createElement('div',{className:'w'},React.createElement('span',null,'Electro BC · Servicios integrales · La Plata'),React.createElement('a',{href:'https://wa.me/5492345653245?text='+encodeURIComponent('Hola Electro BC, tengo una consulta sobre mi portal.'),target:'_blank',rel:'noopener'},'¿Dudas? Escribinos por WhatsApp'))),
+    showNews ? React.createElement('div',{className:'nw',onMouseDown:cerrarNews},
+      React.createElement('div',{className:'nwb',onMouseDown:function(e){e.stopPropagation();},role:'dialog','aria-modal':true},
+        React.createElement('p',{className:'lbl',style:{color:'#EC6C0C'}},'Novedad'),
+        React.createElement('h2',null,'Renovamos ',React.createElement('b',null,'tu portal.')),
+        React.createElement('p',null,'Lo rediseñamos para que veas más claro cómo va cada presupuesto, lo que ya pagaste y lo que falta, desde la compu o el celu.'),
+        React.createElement('p',null,'Y estrenamos página web: ahí vas a encontrar todos nuestros servicios y obras realizadas. Desde ahora también podés entrar a tu portal desde ahí.'),
+        React.createElement('div',{className:'nwa'},
+          React.createElement('a',{className:'b1',href:'https://electrobc.com.ar',target:'_blank',rel:'noopener',onClick:cerrarNews},'Ver la nueva web →'),
+          React.createElement('button',{type:'button',className:'b2',onClick:cerrarNews},'Ir a mi portal'))
+      )) : null,
     pdfQuote ? React.createElement(PdfOverlay,{ quote: pdfQuote, onClose:function(){ setPdfQuote(null); }, onMarkSent:function(){}, soloPdf:true }) : null,
     facView ? React.createElement(FacturaOverlay,{ fac: facView, onClose:function(){ setFacView(null); } }) : null,
     cronQ ? React.createElement('div',{onMouseDown:function(){setCronQ(null);},style:{position:'fixed',inset:0,zIndex:10000,backgroundColor:'rgba(0,0,0,0.85)',display:'flex',flexDirection:'column',alignItems:'center',overflowY:'auto',padding:'20px 16px'}},
