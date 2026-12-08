@@ -362,6 +362,18 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-qf-nx .u{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
 .ebc-qf-nx .sg{background:none;border:1px solid var(--ink);color:var(--ink);border-radius:99px;padding:11px 22px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
 @media (max-width:768px){.ebc-qf-nx.mid>button:last-child{display:none!important}.ebc-qf-bar{gap:10px!important}.ebc-qf-bar>div:first-child span:last-child{font-size:19px!important;white-space:nowrap}.ebc-qf-bar>div:first-child span:first-child{display:none}.ebc-qf-nx button{font-size:14px!important;padding:11px 16px!important}.ebc-steps button span{display:none}.ebc-steps button.on span{display:inline}.ebc-qf-nx{gap:10px}.ebc-qf-nx .u{display:none}.ebc-qf-nx .sg{padding:10px 14px;font-size:14px}}
+
+/* ── Agenda ── */
+.ebc-chip-tx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.ebc-chip-tx .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ebc-chip-tx .s{font-size:.9em;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ebc-ag-bar button{font-family:inherit!important}
+.ebc-ag-seg{background:none!important;border:1px solid var(--ln);border-radius:99px!important;padding:3px!important}
+.ebc-ag-seg button{border-radius:99px!important;padding:6px 15px!important;font-size:13px!important;font-weight:400!important;background:none!important;color:var(--mut)!important;box-shadow:none!important}
+.ebc-ag-seg button.on{background:var(--pri)!important;color:var(--prit)!important}
+.ebc-ag-x{border:1px solid var(--ln)!important;border-radius:99px!important;padding:7px 15px!important;font-size:13px!important;font-weight:400!important;color:var(--ink)!important;background:none!important}
+.ebc-ag-x:hover{border-color:var(--ink)!important}
+.ebc-ag-bar>div>div:last-child>button{border-radius:99px!important}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -1680,7 +1692,7 @@ const Pane = ({
 const IngresosPane = ({children}) => /*#__PURE__*/React.createElement("div", {
   style: {
     position: "absolute",
-    top: "56px",
+    top: 0,
     left: 0,
     right: 0,
     bottom: 0,
@@ -7597,8 +7609,16 @@ function PlanificacionView({ actividades, onSave, quotes, personas, pedidos, pla
       style:{background:'var(--chipbg,#F4F4F3)', color:'var(--ink,#151514)', borderLeft:'3px solid '+(a.estado==='por_planificar'?'var(--acc,#EC6C0C)':'var(--line2,#C9C9C6)'), borderRadius:3, padding:opts.big?'6px 9px':'3px 7px', fontSize:opts.big?12:11, cursor:a.estado==='hecho'?'pointer':'grab', marginBottom:3, display:'flex', alignItems:'center', gap:5, overflow:'hidden', whiteSpace:'nowrap', textOverflow:'ellipsis', boxShadow: alerta?'0 0 0 2px var(--cDC2626,#DC2626)':'none'}},
       React.createElement('span',{style:{width:7,height:7,borderRadius:'50%',background:_ebcDot(a.estado),flexShrink:0,boxShadow:'none'}}),
       alerta? React.createElement('span',{style:{flexShrink:0}},'⚠'):null,
-      hr? React.createElement('span',{style:{fontWeight:700,opacity:0.95,flexShrink:0}}, hr):null,
-      React.createElement('span',{style:{overflow:'hidden',textOverflow:'ellipsis'}}, tituloDe(a))
+      (function(){
+        var qq = a.quoteId ? quoteById(a.quoteId) : null;
+        var tit = (a.titulo && a.titulo.trim()) ? a.titulo.trim() : (qq && qq.cliente && qq.cliente.nombre) || tituloDe(a);
+        var cli = (a.titulo && a.titulo.trim() && qq && qq.cliente && qq.cliente.nombre) ? qq.cliente.nombre : ((!a.titulo || !a.titulo.trim()) && qq ? [qq.cliente&&qq.cliente.calle, qq.cliente&&qq.cliente.numero].filter(Boolean).join(' ') : '');
+        var quien = (a.equipo||[]).map(function(id){ var n=persLabel(id); return n==='—'?'':n.split(' ')[0]; }).filter(Boolean).join(', ');
+        var sub = [cli, quien, hr].filter(Boolean).join(' · ');
+        return React.createElement('span',{className:'ebc-chip-tx'},
+          React.createElement('span',{className:'t'}, tit),
+          sub ? React.createElement('span',{className:'s'}, sub) : null);
+      })()
     );
   }
 
@@ -7915,17 +7935,17 @@ function PlanificacionView({ actividades, onSave, quotes, personas, pedidos, pla
   }
 
   return React.createElement(IngresosPane, null,
-    React.createElement(PageHeader, { title: 'Planificación de actividades', subtitle: 'Programá los trabajos aceptados y las tareas del equipo: fijales día, asignales quién los hace, colores y estado. Vista de calendario mensual, semanal y diaria.', right:
+    React.createElement(PageHeader, { title: 'Agenda de obras', subtitle: 'Qué se hace cada día, para qué cliente y quién va. Arrastrá una actividad para moverla.', right:
       React.createElement('div',{style:{display:'flex',gap:8,alignItems:'center',flexShrink:0}},
         list.length? React.createElement('button',{type:'button',onClick:function(){ if(view==='gantt'){ var buds=ganttBudgets(); var sel=(ganttSel||[]).filter(function(id){return buds.some(function(b){return b.id===id;});}); var shown= sel.length? list.filter(function(a){return sel.indexOf(a.quoteId)>=0;}) : list; setEditSel({acts:shown}); } else { setEditAll(true); } },title:'Editar en lista las actividades que estás viendo',style:{background:'var(--bgw,#fff)',border:'1px solid var(--cC4B5FD,#C4B5FD)',borderRadius:8,padding:'9px 12px',fontSize:12,fontWeight:600,cursor:'pointer',color:'var(--c6D28D9,#6D28D9)',whiteSpace:'nowrap'}}, 'Editar en lista'):null,
         React.createElement('button',{type:'button',onClick:function(){ nueva(''); },style:{backgroundColor:PRI_BG,color:PRI_TX,border:'none',borderRadius:8,padding:'9px 16px',fontSize:13,fontWeight:700,cursor:'pointer',whiteSpace:'nowrap'}}, 'Nueva actividad')
       )
     }),
     // Barra: toggle de vista + navegación
-    React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:12}},
+    React.createElement('div',{className:'ebc-ag-bar',style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:12}},
       React.createElement('div',{style:{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}},
-        React.createElement('div',{style:{display:'flex',gap:4,background:'var(--cF1F5F9,#F1F5F9)',borderRadius:8,padding:3}},
-          [['anio','Año'],['mes','Mes'],['semana','Semana'],['dia','Día'],['gantt','Gantt']].map(function(v){ var act=view===v[0]; return React.createElement('button',{key:v[0],type:'button',onClick:function(){setView(v[0]);},style:{border:'none',borderRadius:6,padding:'6px 14px',fontSize:12,fontWeight:700,cursor:'pointer',background:act?'var(--bgw,#fff)':'transparent',color:act?NAVY_TX:'var(--c64748B,#64748B)',boxShadow:act?'0 1px 2px rgba(0,0,0,0.08)':'none',whiteSpace:'nowrap'}}, v[1]); })
+        React.createElement('div',{className:'ebc-ag-seg',style:{display:'flex',gap:4,background:'var(--cF1F5F9,#F1F5F9)',borderRadius:8,padding:3}},
+          [['anio','Año'],['mes','Mes'],['semana','Semana'],['dia','Día'],['gantt','Gantt']].map(function(v){ var act=view===v[0]; return React.createElement('button',{key:v[0],type:'button',className:act?'on':'',onClick:function(){setView(v[0]);},style:{border:'none',borderRadius:6,padding:'6px 14px',fontSize:12,fontWeight:700,cursor:'pointer',background:act?'var(--bgw,#fff)':'transparent',color:act?NAVY_TX:'var(--c64748B,#64748B)',boxShadow:act?'0 1px 2px rgba(0,0,0,0.08)':'none',whiteSpace:'nowrap'}}, v[1]); })
         ),
         React.createElement('div',{style:{display:'flex',alignItems:'center',gap:8}},
           React.createElement('button',{type:'button',onClick:function(){navega(-1);},style:{border:'1px solid var(--cE2E8F0,#E2E8F0)',background:'var(--bgw,#fff)',borderRadius:6,width:30,height:30,cursor:'pointer',fontWeight:800}},'‹'),
@@ -7935,14 +7955,14 @@ function PlanificacionView({ actividades, onSave, quotes, personas, pedidos, pla
         )
       ),
       React.createElement('div',{style:{display:'flex',alignItems:'center',gap:8}},
-        React.createElement('button',{type:'button',title:'Compartir la agenda de este período por WhatsApp',onClick:compartirWA,style:{border:'1px solid var(--c86EFAC,#86EFAC)',background:'var(--bgw,#fff)',borderRadius:6,padding:'6px 11px',fontSize:12,cursor:'pointer',color:'var(--c16A34A,#16A34A)',fontWeight:600,whiteSpace:'nowrap'}},'WhatsApp'),
-        React.createElement('button',{type:'button',title:'Descargar la agenda de este período en PDF',onClick:pdfPeriodo,style:{border:'1px solid var(--cE2E8F0,#E2E8F0)',background:'var(--bgw,#fff)',borderRadius:6,padding:'6px 11px',fontSize:12,cursor:'pointer',color:'var(--c475569,#475569)',fontWeight:600,whiteSpace:'nowrap'}},'PDF'),
-        React.createElement('button',{type:'button',title:'Productividad: horas estimadas vs reales',onClick:function(){setShowProd(true);},style:{border:'1px solid var(--cC4B5FD,#C4B5FD)',background:'var(--bgw,#fff)',borderRadius:6,padding:'6px 11px',fontSize:12,cursor:'pointer',color:'var(--c6D28D9,#6D28D9)',fontWeight:600,whiteSpace:'nowrap'}},'Productividad')
+        React.createElement('button',{type:'button',title:'Compartir la agenda de este período por WhatsApp',onClick:compartirWA,className:'ebc-ag-x',style:{border:'1px solid var(--c86EFAC,#86EFAC)',background:'var(--bgw,#fff)',borderRadius:6,padding:'6px 11px',fontSize:12,cursor:'pointer',color:'var(--c16A34A,#16A34A)',fontWeight:600,whiteSpace:'nowrap'}},'WhatsApp'),
+        React.createElement('button',{type:'button',title:'Descargar la agenda de este período en PDF',onClick:pdfPeriodo,className:'ebc-ag-x',style:{border:'1px solid var(--cE2E8F0,#E2E8F0)',background:'var(--bgw,#fff)',borderRadius:6,padding:'6px 11px',fontSize:12,cursor:'pointer',color:'var(--c475569,#475569)',fontWeight:600,whiteSpace:'nowrap'}},'PDF'),
+        React.createElement('button',{type:'button',title:'Productividad: horas estimadas vs reales',onClick:function(){setShowProd(true);},className:'ebc-ag-x',style:{border:'1px solid var(--cC4B5FD,#C4B5FD)',background:'var(--bgw,#fff)',borderRadius:6,padding:'6px 11px',fontSize:12,cursor:'pointer',color:'var(--c6D28D9,#6D28D9)',fontWeight:600,whiteSpace:'nowrap'}},'Productividad')
       )
     ),
     // Franja de sin fecha / por planificar
-    (sinFecha.length>0 && view!=='gantt') ? React.createElement('div',{style:{background:'var(--cFEF2F2,#FEF2F2)',border:'1px solid var(--cFECACA,#FECACA)',borderRadius:10,padding:'8px 12px',marginBottom:12}},
-      React.createElement('div',{style:{fontSize:10,fontWeight:700,color:'var(--cB91C1C,#B91C1C)',textTransform:'uppercase',marginBottom:6}}, 'Sin fecha ('+sinFecha.length+') — arrastralas a un día o abrilas para fijar fecha'),
+    (sinFecha.length>0 && view!=='gantt') ? React.createElement('div',{className:'ebc-ag-sin',style:{borderTop:'1px solid var(--ln)',borderBottom:'1px solid var(--ln)',padding:'12px 0',marginBottom:16}},
+      React.createElement('div',{style:{fontSize:13,marginBottom:8,color:'var(--ink)'}}, React.createElement('b',{style:{color:'#EC6C0C'}}, sinFecha.length+(sinFecha.length===1?' actividad sin fecha':' actividades sin fecha')), React.createElement('span',{style:{color:'var(--mut)'}},' · arrastralas a un día o abrilas para ponerles fecha')),
       React.createElement('div',{style:{display:'flex',gap:6,flexWrap:'wrap'}}, sinFecha.map(function(a){ return React.createElement('div',{key:a.id,style:{maxWidth:260}}, chip(a,{big:true})); }))
     ) : null,
     // Calendario / Gantt
@@ -8603,11 +8623,12 @@ function App() {
   React.useEffect(function(){ try { localStorage.setItem("ebc-last-view", view); } catch(e){} }, [view]);
   React.useEffect(function(){ if(view!=="trabajo"||!fichaId) return; try{ var r=JSON.parse(localStorage.getItem("ebc-recientes")||"[]"); r=[fichaId].concat(r.filter(function(x){ return x!==fichaId; })).slice(0,6); localStorage.setItem("ebc-recientes", JSON.stringify(r)); }catch(e){} }, [view, fichaId]);
   // ── Links directos: cada pantalla y cada ficha tienen su dirección ──
-  const RUTAS = {inicio:"/", pedidos:"/trabajos/por-cotizar", tracker:"/trabajos/presupuestos", clients:"/trabajos/clientes", form:"/presupuesto/nuevo", planificacion:"/agenda", movimientos:"/plata", dashboard:"/plata/salud", personal:"/plata/personal", catMdo:"/catalogo/mano-de-obra", catMat:"/catalogo/materiales", backups:"/catalogo/copias"};
+  const RUTAS = {inicio:"/", pedidos:"/trabajos/por-cotizar", tracker:"/trabajos/presupuestos", clients:"/trabajos/clientes", form:"/presupuesto/nuevo", planificacion:"/agenda", movimientos:"/finanzas", dashboard:"/finanzas/salud", personal:"/finanzas/personal", catMdo:"/catalogo/mano-de-obra", catMat:"/catalogo/materiales", backups:"/catalogo/copias"};
   const rutaActual = function(){ return (window.location.pathname||"/").replace(/\/+$/,"") || "/"; };
   const leerRuta = function(qs){
     var p = rutaActual(); var m = /^\/trabajos\/(\d+)$/.exec(p);
     if (m) { var f = (qs||[]).find(function(q){ return String(q.numero)===m[1] || String(parseInt(q.numero,10))===String(parseInt(m[1],10)); }); return f ? {v:"trabajo", id:f.id} : (qs&&qs.length ? {v:"tracker"} : null); }
+    if (/^\/plata(\/|$)/.test(p)) p = p.replace(/^\/plata/, "/finanzas");
     for (var k in RUTAS) { if (RUTAS[k]===p) return {v:k}; }
     return null;
   };
@@ -9098,7 +9119,7 @@ function App() {
     {k:"inicio", l:"Inicio", v:["inicio"], def:"inicio"},
     {k:"trabajos", l:"Trabajos", v:["pedidos","tracker","clients","trabajo","form"], def:"tracker", subs:[["pedidos","Por cotizar"],["tracker","Presupuestos"],["clients","Clientes"]]},
     {k:"agenda", l:"Agenda", v:["planificacion"], def:"planificacion"},
-    {k:"plata", l:"Plata", v:["movimientos","dashboard","personal"], def:"movimientos", subs:[["movimientos","Ingresos y egresos"],["dashboard","Salud del negocio"],["personal","Personal y sueldos"]]},
+    {k:"plata", l:"Finanzas", v:["movimientos","dashboard","personal"], def:"movimientos", subs:[["movimientos","Ingresos y egresos"],["dashboard","Salud del negocio"],["personal","Personal y sueldos"]]},
     {k:"catalogo", l:"Catálogo", v:["catMdo","catMat","backups"], def:"catMdo", subs:[["catMdo","Mano de obra"],["catMat","Materiales"],["backups","Copias de seguridad"]]}
   ];
   const grpAct = NAVG.find(function(g){ return g.v.indexOf(view)>=0; }) || NAVG[0];
@@ -9280,7 +9301,7 @@ function App() {
     incomingFilter: trackerFilter,
     onFilterUsed: () => setTrackerFilter(null),
     onPatchQuote: patchQuote
-  })), view === "personal" && /*#__PURE__*/React.createElement(PersonasView, {
+  }), view === "personal" && /*#__PURE__*/React.createElement(PersonasView, {
     personas: personas,
     onSave: handlePersonas,
     egresos: egresos
@@ -9313,7 +9334,7 @@ function App() {
     actividades: actividades,
     activeTab: view,
     setActiveTab: setView
-  }), pdfQuote && /*#__PURE__*/React.createElement(PdfOverlay, {
+  })), pdfQuote && /*#__PURE__*/React.createElement(PdfOverlay, {
     quote: pdfQuote,
     onClose: () => { setPdfQuote(null); setQuote(mkQuote(nextN(quotesRef.current))); window.scrollTo(0,0); },
     onMarkSent: handleMarkSent
@@ -10716,7 +10737,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
           var origEObj = c._eObj || ingresosManualesMov.find(function(ie){return ie.fecha===c.fecha&&parseFloat(ie.monto)===c.monto&&ie.desc===c.desc;});
           allMovs.push({fecha:c.fecha,tipo:'ingreso',label:'Ingreso',ref:'',cliente:'',desc:c.desc,monto:c.monto,moneda:c.moneda||'$',tcambio:c.tcambio||null,id:(origEObj&&origEObj.id)||('c'+c.fecha+c.monto+(c.desc||'')),color:'var(--c059669,#059669)',bg:'var(--cECFDF5,#ECFDF5)',eObj:origEObj||null});
         });
-        egresosFiltradosMov.forEach(function(e){var cat=EGRESO_CATS.find(function(c){return c.id===e.cat;})||EGRESO_CATS[5];allMovs.push({fecha:e.fecha,tipo:'egreso',label:'Egreso',ref:cat.label,cliente:cat.label,desc:e.desc,monto:-(parseFloat(e.monto)||0),moneda:e.moneda||'$',tcambio:e.tcambio||null,id:e.id,color:'var(--cDC2626,#DC2626)',bg:'var(--cFFF1F2,#FFF1F2)',eObj:e,detalle:cat.label});});
+        egresosFiltradosMov.forEach(function(e){var cat=EGRESO_CATS.find(function(c){return c.id===e.cat;})||EGRESO_CATS[5];allMovs.push({fecha:e.fecha,tipo:'egreso',label:'Egreso',ref:cat.label,cliente:cat.label,desc:e.desc,monto:-(parseFloat(e.monto)||0),moneda:e.moneda||'$',tcambio:e.tcambio||null,id:e.id,color:'var(--mut,#7A7974)',bg:'var(--cFFF1F2,#FFF1F2)',eObj:e,detalle:cat.label});});
         allMovs.sort(function(a,b){return (b.fecha||'').localeCompare(a.fecha||'');});
         var filtered=tipoFilter==='todos'?allMovs:allMovs.filter(function(m){return tipoFilter==='ingresos'?(m.tipo==='cobro'||m.tipo==='ingreso'):m.tipo==='egreso';});
         function _key(m){
@@ -10788,21 +10809,21 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
               filtered.map(function(m,i){
                 return React.createElement('tr',{key:m.id,style:{borderTop:'1px solid var(--cF1F5F9,#F1F5F9)',backgroundColor:i%2===0?'var(--bgw,#fff)':'var(--cFAFAFA,#FAFAFA)'}},
                   React.createElement('td',{style:{padding:'9px 14px',fontSize:12,color:'var(--c64748B,#64748B)',fontWeight:600,whiteSpace:'nowrap'}}, (m.eObj&&m.eObj.num)?codeStr('MOV',m.eObj.num):'—'),
-                  React.createElement('td',{style:{padding:'9px 14px',fontSize:12,color:m.monto>=0?'var(--c059669,#059669)':'var(--cDC2626,#DC2626)'}},
+                  React.createElement('td',{style:{padding:'9px 14px',fontSize:12,color:'var(--ink,#151514)'}},
                   m.fecha?fmtFecha(m.fecha):'—'),
                   React.createElement('td',{style:{padding:'9px 14px'}},React.createElement('span',{style:{fontSize:10,fontWeight:700,color:m.color,backgroundColor:m.bg,padding:'2px 8px',borderRadius:20}},m.label)),
                   React.createElement('td',{style:{padding:'9px 14px',fontSize:12,color:'var(--c475569,#475569)'}},m.cliente||m.ref||'—'),
                   React.createElement('td',{style:{padding:'9px 14px',fontSize:12,color:'var(--c64748B,#64748B)'}},m.desc||'—'),
-                  React.createElement('td',{style:{padding:'9px 14px',fontSize:13,fontWeight:700,color:m.monto>=0?'var(--c059669,#059669)':'var(--cDC2626,#DC2626)'}},(m.monto>=0?'':'- ')+(m.moneda==='USD'?'USD ':'$ ')+(Math.abs(m.monto)||0).toLocaleString('es-AR',{maximumFractionDigits:0})),
+                  React.createElement('td',{style:{padding:'9px 14px',fontSize:13,fontWeight:700,color:'var(--ink,#151514)'}},(m.monto>=0?'':'- ')+(m.moneda==='USD'?'USD ':'$ ')+(Math.abs(m.monto)||0).toLocaleString('es-AR',{maximumFractionDigits:0})),
                   React.createElement('td',{style:{padding:'9px 14px',fontSize:12,color:'var(--c64748B,#64748B)'}},
                     m.moneda==='USD'&&m.tcambio?('$'+parseFloat(m.tcambio).toLocaleString('es-AR',{maximumFractionDigits:0})):
                     blueHoy.buy?('$'+Math.round(blueHoy.buy).toLocaleString('es-AR')):'—'
                   ),
-                  React.createElement('td',{style:{padding:'9px 14px',fontSize:13,fontWeight:700,color:m.monto>=0?'var(--c059669,#059669)':'var(--cDC2626,#DC2626)'}},
+                  React.createElement('td',{style:{padding:'9px 14px',fontSize:13,fontWeight:700,color:'var(--ink,#151514)'}},
                     m.moneda==='USD'&&m.tcambio?('$ '+(Math.abs(m.monto)*parseFloat(m.tcambio)).toLocaleString('es-AR',{maximumFractionDigits:0})):
                     ('$ '+Math.abs(m.monto).toLocaleString('es-AR',{maximumFractionDigits:0}))
                   ),
-                  React.createElement('td',{style:{padding:'9px 14px',fontSize:13,fontWeight:700,color:m.monto>=0?'var(--c059669,#059669)':'var(--cDC2626,#DC2626)'}},
+                  React.createElement('td',{style:{padding:'9px 14px',fontSize:13,fontWeight:700,color:'var(--ink,#151514)'}},
                     m.moneda==='USD'?('USD '+Math.abs(m.monto).toLocaleString('es-AR',{maximumFractionDigits:0})):
                     blueHoy.buy?('USD '+Math.round(Math.abs(m.monto)/blueHoy.buy).toLocaleString('es-AR',{maximumFractionDigits:0})):'—'
                   ),
