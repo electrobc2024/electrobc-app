@@ -235,7 +235,11 @@ const mkRow = () => ({
   qty: 1
 });
 const EBC_USER_LABELS = {electrobc:"Admin", guille:"Guille", fede:"Fede"};
-const ebcUser = () => { try { return sessionStorage.getItem("ebc-user") || ""; } catch(e){ return ""; } };
+const ebcUser = () => { try { var l=JSON.parse(localStorage.getItem("ebc-login")||"null"); if(l&&l.u) return l.u; return sessionStorage.getItem("ebc-user") || ""; } catch(e){ return ""; } };
+const AUTHKEY = 'ebc-auth-v1';
+const ebcB64 = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+const ebcHash = async (pw, saltB64) => { var salt=Uint8Array.from(atob(saltB64),function(c){return c.charCodeAt(0);}); var k=await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']); var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'}, k, 256); return ebcB64(bits); };
+const ebcLogout = () => { try{ localStorage.removeItem('ebc-login'); sessionStorage.removeItem('ebc-auth'); sessionStorage.removeItem('ebc-user'); }catch(e){} window.location.reload(); };
 const ebcUserLabel = (u) => { var k = u || ebcUser(); return EBC_USER_LABELS[k] || k || ""; };
 // Fechas siempre DD/MM/AAAA. Acepta Date, ISO "2026-07-10", o "2026-07-10T..".
 function fmtFecha(v){
@@ -8756,12 +8760,12 @@ function App() {
       alignItems: "center",
       marginLeft: 10
     }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 9,
-      color: "rgba(255,255,255,0.18)"
-    }
-  }, "v3.0")),
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ebc-nav-desktop",
+    title: "Cerrar sesión",
+    onClick: ebcLogout,
+    style: { background:"none", border:"1px solid rgba(255,255,255,0.18)", color:"rgba(255,255,255,0.75)", borderRadius:8, padding:"0 10px", height:30, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }
+  }, ebcUserLabel()+" · Salir")),
   /*#__PURE__*/React.createElement("button", {
     className: "ebc-hamburger",
     onClick: function(){setMenuOpen(function(o){return !o;});},
@@ -8791,7 +8795,10 @@ function App() {
       React.createElement("button",{key:"mconsol",
         onClick:function(){setMenuOpen(false);setShowConsol(true);},
         style:{background:ORANGE,border:"none",color:"#fff",fontSize:15,fontWeight:700,cursor:"pointer",padding:"14px 16px",textAlign:"left",borderRadius:8,marginTop:2}
-      },"📚 Descargar Consolidado")
+      },"📚 Descargar Consolidado"),
+      React.createElement("button",{key:"msalir",onClick:ebcLogout,
+        style:{background:"none",border:"1px solid rgba(255,255,255,0.2)",color:"rgba(255,255,255,0.8)",fontSize:15,cursor:"pointer",padding:"14px 16px",textAlign:"left",borderRadius:8,marginTop:8}
+      },"Cerrar sesión ("+ebcUserLabel()+")")
     ])
   ),
   /*#__PURE__*/React.createElement("main", {
@@ -10420,31 +10427,84 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
 }
 
 function LoginScreen({onLogin}){
-  function pick(un){ sessionStorage.setItem('ebc-auth','1'); sessionStorage.setItem('ebc-user',un); onLogin(); }
   var perfiles=[{k:'guille',label:'Guille',icon:'👷'},{k:'fede',label:'Fede',icon:'👷'},{k:'electrobc',label:'Admin',icon:'🛠️'}];
-  return React.createElement('div',{style:{position:'fixed',inset:0,backgroundColor:'#0A0F1E',display:'flex',alignItems:'center',justifyContent:'center'}},
-    React.createElement('div',{style:{backgroundColor:'#fff',borderRadius:16,padding:'40px 36px',width:360,boxShadow:'0 8px 40px rgba(0,0,0,0.3)'}},
+  const [auth,setAuth]=React.useState(null);
+  const [cargando,setCargando]=React.useState(true);
+  const [sel,setSel]=React.useState(null);
+  const [modo,setModo]=React.useState('login');
+  const [pw,setPw]=React.useState(''); const [pw2,setPw2]=React.useState(''); const [pw3,setPw3]=React.useState('');
+  const [err,setErr]=React.useState(''); const [busy,setBusy]=React.useState(false);
+  React.useEffect(function(){ (async function(){ var a=await sbGet(AUTHKEY); setAuth(a&&typeof a==='object'?a:{}); setCargando(false); })(); },[]);
+  function elegir(k){ setSel(k); setPw(''); setPw2(''); setPw3(''); setErr(''); setModo(auth&&auth[k]?'login':'crear'); }
+  function entrar(k,h){ try{ localStorage.setItem('ebc-login',JSON.stringify({u:k,h:h.slice(0,16)})); sessionStorage.setItem('ebc-auth','1'); sessionStorage.setItem('ebc-user',k); }catch(e){} onLogin(); }
+  async function submit(e){
+    e.preventDefault(); if(busy) return; setErr('');
+    try{
+      setBusy(true);
+      var fresh=await sbGet(AUTHKEY); fresh=(fresh&&typeof fresh==='object')?fresh:{};
+      var rec=fresh[sel];
+      if(modo==='crear'){
+        if(rec){ setAuth(fresh); setModo('login'); setErr('Este usuario ya tiene contraseña. Ingresala.'); return; }
+        if(pw.length<6){ setErr('La contraseña tiene que tener al menos 6 caracteres.'); return; }
+        if(pw!==pw2){ setErr('Las contraseñas no coinciden.'); return; }
+        var salt=ebcB64(crypto.getRandomValues(new Uint8Array(16))); var h=await ebcHash(pw,salt);
+        fresh[sel]={salt:salt,hash:h,fecha:new Date().toISOString()}; await sbSet(AUTHKEY,fresh);
+        var chk=await sbGet(AUTHKEY); if(!chk||!chk[sel]||chk[sel].hash!==h){ setErr('No se pudo guardar. Revisá la conexión y probá de nuevo.'); return; }
+        entrar(sel,h); return;
+      }
+      if(!rec){ setModo('crear'); return; }
+      var h2=await ebcHash(pw,rec.salt);
+      if(h2!==rec.hash){ setErr('Contraseña incorrecta.'); return; }
+      if(modo==='cambiar'){
+        if(pw2.length<6){ setErr('La nueva contraseña tiene que tener al menos 6 caracteres.'); return; }
+        if(pw2!==pw3){ setErr('Las contraseñas nuevas no coinciden.'); return; }
+        var s2=ebcB64(crypto.getRandomValues(new Uint8Array(16))); var nh=await ebcHash(pw2,s2);
+        fresh[sel]={salt:s2,hash:nh,fecha:new Date().toISOString()}; await sbSet(AUTHKEY,fresh);
+        entrar(sel,nh); return;
+      }
+      entrar(sel,h2);
+    }catch(ex){ setErr('Error: '+(ex&&ex.message||ex)); }
+    finally{ setBusy(false); }
+  }
+  var inp={width:'100%',boxSizing:'border-box',border:'1.5px solid #E2E8F0',borderRadius:10,padding:'12px 14px',fontSize:16,marginBottom:10,outline:'none'};
+  var per=perfiles.find(function(x){return x.k===sel;});
+  var cont;
+  if(cargando){ cont=React.createElement('div',{style:{textAlign:'center',color:'#94A3B8',fontSize:14}},'Cargando…'); }
+  else if(!sel){
+    cont=React.createElement(React.Fragment,null,
+      React.createElement('div',{style:{fontSize:13,color:'#64748B',textAlign:'center',marginBottom:16,fontWeight:600}},'¿Con qué usuario querés entrar?'),
+      React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:10}},
+        perfiles.map(function(us){
+          return React.createElement('button',{key:us.k,type:'button',onClick:function(){elegir(us.k);},
+            style:{width:'100%',display:'flex',alignItems:'center',gap:12,backgroundColor:'#fff',color:'#0A0F1E',border:'1.5px solid #E2E8F0',borderRadius:10,padding:'14px 18px',fontSize:16,fontWeight:700,cursor:'pointer'}},
+            React.createElement('span',{style:{fontSize:20}},us.icon), us.label);
+        })));
+  } else {
+    var titulo = modo==='crear' ? 'Creá tu contraseña' : modo==='cambiar' ? 'Cambiar contraseña' : 'Ingresá tu contraseña';
+    cont=React.createElement('form',{onSubmit:submit},
+      React.createElement('div',{style:{fontSize:15,color:'#0A0F1E',textAlign:'center',marginBottom:4,fontWeight:700}},(per?per.icon+' '+per.label:'')),
+      React.createElement('div',{style:{fontSize:13,color:'#64748B',textAlign:'center',marginBottom:14}},titulo),
+      modo==='crear' && React.createElement('div',{style:{fontSize:12,color:'#64748B',background:'#F8FAFC',borderRadius:8,padding:'8px 10px',marginBottom:10}},'Es la primera vez que entrás con este usuario. Elegí una contraseña de al menos 6 caracteres. Este celu o compu la va a recordar.'),
+      React.createElement('input',{type:'password',autoFocus:true,autoComplete:modo==='crear'?'new-password':'current-password',placeholder:modo==='cambiar'?'Contraseña actual':'Contraseña',value:pw,onChange:function(e){setPw(e.target.value);},style:inp}),
+      modo==='crear' && React.createElement('input',{type:'password',autoComplete:'new-password',placeholder:'Repetí la contraseña',value:pw2,onChange:function(e){setPw2(e.target.value);},style:inp}),
+      modo==='cambiar' && React.createElement('input',{type:'password',autoComplete:'new-password',placeholder:'Nueva contraseña',value:pw2,onChange:function(e){setPw2(e.target.value);},style:inp}),
+      modo==='cambiar' && React.createElement('input',{type:'password',autoComplete:'new-password',placeholder:'Repetí la nueva',value:pw3,onChange:function(e){setPw3(e.target.value);},style:inp}),
+      err && React.createElement('div',{style:{color:'#DC2626',fontSize:13,marginBottom:10}},err),
+      React.createElement('button',{type:'submit',disabled:busy,style:{width:'100%',background:'#F26B1D',color:'#fff',border:'none',borderRadius:10,padding:'13px',fontSize:16,fontWeight:700,cursor:'pointer',opacity:busy?0.6:1}},busy?'…':(modo==='cambiar'?'Guardar y entrar':'Entrar')),
+      React.createElement('div',{style:{display:'flex',justifyContent:'space-between',marginTop:14,fontSize:13}},
+        React.createElement('button',{type:'button',onClick:function(){setSel(null);setErr('');},style:{background:'none',border:'none',color:'#64748B',cursor:'pointer',padding:0}},'← Otro usuario'),
+        modo!=='crear' && React.createElement('button',{type:'button',onClick:function(){setModo(modo==='cambiar'?'login':'cambiar');setErr('');},style:{background:'none',border:'none',color:'#64748B',cursor:'pointer',padding:0,textDecoration:'underline'}},modo==='cambiar'?'Cancelar':'Cambiar contraseña')
+      ));
+  }
+  return React.createElement('div',{style:{position:'fixed',inset:0,backgroundColor:'#0A0F1E',display:'flex',alignItems:'center',justifyContent:'center',padding:16}},
+    React.createElement('div',{style:{backgroundColor:'#fff',borderRadius:16,padding:'40px 36px',width:360,maxWidth:'100%',boxSizing:'border-box',boxShadow:'0 8px 40px rgba(0,0,0,0.3)'}},
       React.createElement('div',{style:{textAlign:'center',marginBottom:24}},
         React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'center',gap:8}},
           React.createElement('img',{src:"data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjQ0Ij4KICA8ZWxsaXBzZSBjeD0iMjQiIGN5PSIyNiIgcng9IjIwIiByeT0iOCIgc3Ryb2tlPSIjMEEwRjFFIiBzdHJva2Utd2lkdGg9IjIuMiIgZmlsbD0ibm9uZSIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwIDI0IDI2KSIvPgogIDxwYXRoIGQ9Ik0yOCA1IEwxNiAyNiBIMjMgTDIwIDQzIEwzMiAyMiBIMjUgWiIgZmlsbD0iI0YyNkIxRCIvPgo8L3N2Zz4=",style:{width:32,height:32}}),
           React.createElement('div',{style:{fontFamily:"'Oswald',system-ui",fontSize:28,fontWeight:700,color:'#0A0F1E'}},'ELECTRO BC')
         ),
         React.createElement('div',{style:{fontSize:12,color:'#94A3B8',marginTop:4}},'Servicios Integrales')
-      ),
-      React.createElement('div',{style:{fontSize:13,color:'#64748B',textAlign:'center',marginBottom:16,fontWeight:600}},'¿Con qué usuario querés entrar?'),
-      React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:10}},
-        perfiles.map(function(us){
-          return React.createElement('button',{key:us.k,type:'button',onClick:function(){pick(us.k);},
-            style:{width:'100%',display:'flex',alignItems:'center',gap:12,backgroundColor:'#fff',color:'#0A0F1E',border:'1.5px solid #E2E8F0',borderRadius:10,padding:'14px 18px',fontSize:16,fontWeight:700,cursor:'pointer',transition:'all 0.15s'},
-            onMouseEnter:function(e){e.currentTarget.style.borderColor='#F26B1D';e.currentTarget.style.backgroundColor='#FFF7ED';},
-            onMouseLeave:function(e){e.currentTarget.style.borderColor='#E2E8F0';e.currentTarget.style.backgroundColor='#fff';}},
-            React.createElement('span',{style:{fontSize:20}},us.icon),
-            us.label
-          );
-        })
-      )
-    )
-  );
+      ), cont));
 }
 const PORTKEY = 'ebc-portales-v1';
 function PortalView({ token }){
@@ -10651,7 +10711,8 @@ function PortalView({ token }){
 function Root(){
   var _portal = (function(){ try{ return new URLSearchParams(window.location.search).get('portal'); }catch(e){ return null; } })();
   if(_portal) return React.createElement(PortalView,{ token: _portal });
-  const [authed,setAuthed]=React.useState(!!sessionStorage.getItem('ebc-auth'));
+  const [authed,setAuthed]=React.useState(function(){ try{ var l=JSON.parse(localStorage.getItem('ebc-login')||'null'); return !!(l&&l.u&&l.h); }catch(e){ return false; } });
+  React.useEffect(function(){ if(!authed) return; (async function(){ try{ var l=JSON.parse(localStorage.getItem('ebc-login')||'null'); var a=await sbGet(AUTHKEY); if(a&&typeof a==='object'&&l&&(!a[l.u]||a[l.u].hash.slice(0,16)!==l.h)){ ebcLogout(); } }catch(e){} })(); },[authed]);
   if(!authed) return React.createElement(LoginScreen,{onLogin:function(){setAuthed(true);}});
   return React.createElement(App,null);
 }
