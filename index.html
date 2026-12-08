@@ -317,6 +317,12 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-trk-card .p{background:var(--pri);color:var(--prit);border:0;border-radius:99px;padding:9px 18px;font:inherit;font-weight:600;font-size:14px}
 .ebc-trk-card .u{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln)}
 @media (max-width:768px){.ebc-trk-tbl{border:0!important;background:none!important;overflow:visible!important}}
+
+/* ── A cargo de ── */
+.ebc-resp{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ebc-resp button{background:none;border:1px solid var(--ln);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}
+.ebc-resp button.on{background:var(--pri);border-color:var(--pri);color:var(--prit);font-weight:600}
+.ebc-resp.sm{display:flex;margin-top:10px}.ebc-resp.sm span{font-size:12px;color:var(--mut);margin-right:2px}.ebc-resp.sm button{padding:2px 10px;font-size:12px}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -557,6 +563,7 @@ const mkRow = () => ({
   qty: 1
 });
 const EBC_USER_LABELS = {electrobc:"Admin", guille:"Guille", fede:"Fede"};
+const EBC_EQUIPO = [["guille","Guille"],["fede","Fede"]];
 const ebcUser = () => { try { var l=JSON.parse(localStorage.getItem("ebc-login")||"null"); if(l&&l.u) return l.u; return sessionStorage.getItem("ebc-user") || ""; } catch(e){ return ""; } };
 const AUTHKEY = 'ebc-auth-v1';
 const ebcB64 = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
@@ -6966,6 +6973,7 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
                   p.descripcion? React.createElement('div',{style:{fontSize:12,color:'var(--c64748B,#64748B)',marginTop:4,whiteSpace:'pre-wrap',lineHeight:1.5}}, p.descripcion):null,
                   p.notas? React.createElement('div',{style:{fontSize:12,color:'var(--c475569,#475569)',marginTop:8,whiteSpace:'pre-wrap',lineHeight:1.5,background:'var(--cF8FAFC,#F8FAFC)',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:8,padding:'8px 10px'}}, React.createElement('span',{style:{fontSize:10,fontWeight:700,color:'var(--c94A3B8,#94A3B8)',textTransform:'uppercase',display:'block',marginBottom:3}}, esTer?'📄 Detalle de terceros':'📝 Notas de la visita'), p.notas):null,
                   (p.adjunto) ? React.createElement('div',{onClick:function(){verAdj(p);},style:{fontSize:12,color:'var(--c1D4ED8,#1D4ED8)',marginTop:8,cursor:'pointer',fontWeight:600,display:'inline-flex',alignItems:'center',gap:4}}, '📎 '+((p.adjunto&&p.adjunto.name)||'archivo adjunto')) : null,
+                  (e==='por_visitar'||e==='por_cotizar') ? React.createElement('div',{className:'ebc-resp sm'}, React.createElement('span',null,'A cargo de'), EBC_EQUIPO.map(function(u){ var on=(p.responsable||p.autor)===u[0]; return React.createElement('button',{key:u[0],type:'button',className:on?'on':'',onClick:function(){ onSave(list.map(function(x){ return x.id===p.id ? Object.assign({}, x, {responsable: on?'':u[0]}) : x; })); }},u[1]); })) : null,
                   React.createElement('div',{style:{fontSize:10,color:'var(--c94A3B8,#94A3B8)',marginTop:6}}, 'Cargado '+fmtFecha(p.fecha)+((e==='por_cotizar'||(e==='por_visitar'&&!p.fechaVisita))?(' · '+(dias===0?'hoy':dias===1?'hace 1 día':'hace '+dias+' días')):'')+(p.autor?(' · '+ebcUserLabel(p.autor)):''))
                 ),
                 p.celular? React.createElement('div',{style:{display:'flex',gap:6,flexShrink:0}},
@@ -7022,7 +7030,7 @@ function _diasEntre(a,b){ return Math.round((new Date(b)-new Date(a))/86400000);
 function HoyPanel({ quotes, pedidos, actividades, mine, onOpenFicha, setView, onGoPlan }){
   var h = React.createElement;
   var yo = ebcUser();
-  var esMio = function(x){ return !mine || !x || !x.autor || x.autor===yo; };
+  var esMio = function(x){ if(!mine || !x) return true; var r = x.responsable || x.autor; return !r || r===yo; };
   var hoy = _ymd(new Date());
   var $ = function(n){ return '$ '+Math.round(n||0).toLocaleString('es-AR'); };
   var dias = function(v){ if(!v) return null; var d=new Date(v); if(isNaN(d)) return null; return Math.max(0, Math.floor((Date.now()-d.getTime())/864e5)); };
@@ -8598,7 +8606,7 @@ function ActividadEditor({ act, onChange, onSave, onDelete, onClose, quotesAcept
 }
 
 // ── Ficha del trabajo: todo un presupuesto en una página, con su recorrido y el próximo paso ──
-function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, onBack, onEdit, onPdf, onUpdatePagos, onStatus, onGoToPlan, onGoToClient, onDuplicate, onOpenFicha }){
+function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, onBack, onEdit, onPdf, onUpdatePagos, onStatus, onGoToPlan, onGoToClient, onDuplicate, onOpenFicha, onPatch }){
   var h = React.createElement;
   var q = (quotes||[]).find(function(x){ return x.id===qid; });
   var isMobile = useIsMobile();
@@ -8708,7 +8716,8 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
           kv('Materiales', $(mat)+_nIt(q.mat)),
           kv('Total', h('b',null,$(total))),
           kv('Fecha', fmtFecha(q.fecha)),
-          kv('Estado', (STATUS_MAP[st]&&STATUS_MAP[st].label) || st)
+          kv('Estado', (STATUS_MAP[st]&&STATUS_MAP[st].label) || st),
+          kv('A cargo de', h('span',{className:'ebc-resp'}, EBC_EQUIPO.map(function(u){ var on=(q.responsable||q.autor)===u[0]; return h('button',{key:u[0],type:'button',className:on?'on':'',onClick:function(){ if(onPatch) onPatch(q.id,{responsable:u[0]}); }},u[1]); })))
         ),
         h('section',{className:'ebc-fi-blk',ref:pagosRef},
           h('div',{className:'ebc-fi-h'}, h('h2',null,'Co',h('b',null,'bros'))),
@@ -8780,7 +8789,7 @@ function QuickPedido({ onClose, onSave }){
     rd.readAsDataURL(file); }
   function guardar(){
     if(!f.nombre.trim()){ alert('Poné por lo menos el nombre o el cliente.'); return; }
-    var p = Object.assign({}, mkPedido(), { nombre:f.nombre.trim(), celular:f.celular.replace(/[^0-9]/g,''), direccion:f.direccion.trim(), descripcion:f.descripcion.trim(), tipoTrabajo:f.tipoTrabajo, estado:'por_visitar', origen:'rapido' });
+    var p = Object.assign({}, mkPedido(), { nombre:f.nombre.trim(), celular:f.celular.replace(/[^0-9]/g,''), direccion:f.direccion.trim(), descripcion:f.descripcion.trim(), tipoTrabajo:f.tipoTrabajo, estado:'por_visitar', origen:'rapido', autor:ebcUser(), responsable:(EBC_EQUIPO.some(function(u){return u[0]===ebcUser();})?ebcUser():'') });
     if(foto){ p.adjunto = {name:foto.name, mime:'image/jpeg', at:new Date().toISOString()}; try{ sbSet('ebc-ped-adj-'+p.id, foto.url).catch(function(){}); }catch(e){} try{ localStorage.setItem('ebc-ped-adj-'+p.id, foto.url); }catch(e){} }
     onSave(p); onClose();
   }
@@ -9208,6 +9217,9 @@ function App() {
     var upd = cur.map(function(x){return x.id===orig.id?Object.assign({},x,{status:"recotizado",recotizadoPor:nextNum}):x;});
     await persist(upd.concat([dup]));
   }, [quotesRef, persist]);
+  const handlePatch = useCallback(async (id, patch) => {
+    await persist(quotes.map(q => q.id === id ? Object.assign({}, q, patch) : q));
+  }, [quotes, persist]);
   const handleStatus = useCallback(async (id, status) => {
     const extra = status === "espera" ? {
       esperaDesde: new Date().toISOString()
@@ -9460,7 +9472,7 @@ function App() {
     key: fichaId, qid: fichaId, quotes: quotes, pedidos: pedidos, actividades: actividades, clients: clients, personas: personas,
     onBack: function(){ setView(fichaBack || "tracker"); },
     onEdit: handleEdit, onPdf: function(q){ setPdfQuote(q); }, onUpdatePagos: handlePagos, onStatus: handleStatus,
-    onGoToPlan: goToPlan, onGoToClient: function(nombre){ setClientsFilter(nombre); setView("clients"); }, onDuplicate: handleDuplicate, onOpenFicha: openFicha
+    onGoToPlan: goToPlan, onGoToClient: function(nombre){ setClientsFilter(nombre); setView("clients"); }, onDuplicate: handleDuplicate, onOpenFicha: openFicha, onPatch: handlePatch
   }), view === "tracker" && /*#__PURE__*/React.createElement(Tracker, {
     onOpenFicha: openFicha,
     quotes: quotes,
