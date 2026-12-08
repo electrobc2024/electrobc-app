@@ -1,5 +1,14 @@
 {
   "version": 2,
-  "builds": [{ "src": "index.html", "use": "@vercel/static" }, { "src": "og-portal.png", "use": "@vercel/static" }],
-  "routes": [{ "src": "/og-portal.png", "dest": "/og-portal.png" }, { "src": "/(.*)", "dest": "/index.html" }]
+  "builds": [
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "og-*.png", "use": "@vercel/static" },
+    { "src": "og-*.html", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/og-(app|portal)\\.(png|html)", "dest": "/og-$1.$2" },
+    { "src": "/", "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Pinterest|vkShare|OpenGraph|opengraph|iframely|Embedly).*" }, { "type": "query", "key": "portal" }], "dest": "/og-portal.html" },
+    { "src": "/", "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Pinterest|vkShare|OpenGraph|opengraph|iframely|Embedly).*" }], "dest": "/og-app.html" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
 }
