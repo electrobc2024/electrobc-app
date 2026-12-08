@@ -190,7 +190,7 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-fi-next p{margin:6px 0 0;font-size:13px;color:#B5B4AF}
 .ebc-fi-next-r{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .ebc-fi-next .bt{background:#fff;color:#151514;border:0;border-radius:99px;padding:12px 22px;font:inherit;font-weight:600;font-size:15px;white-space:nowrap;cursor:pointer}
-.ebc-fi-next .alt{background:none;border:0;padding:0;color:#D9D8D4;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;cursor:pointer}
+.ebc-fi .ebc-fi-next .alt{background:none;border:0;padding:0;color:#D9D8D4;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;cursor:pointer}
 .ebc-fi-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;margin-top:42px}
 @media (max-width:900px){.ebc-fi-grid{grid-template-columns:1fr;gap:0}.ebc-fi-h1{font-size:32px!important}.ebc-fi-next{padding:18px}.ebc-fi-next h3{font-size:20px}}
 .ebc-fi-blk{margin-bottom:38px}
@@ -201,6 +201,19 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-fi-big{font-size:38px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin-top:10px}.ebc-fi-big span{font-size:16px;font-weight:400;color:var(--mut)}
 .ebc-fi-bar{height:4px;background:var(--ln2);border-radius:2px;overflow:hidden;margin:10px 0 14px}.ebc-fi-bar i{display:block;height:100%;background:var(--ink)}
 .ebc-fi-mut{color:var(--mut);font-size:13px}
+.ebc-fi-pg{display:grid;grid-template-columns:92px 1fr auto auto;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--ln2);font-size:14px;color:var(--ink)}
+.ebc-fi-pg>span{color:var(--mut);font-size:13px}.ebc-fi-pg>div{color:var(--mut)}.ebc-fi-pg b{font-weight:600}
+.ebc-fi-pg button{background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln);cursor:pointer}
+.ebc-fi-pf-open{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.ebc-fi .pri{background:var(--pri);color:var(--prit);border:0;border-radius:99px;padding:10px 20px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.ebc-fi .alt{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln);cursor:pointer}
+.ebc-fi-pf{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px 20px;margin-top:16px;padding:18px 0 4px;border-top:1px solid var(--ln)}
+.ebc-fi-pf label span{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.ebc-fi-pf input,.ebc-fi-pf select{width:100%;border:0!important;border-bottom:1px solid var(--line2)!important;border-radius:0!important;box-shadow:none!important;-moz-appearance:textfield;background:transparent;padding:6px 0;font:inherit;font-size:16px;color:var(--ink);outline:0}
+.ebc-fi-pf input:focus,.ebc-fi-pf select:focus{border-bottom-color:var(--ink)!important;outline:0!important}.ebc-fi-pf input::-webkit-inner-spin-button{display:none}
+.ebc-fi-pf-m{display:flex;gap:8px}.ebc-fi-pf-m select{width:64px;flex:none}
+.ebc-fi-pf-b{grid-column:1/-1;display:flex;justify-content:flex-end;gap:18px;align-items:center;margin-top:4px}
+@media (max-width:600px){.ebc-fi-pf{grid-template-columns:1fr}.ebc-fi-pg{grid-template-columns:80px 1fr auto}.ebc-fi-pg button{display:none}}
 .ebc-fi-txt{white-space:pre-wrap;font-size:14px;line-height:1.55;color:var(--ink);padding-top:10px}
 .ebc-fi-ev{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--ln2);font-size:13px;color:var(--ink)}.ebc-fi-ev>span{color:var(--mut)}.ebc-fi-ev b{font-weight:600}.ebc-fi-ev em{font-style:normal;color:var(--mut)}
 .ebc-fi-num{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2);cursor:pointer}
@@ -239,6 +252,54 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-hoy-days .ch{background:var(--chipbg);border-left:3px solid var(--line2);padding:5px 8px;font-size:12px;margin-bottom:5px;border-radius:2px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ebc-hoy-days .ch.a{border-color:#EC6C0C}
 @media (max-width:768px){.ebc-hoy-h p{display:none}.ebc-hoy-h h2{font-size:22px}.ebc-hoy-days{grid-template-columns:repeat(3,1fr)}.ebc-hoy-days>div:nth-child(4){padding-left:0;border-left:0}.ebc-hoy-days>div{min-height:70px}}
+
+/* ── Menú de 5 secciones, submenú y barra del celular ── */
+.ebc-subnav{display:flex;align-items:center;gap:28px;padding:0 28px;height:48px;border-bottom:1px solid var(--ln);background:var(--sf);flex-shrink:0;overflow-x:auto}
+.ebc-subnav button{background:none;border:0;padding:0;height:100%;font:inherit;font-size:14px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;cursor:pointer;display:flex;align-items:center}
+.ebc-subnav button.on{color:var(--ink);border-color:var(--ink);font-weight:600}
+.ebc-subnav .ebc-subnav-x{margin-left:auto;border:0!important;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln)}
+.ebc-tb-btn{background:none;border:0;padding:0;font:inherit;font-size:13px;color:#F2F2F0;cursor:pointer}.ebc-tb-btn:hover{color:#fff}
+.ebc-mm-subs{display:flex;flex-direction:column;padding:4px 0 8px 16px;border-left:1px solid var(--ink);margin:6px 0 10px}
+.ebc-mm-subs button{font-size:18px!important;font-weight:300;padding:8px 0!important;text-align:left}
+.ebc-mm-subs button.on{font-weight:600}
+.ebc-tabbar{display:none}
+@media (max-width:768px){
+  .ebc-burg{display:none!important}
+  .ebc-tabbar{display:grid;order:10;grid-template-columns:repeat(5,1fr);flex-shrink:0;height:calc(64px + env(safe-area-inset-bottom));padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);background:var(--sf);z-index:9999;position:relative}
+  .ebc-tabbar button{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:11px;color:var(--mut);position:relative}
+  .ebc-tabbar button.on{color:var(--ink);font-weight:600}
+  .ebc-tabbar em{position:absolute;top:2px;left:calc(50% + 6px);font-style:normal;font-size:10px;font-weight:700;color:#EC6C0C}
+  .ebc-tabbar .plus i{width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--sf);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:28px;font-weight:300;margin-top:-18px;line-height:1}
+  .ebc-mm{top:110px!important;bottom:calc(64px + env(safe-area-inset-bottom))!important}
+  .ebc-subnav{padding:0 16px;gap:22px}
+  .ebc-tb-btn{display:none}
+}
+.ti{display:block;width:22px;height:22px;position:relative}
+.ti-home:before{content:"";position:absolute;left:4px;right:4px;bottom:3px;height:10px;border:1.5px solid currentColor;border-top:0}
+.ti-home:after{content:"";position:absolute;left:5px;top:3px;width:12px;height:12px;border-left:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg);transform-origin:center;top:5px}
+.ti-list:before{content:"";position:absolute;left:4px;right:4px;top:6px;height:1.5px;background:currentColor;box-shadow:0 5px 0 currentColor,0 10px 0 currentColor}
+.ti-cal:before{content:"";position:absolute;left:3px;right:3px;top:5px;bottom:3px;border:1.5px solid currentColor;border-radius:3px}
+.ti-cal:after{content:"";position:absolute;left:3px;right:3px;top:10px;height:1.5px;background:currentColor}
+.ti-more:before{content:"";position:absolute;left:4px;top:10px;width:3px;height:3px;border-radius:50%;background:currentColor;box-shadow:6px 0 0 currentColor,12px 0 0 currentColor}
+.ebc-plus-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:10000;display:flex;align-items:flex-end;justify-content:center}
+.ebc-plus{background:var(--sf);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:10px 20px calc(80px + env(safe-area-inset-bottom))}
+.ebc-plus button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:16px 0;font:inherit;color:var(--ink);cursor:pointer}
+.ebc-plus b{display:block;font-size:20px;font-weight:600;letter-spacing:-.01em}.ebc-plus span{display:block;font-size:13px;color:var(--mut);margin-top:3px}
+.ebc-qp-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10001;display:flex;align-items:center;justify-content:center}
+.ebc-qp{background:var(--sf);color:var(--ink);width:min(480px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:12px;overflow:hidden}
+@media (max-width:768px){.ebc-qp-bg{align-items:stretch}.ebc-qp{border-radius:0;width:100%;height:100%}}
+.ebc-qp-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--ln)}.ebc-qp-hd b{font-size:16px}
+.ebc-qp-hd button{background:none;border:0;padding:0;font:inherit;font-size:15px;color:var(--mut);width:64px;text-align:left;cursor:pointer}
+.ebc-qp-body{padding:6px 20px 20px;overflow-y:auto;flex:1}
+.ebc-qp-f{display:block;padding:12px 0;border-bottom:1px solid var(--line2)}.ebc-qp-f span{display:block;font-size:12px;color:var(--mut)}
+.ebc-qp-f input,.ebc-qp-f textarea{display:block;width:100%;border:0!important;outline:0;background:transparent!important;font:inherit;font-size:17px;padding:4px 0 0;color:var(--ink);resize:none}
+.ebc-qp-lb{font-size:12px;color:var(--mut);margin-top:16px}
+.ebc-qp-ch{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.ebc-qp-ch button{border:1px solid var(--line2);background:none;border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.ebc-qp-ch button.on{background:var(--ink);color:var(--sf);border-color:var(--ink)}
+.ebc-qp-foto{display:flex;align-items:center;gap:14px;margin-top:18px;border:1px solid var(--ink);border-radius:12px;padding:16px;font-size:15px;font-weight:600;cursor:pointer}
+.ebc-qp-foto img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+.ebc-qp-note{font-size:12px;color:var(--mut);margin:12px 0 0}
+.ebc-qp-ft{padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--ln)}
+.ebc-qp-ft button{width:100%;background:var(--pri);color:var(--prit);border:0;border-radius:99px;padding:15px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -6861,7 +6922,7 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
                   esTer? React.createElement('div',{style:{fontSize:12,color:'var(--c475569,#475569)',marginTop:6}}, 'Tercero: '+fmtM(parseFloat(p.montoTerceros)||0)+((parseFloat(p.gananciaPct)||0)?(' · +'+p.gananciaPct+'%'):''), React.createElement('span',{style:{fontWeight:800,color:'var(--c065F46,#065F46)'}}, '  →  '+fmtM(totalTerceros(p)))):null,
                   p.descripcion? React.createElement('div',{style:{fontSize:12,color:'var(--c64748B,#64748B)',marginTop:4,whiteSpace:'pre-wrap',lineHeight:1.5}}, p.descripcion):null,
                   p.notas? React.createElement('div',{style:{fontSize:12,color:'var(--c475569,#475569)',marginTop:8,whiteSpace:'pre-wrap',lineHeight:1.5,background:'var(--cF8FAFC,#F8FAFC)',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:8,padding:'8px 10px'}}, React.createElement('span',{style:{fontSize:10,fontWeight:700,color:'var(--c94A3B8,#94A3B8)',textTransform:'uppercase',display:'block',marginBottom:3}}, esTer?'📄 Detalle de terceros':'📝 Notas de la visita'), p.notas):null,
-                  (esTer && p.adjunto) ? React.createElement('div',{onClick:function(){verAdj(p);},style:{fontSize:12,color:'var(--c1D4ED8,#1D4ED8)',marginTop:8,cursor:'pointer',fontWeight:600,display:'inline-flex',alignItems:'center',gap:4}}, '📎 '+((p.adjunto&&p.adjunto.name)||'archivo adjunto')) : null,
+                  (p.adjunto) ? React.createElement('div',{onClick:function(){verAdj(p);},style:{fontSize:12,color:'var(--c1D4ED8,#1D4ED8)',marginTop:8,cursor:'pointer',fontWeight:600,display:'inline-flex',alignItems:'center',gap:4}}, '📎 '+((p.adjunto&&p.adjunto.name)||'archivo adjunto')) : null,
                   React.createElement('div',{style:{fontSize:10,color:'var(--c94A3B8,#94A3B8)',marginTop:6}}, 'Cargado '+fmtFecha(p.fecha)+((e==='por_cotizar'||(e==='por_visitar'&&!p.fechaVisita))?(' · '+(dias===0?'hoy':dias===1?'hace 1 día':'hace '+dias+' días')):'')+(p.autor?(' · '+ebcUserLabel(p.autor)):''))
                 ),
                 p.celular? React.createElement('div',{style:{display:'flex',gap:6,flexShrink:0}},
@@ -8499,6 +8560,7 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
   var q = (quotes||[]).find(function(x){ return x.id===qid; });
   var isMobile = useIsMobile();
   var pagosRef = React.useRef(null);
+  var _pf = React.useState(null); var pf=_pf[0], setPf=_pf[1];
   if(!q) return h(Pane, null, h('div',{className:'ebc-fi'}, h('div',{className:'ebc-fi-crumb'}, h('button',{type:'button',onClick:onBack},'Seguimiento'),' / —'), h('p',{style:{marginTop:30,color:'var(--mut)'}},'No encontramos este presupuesto. Puede que lo hayan borrado.')));
   var c = q.cliente||{};
   var $ = function(n){ return '$ '+Math.round(n||0).toLocaleString('es-AR'); };
@@ -8547,7 +8609,7 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
   else if(st==='espera') next = { t:'Esperando respuesta: ', b:'hacer seguimiento', sub:(nEnv!=null?('Enviado '+haceTxt(nEnv)+'. '):'')+'Vence a los '+DIAS_ESPERA+' días sin respuesta.', bt: tel ? 'Mandar recordatorio' : 'Marcar aceptado', fn: tel ? function(){ window.open(waUrl('Hola '+(c.nombre||'')+', ¿pudiste ver el presupuesto #'+q.numero+' de Electro BC? Cualquier duda te la respondemos.'),'_blank'); } : function(){ onStatus(q.id,'aceptado'); }, alt: tel ? 'Marcar aceptado' : 'Marcar rechazado', altFn: tel ? function(){ onStatus(q.id,'aceptado'); } : function(){ if(confirm('¿Marcar como rechazado?')) onStatus(q.id,'rechazado'); } };
   else if(st==='aceptado' && !acts.length && !obraHecha) next = { t:'Aceptado: ', b:'agendar la obra', sub:'Elegí los días y quién va. Se suma a Planificación.', bt:'Elegir fechas', fn:function(){ onGoToPlan(q.id); } };
   else if(st==='aceptado' && !obraHecha) next = { t:'En obra: ', b:actsHechas+' de '+acts.length+' actividades hechas', sub:'Marcá cada actividad como hecha cuando terminen.', bt:'Abrir en la agenda', fn:function(){ onGoToPlan(q.id); } };
-  else if(st==='aceptado' && resta>0.5) next = { t:'Obra terminada: ', b:'cobrar '+$(resta), sub: pagado>0 ? ('Ya cobraron '+$(pagado)+' de '+$(total)+'.') : 'Todavía no hay cobros cargados.', bt:'Registrar cobro', fn:function(){ if(pagosRef.current) pagosRef.current.scrollIntoView({behavior:'smooth',block:'start'}); }, alt: tel ? 'Pedir el pago por WhatsApp' : null, altFn: function(){ window.open(waUrl('Hola '+(c.nombre||'')+', te paso el saldo del trabajo (presupuesto #'+q.numero+'): '+$(resta)+'. ¡Gracias!'),'_blank'); } };
+  else if(st==='aceptado' && resta>0.5) next = { t:'Obra terminada: ', b:'cobrar '+$(resta), sub: pagado>0 ? ('Ya cobraron '+$(pagado)+' de '+$(total)+'.') : 'Todavía no hay cobros cargados.', bt:'Registrar cobro', fn:function(){ setPf({monto:String(Math.round(resta)),fecha:new Date().toISOString().slice(0,10),medio:'transferencia',moneda:'$',tcambio:''}); setTimeout(function(){ if(pagosRef.current) pagosRef.current.scrollIntoView({behavior:'smooth',block:'start'}); },50); }, alt: tel ? 'Pedir el pago por WhatsApp' : null, altFn: function(){ window.open(waUrl('Hola '+(c.nombre||'')+', te paso el saldo del trabajo (presupuesto #'+q.numero+'): '+$(resta)+'. ¡Gracias!'),'_blank'); } };
   else if(st==='aceptado') next = { t:'Trabajo ', b:'terminado y cobrado', sub:'No queda nada pendiente.', bt:null };
 
   // ── Historial (armado con lo que ya guarda la app) ──
@@ -8609,8 +8671,32 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
           h('div',{className:'ebc-fi-h'}, h('h2',null,'Co',h('b',null,'bros'))),
           h('div',{className:'ebc-fi-big'}, $(pagado), h('span',null,' de '+$(total))),
           h('div',{className:'ebc-fi-bar'}, h('i',{style:{width:pct+'%'}})),
+          pagos.filter(function(p){ return parseFloat(p.monto)>0; }).slice().sort(function(a,b){ return String(b.fecha||'').localeCompare(String(a.fecha||'')); }).map(function(p){
+            var usd=(p.moneda||'$')==='USD';
+            return h('div',{key:p.id,className:'ebc-fi-pg'},
+              h('span',null, fmtFecha(p.fecha)),
+              h('div',null, (p.medio==='transferencia'?'Transferencia':(p.medio==='efectivo'||!p.medio?'Efectivo':p.medio)) + (p.desc?(' · '+p.desc):'') + (p.autor?(' · '+ebcUserLabel(p.autor)):'')),
+              h('b',null, usd ? ('US$ '+p.monto) : $(p.monto)),
+              h('button',{type:'button',title:'Quitar este cobro',onClick:function(){ if(confirm('¿Quitar el cobro de '+(usd?('US$ '+p.monto):$(p.monto))+' del '+fmtFecha(p.fecha)+'?')) onUpdatePagos(q.id, pagos.filter(function(x){ return x.id!==p.id; })); }},'Quitar'));
+          }),
           st==='aceptado'
-            ? h('div',{className:'ebc-fi-pay'}, h(PaymentsPanel,{qid:q.id, pagos:pagos, total:total, onUpdatePagos:onUpdatePagos, qstatus:q.status}))
+            ? (pf ? h('div',{className:'ebc-fi-pf'},
+                h('label',null, h('span',null,'Monto'), h('div',{className:'ebc-fi-pf-m'},
+                  h('select',{value:pf.moneda,onChange:function(e){ setPf(Object.assign({},pf,{moneda:e.target.value})); }}, h('option',{value:'$'},'$'), h('option',{value:'USD'},'US$')),
+                  h('input',{type:'number',inputMode:'decimal',value:pf.monto,autoFocus:true,onChange:function(e){ setPf(Object.assign({},pf,{monto:e.target.value})); }}))),
+                pf.moneda==='USD' ? h('label',null, h('span',null,'Tipo de cambio'), h('input',{type:'number',value:pf.tcambio,onChange:function(e){ setPf(Object.assign({},pf,{tcambio:e.target.value})); }})) : null,
+                h('label',null, h('span',null,'Fecha'), h('input',{type:'date',value:pf.fecha,onChange:function(e){ setPf(Object.assign({},pf,{fecha:e.target.value})); }})),
+                h('label',null, h('span',null,'Medio'), h('select',{value:pf.medio,onChange:function(e){ setPf(Object.assign({},pf,{medio:e.target.value})); }}, h('option',{value:'efectivo'},'Efectivo'), h('option',{value:'transferencia'},'Transferencia'))),
+                h('div',{className:'ebc-fi-pf-b'},
+                  h('button',{type:'button',className:'alt',onClick:function(){ setPf(null); }},'Cancelar'),
+                  h('button',{type:'button',className:'pri',onClick:function(){
+                    var m=parseFloat(pf.monto); if(!(m>0)){ alert('Poné el monto.'); return; } if(!pf.fecha){ alert('Poné la fecha.'); return; }
+                    if(pf.moneda==='USD' && !(parseFloat(pf.tcambio)>0)){ alert('Poné el tipo de cambio.'); return; }
+                    var np=Object.assign(mkPago(), {monto:String(m), fecha:pf.fecha, medio:pf.medio, moneda:pf.moneda}, pf.moneda==='USD'?{tcambio:String(pf.tcambio)}:{});
+                    onUpdatePagos(q.id, pagos.concat([np])); setPf(null); }},'Guardar cobro')))
+              : h('div',{className:'ebc-fi-pf-open'},
+                  h('button',{type:'button',className:'pri',onClick:function(){ setPf({monto:'',fecha:new Date().toISOString().slice(0,10),medio:'transferencia',moneda:'$',tcambio:''}); }},'Registrar cobro'),
+                  resta>0.5 ? h('button',{type:'button',className:'alt',onClick:function(){ setPf({monto:String(Math.round(resta)),fecha:new Date().toISOString().slice(0,10),medio:'transferencia',moneda:'$',tcambio:''}); }},'Cobrar el saldo ('+$(resta)+')') : null))
             : h('p',{className:'ebc-fi-mut'},'Los cobros se cargan cuando el presupuesto está aceptado.')
         ),
         relev ? h('section',{className:'ebc-fi-blk'},
@@ -8638,11 +8724,48 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
   ));
 }
 
+// ── Pedido rápido (pensado para el celular, en la obra) ──
+function QuickPedido({ onClose, onSave }){
+  var h = React.createElement;
+  var st = React.useState({ nombre:'', celular:'', direccion:'', descripcion:'', tipoTrabajo:['electricidad'] }); var f=st[0], setF=st[1];
+  var fo = React.useState(null); var foto=fo[0], setFoto=fo[1];
+  var set = function(k){ return function(e){ var v=e.target.value; setF(function(x){ var y=Object.assign({},x); y[k]=v; return y; }); }; };
+  var TT=[['electricidad','Electricidad'],['plomeria','Plomería'],['pintura','Pintura'],['gas','Gas']];
+  function elegirFoto(ev){ var file=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!file) return;
+    var img=new Image(); var rd=new FileReader();
+    rd.onload=function(){ img.onload=function(){ var M=1400, w=img.width, hh=img.height, k=Math.min(1, M/Math.max(w,hh)); var cv=document.createElement('canvas'); cv.width=Math.round(w*k); cv.height=Math.round(hh*k); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); setFoto({name:file.name||'foto.jpg', url:cv.toDataURL('image/jpeg',0.8)}); }; img.onerror=function(){ setFoto({name:file.name, url:rd.result}); }; img.src=rd.result; };
+    rd.readAsDataURL(file); }
+  function guardar(){
+    if(!f.nombre.trim()){ alert('Poné por lo menos el nombre o el cliente.'); return; }
+    var p = Object.assign({}, mkPedido(), { nombre:f.nombre.trim(), celular:f.celular.replace(/[^0-9]/g,''), direccion:f.direccion.trim(), descripcion:f.descripcion.trim(), tipoTrabajo:f.tipoTrabajo, estado:'por_visitar', origen:'rapido' });
+    if(foto){ p.adjunto = {name:foto.name, mime:'image/jpeg', at:new Date().toISOString()}; try{ sbSet('ebc-ped-adj-'+p.id, foto.url).catch(function(){}); }catch(e){} try{ localStorage.setItem('ebc-ped-adj-'+p.id, foto.url); }catch(e){} }
+    onSave(p); onClose();
+  }
+  var fld = function(k, label, ph, type){ return h('label',{className:'ebc-qp-f',key:k}, h('span',null,label), h(k==='descripcion'?'textarea':'input',{value:f[k], onChange:set(k), placeholder:ph, type:type||'text', inputMode:type==='tel'?'tel':undefined, rows:k==='descripcion'?2:undefined})); };
+  return h('div',{className:'ebc-qp-bg',onClick:onClose},
+    h('div',{className:'ebc-qp',onClick:function(e){ e.stopPropagation(); }},
+      h('div',{className:'ebc-qp-hd'}, h('button',{type:'button',onClick:onClose},'Cancelar'), h('b',null,'Pedido rápido'), h('span',{style:{width:64}})),
+      h('div',{className:'ebc-qp-body'},
+        fld('nombre','Nombre o cliente','Ej: Lucía Fernández'),
+        fld('celular','Teléfono','221 444-3322','tel'),
+        fld('direccion','Dirección','Calle y número'),
+        h('div',{className:'ebc-qp-lb'},'Rubro'),
+        h('div',{className:'ebc-qp-ch'}, TT.map(function(t){ var on=f.tipoTrabajo.indexOf(t[0])>=0; return h('button',{key:t[0],type:'button',className:on?'on':'',onClick:function(){ setF(function(x){ var a=x.tipoTrabajo.slice(); var i=a.indexOf(t[0]); if(i>=0) a.splice(i,1); else a.push(t[0]); return Object.assign({},x,{tipoTrabajo:a}); }); }}, t[1]); })),
+        fld('descripcion','Qué necesita (opcional)','Ej: salta la térmica'),
+        h('label',{className:'ebc-qp-foto'}, foto ? h('img',{src:foto.url,alt:''}) : null, h('span',null, foto?'Cambiar foto':'Sacar o elegir foto'), h('input',{type:'file',accept:'image/*',capture:'environment',onChange:elegirFoto,style:{display:'none'}})),
+        h('p',{className:'ebc-qp-note'},'Con esto alcanza. La fecha de visita y el detalle se completan después en Por cotizar.')
+      ),
+      h('div',{className:'ebc-qp-ft'}, h('button',{type:'button',onClick:guardar},'Guardar pedido'))
+    ));
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [navDrop, setNavDrop] = React.useState(null);
   const [view, setView] = useState("inicio");
   const [fichaId, setFichaId] = useState(null);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [plusOpen, setPlusOpen] = useState(false);
   const [fichaBack, setFichaBack] = useState("tracker");
   const openFicha = function(id){ setFichaBack(function(b){ return view==="trabajo" ? b : view; }); setFichaId(id); setView("trabajo"); };
   React.useEffect(function(){ try { localStorage.setItem("ebc-last-view", view); } catch(e){} }, [view]);
@@ -9104,6 +9227,15 @@ function App() {
     {id:"dashboard",   label:"Dashboard"},
     {id:"backups",     label:"Copias"},
   ];
+  const NAVG = [
+    {k:"inicio", l:"Inicio", v:["inicio"], def:"inicio"},
+    {k:"trabajos", l:"Trabajos", v:["pedidos","tracker","clients","trabajo","form"], def:"tracker", subs:[["pedidos","Por cotizar"],["tracker","Presupuestos"],["clients","Clientes"]]},
+    {k:"agenda", l:"Agenda", v:["planificacion"], def:"planificacion"},
+    {k:"plata", l:"Plata", v:["movimientos","dashboard","personal"], def:"movimientos", subs:[["movimientos","Ingresos y egresos"],["dashboard","Salud del negocio"],["personal","Personal y sueldos"]]},
+    {k:"catalogo", l:"Catálogo", v:["catMdo","catMat","backups"], def:"catMdo", subs:[["catMdo","Mano de obra"],["catMat","Materiales"],["backups","Copias de seguridad"]]}
+  ];
+  const grpAct = NAVG.find(function(g){ return g.v.indexOf(view)>=0; }) || NAVG[0];
+  const goView = function(v){ setView(v); setMenuOpen(false); setNavDrop(null); setPlusOpen(false); };
   const navMain = navVisible.concat(navCatalogo);
   const navFin = navMas;
   const nav = [...navMain, ...navFin];
@@ -9119,6 +9251,7 @@ function App() {
       ? React.createElement("button",{type:"button",className:"ebc-tb-l",onClick:function(){ setView("pedidos"); setMenuOpen(false); }}, React.createElement("i",null), React.createElement("b",null, nPorCotizar+" por cotizar"), React.createElement("span",{className:"ebc-nav-desktop"}," · pedidos esperando presupuesto"))
       : React.createElement("span",{className:"ebc-tb-l"}, "Gestión interna · La Plata"),
     React.createElement("div",{className:"ebc-tb-r"},
+      React.createElement("button",{type:"button",className:"ebc-nav-desktop ebc-tb-btn",onClick:function(){ setQuickOpen(true); }},"+ Pedido rápido"),
       React.createElement("a",{href:"https://electrobc.com.ar",target:"_blank",rel:"noopener",className:"ebc-nav-desktop"},"Ver la web →"),
       React.createElement(ThemeToggle, null),
       React.createElement("button", { type:"button", className:"ebc-usr", title:"Cerrar sesión", onClick: ebcLogout }, ebcUserLabel(), " · Salir")
@@ -9147,28 +9280,42 @@ function App() {
           )
         );
       }
-      return navVisible.filter(function(i){ return i.id!=="form"; }).map(nbtn)
-        .concat([grupo("catalogo","Catálogo",navCatalogo)])
-        .concat([grupo("mas","Más",navMas, React.createElement("button",{key:"consolidado",type:"button",className:"ebc-drop-x",title:"Descargar Excel consolidado por rango de fechas",onClick:function(){ setNavDrop(null); setShowConsol(true); }},"Descargar consolidado"))]);
+      return NAVG.map(function(g){ return React.createElement("button",{ key:g.k, type:"button", className: grpAct.k===g.k?"on":"", onClick:function(){ goView(g.def); } }, g.l,
+          (g.k==="trabajos" && nPorCotizar>0) ? React.createElement("span",{className:"ebc-cnt"}, nPorCotizar) : null); });
     })()),
     React.createElement("div", { className:"ebc-hd-r" },
       React.createElement("button", { type:"button", className:"ebc-srch", title:"Buscar presupuestos, clientes o materiales", onClick:function(){ setSearchQ(""); setSearchOpen(true); } }, React.createElement("span",{className:"ebc-srch-i"},"⌕"), React.createElement("span",{className:"ebc-nav-desktop"},"Buscar")),
       React.createElement("button", { type:"button", className:"ebc-new ebc-nav-desktop"+(view==="form"?" on":""), onClick:function(){ setView("form"); } }, "Nuevo presupuesto"),
       React.createElement("button", { type:"button", className:"ebc-hamburger ebc-burg"+(menuOpen?" x":""), "aria-label":"Menú", onClick:function(){ setMenuOpen(function(o){return !o;}); } }, React.createElement("span",null,React.createElement("i"),React.createElement("i")))
     )
-  ), menuOpen && React.createElement("div", { className: "ebc-menu-overlay ebc-mm" },
-    navMain.map(function(item){
-      return React.createElement("button",{ key:item.id, type:"button", className: "ebc-mm-big"+(view===item.id?" on":""), onClick:function(){ setView(item.id); setMenuOpen(false); } }, item.label,
-        (item.id==="pedidos" && nPorCotizar>0) ? React.createElement("span",{className:"ebc-cnt"}, nPorCotizar) : null);
-    }).concat([React.createElement("div",{key:"g2",className:"ebc-mm-g"},"Más")])
-    .concat(navFin.map(function(item){
-      return React.createElement("button",{ key:item.id, type:"button", className: "ebc-mm-sm"+(view===item.id?" on":""), onClick:function(){ setView(item.id); setMenuOpen(false); } }, item.label);
-    })).concat([
+  ), grpAct.subs && view!=="trabajo" && view!=="form" ? React.createElement("div",{className:"no-print ebc-subnav"},
+    grpAct.subs.map(function(x){ return React.createElement("button",{key:x[0],type:"button",className:view===x[0]?"on":"",onClick:function(){ goView(x[0]); }}, x[1], (x[0]==="pedidos" && nPorCotizar>0) ? React.createElement("span",{className:"ebc-cnt"}, nPorCotizar) : null); }),
+    grpAct.k==="plata" ? React.createElement("button",{type:"button",className:"ebc-subnav-x",onClick:function(){ setShowConsol(true); }},"Descargar consolidado") : null
+  ) : null,
+  menuOpen && React.createElement("div", { className: "ebc-menu-overlay ebc-mm" },
+    NAVG.map(function(g){
+      return React.createElement(React.Fragment,{key:g.k},
+        React.createElement("button",{ type:"button", className:"ebc-mm-big"+(grpAct.k===g.k?" on":""), onClick:function(){ goView(g.def); } }, g.l, (g.k==="trabajos" && nPorCotizar>0) ? React.createElement("span",{className:"ebc-cnt"}, nPorCotizar) : null),
+        g.subs ? React.createElement("div",{className:"ebc-mm-subs"}, g.subs.map(function(x){ return React.createElement("button",{key:x[0],type:"button",className:view===x[0]?"on":"",onClick:function(){ goView(x[0]); }}, x[1]); })) : null);
+    }).concat([
       React.createElement("button",{key:"cons",type:"button",className:"ebc-mm-sm",onClick:function(){setMenuOpen(false);setShowConsol(true);}},"Descargar consolidado"),
-      React.createElement("a",{key:"web",href:"https://electrobc.com.ar",target:"_blank",rel:"noopener",className:"ebc-mm-sm"},"Ver la web →"),
-      React.createElement("button",{key:"np",type:"button",className:"ebc-mm-cta",onClick:function(){setMenuOpen(false);setView("form");}},"Nuevo presupuesto →")
+      React.createElement("a",{key:"web",href:"https://electrobc.com.ar",target:"_blank",rel:"noopener",className:"ebc-mm-sm"},"Ver la web →")
     ])
   ),
+  React.createElement("nav",{className:"no-print ebc-tabbar"},
+    React.createElement("button",{type:"button",className:grpAct.k==="inicio"&&!menuOpen?"on":"",onClick:function(){ goView("inicio"); }}, React.createElement("i",{className:"ti ti-home"}), "Inicio"),
+    React.createElement("button",{type:"button",className:grpAct.k==="trabajos"&&!menuOpen?"on":"",onClick:function(){ goView(nPorCotizar>0?"pedidos":"tracker"); }}, React.createElement("i",{className:"ti ti-list"}), "Trabajos", nPorCotizar>0?React.createElement("em",null,nPorCotizar):null),
+    React.createElement("button",{type:"button",className:"plus",onClick:function(){ setMenuOpen(false); setPlusOpen(function(o){ return !o; }); },"aria-label":"Nuevo"}, React.createElement("i",null,"+"), "Nuevo"),
+    React.createElement("button",{type:"button",className:grpAct.k==="agenda"&&!menuOpen?"on":"",onClick:function(){ goView("planificacion"); }}, React.createElement("i",{className:"ti ti-cal"}), "Agenda"),
+    React.createElement("button",{type:"button",className:menuOpen?"on":"",onClick:function(){ setPlusOpen(false); setMenuOpen(function(o){ return !o; }); }}, React.createElement("i",{className:"ti ti-more"}), "Más")
+  ),
+  plusOpen && React.createElement("div",{className:"no-print ebc-plus-bg",onClick:function(){ setPlusOpen(false); }},
+    React.createElement("div",{className:"ebc-plus",onClick:function(e){ e.stopPropagation(); }},
+      React.createElement("button",{type:"button",onClick:function(){ setPlusOpen(false); setQuickOpen(true); }}, React.createElement("b",null,"Pedido rápido"), React.createElement("span",null,"Nombre, teléfono, dirección y foto. Para cargar desde la obra.")),
+      React.createElement("button",{type:"button",onClick:function(){ goView("form"); }}, React.createElement("b",null,"Nuevo presupuesto"), React.createElement("span",null,"Con mano de obra y materiales.")),
+      React.createElement("button",{type:"button",onClick:function(){ goView("planificacion"); }}, React.createElement("b",null,"Actividad en la agenda"), React.createElement("span",null,"Abre Planificación."))
+    )),
+  quickOpen && React.createElement(QuickPedido,{ onClose:function(){ setQuickOpen(false); }, onSave:function(p){ handlePedidos([p].concat(pedidos||[])); } }),
   /*#__PURE__*/React.createElement("main", {
     style: {
       flex: 1,
