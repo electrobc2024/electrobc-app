@@ -300,6 +300,23 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-qp-note{font-size:12px;color:var(--mut);margin:12px 0 0}
 .ebc-qp-ft{padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--ln)}
 .ebc-qp-ft button{width:100%;background:var(--pri);color:var(--prit);border:0;border-radius:99px;padding:15px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+
+/* ── Seguimiento: una acción por fila ── */
+.ebc-trk-pri{background:var(--pri)!important;color:var(--prit)!important;border:0!important;border-radius:99px!important;padding:5px 12px!important;font:inherit;font-size:12px!important;font-weight:600!important;cursor:pointer;white-space:nowrap}
+.ebc-trk-more{background:none;border:1px solid var(--ln);border-radius:99px;padding:3px 9px;font:inherit;font-size:13px;line-height:1;color:var(--mut);cursor:pointer}
+.ebc-trk-more.on{border-color:var(--ink);color:var(--ink)}
+.ebc-trk-menu{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:4px}
+.ebc-trk-cards{display:flex;flex-direction:column}
+.ebc-trk-card{padding:16px 2px;border-bottom:1px solid var(--ln)}
+.ebc-trk-card .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ebc-trk-card .t button{background:none;border:0;padding:0;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:left}
+.ebc-trk-card .t span{font-size:12px;color:var(--mut);white-space:nowrap}.ebc-trk-card .t span.a{color:#EC6C0C;font-weight:600}
+.ebc-trk-card .d{font-size:13px;color:var(--mut);margin-top:4px}
+.ebc-trk-card .m{font-size:14px;margin-top:6px;color:var(--ink)}.ebc-trk-card .m span{color:var(--mut)}
+.ebc-trk-card .ac{display:flex;gap:16px;align-items:center;margin-top:12px}
+.ebc-trk-card .p{background:var(--pri);color:var(--prit);border:0;border-radius:99px;padding:9px 18px;font:inherit;font-weight:600;font-size:14px}
+.ebc-trk-card .u{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln)}
+@media (max-width:768px){.ebc-trk-tbl{border:0!important;background:none!important;overflow:visible!important}}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -4685,6 +4702,20 @@ function Tracker({
   onPatchQuote
 }) {
   const isMobile = useIsMobile();
+  const accionDe = function(q, resta){
+    var st = effectiveStatus(q), c = q.cliente||{};
+    var d = String(c.telefono||c.telefonoAdm||'').replace(/[^0-9]/g,'');
+    var abrir = function(){ if(onOpenFicha) onOpenFicha(q.id); };
+    if(st==='generado' || st==='revision') return {l:'Enviar', f:function(){ setPrintQuote(q); }};
+    if(st==='espera') return d ? {l:'Seguir', f:function(){ window.open('https://wa.me/'+(d.length===10?'549'+d:d)+'?text='+encodeURIComponent('Hola '+(c.nombre||'')+', ¿pudiste ver el presupuesto #'+q.numero+' de Electro BC? Cualquier duda te la respondemos.'),'_blank'); }} : {l:'Ver', f:abrir};
+    if(st==='recotizar') return {l:'Recotizar', f:function(){ if(confirm('¿Duplicar presupuesto #'+q.numero+'? El original quedará como Recotizado.')) onDuplicate(q); }};
+    if(st==='aceptado'){
+      var tieneActs = (actividades||[]).some(function(a){ return a.quoteId===q.id; });
+      if(!tieneActs && q.trabajoManual!=='hecho') return {l:'Planificar', f:function(){ onGoToPlan(q.id); }};
+      if(resta>0.5) return {l:'Cobrar', f:abrir};
+    }
+    return {l:'Ver', f:abrir};
+  };
   const [clientFilter, setClientFilter] = useState("");
   const [dropId, setDropId] = useState(null);
   const [trabId, setTrabId] = useState(null);
@@ -4692,6 +4723,7 @@ function Tracker({
   const [expandId, setExpandId] = useState(highlightId || null);
   const [editInlineId, setEditInlineId] = useState(null);
   const [editForm, setEditForm] = useState({});
+  const [moreId, setMoreId] = useState(null);
   const highlightRef = useRef(null);
   useEffect(() => {
     if (highlightId) {
@@ -4915,8 +4947,17 @@ function Tracker({
       border: "1px solid var(--cE2E8F0,#E2E8F0)",
       overflow: isMobile ? "auto" : "visible",
       position: "relative"
-    }
-  }, /*#__PURE__*/React.createElement("table", {
+    },
+    className: "ebc-trk-tbl"
+  }, isMobile && React.createElement("div",{className:"ebc-trk-cards"}, filtered.map(function(q){
+    var tot=calcSub(q.mdo||[])+calcSub(q.mat||[]); var pg=(q.pagos||[]).reduce(function(s,p){ return s+parseFloat(p.monto||0); },0); var rs=Math.max(0,tot-pg);
+    var st=effectiveStatus(q); var ac=accionDe(q, rs); var c=q.cliente||{};
+    return React.createElement("div",{key:q.id,className:"ebc-trk-card"},
+      React.createElement("div",{className:"t"}, React.createElement("button",{type:"button",onClick:function(){ if(onOpenFicha) onOpenFicha(q.id); }}, "#"+q.numero+" · "+(c.nombre||"Sin cliente")), React.createElement("span",{className:(st==="recotizar"?"a":"")}, (STATUS_MAP[st]&&STATUS_MAP[st].label)||(st==="recotizar"?"Para recotizar":st))),
+      React.createElement("div",{className:"d"}, [c.calle, c.numero].filter(Boolean).join(" ") || "Sin dirección", " · ", fmtFecha(q.fecha)),
+      React.createElement("div",{className:"m"}, React.createElement("b",null,"$ "+Math.round(tot).toLocaleString("es-AR")), (q.status==="aceptado" && rs>0.5) ? React.createElement("span",null," · resta $ "+Math.round(rs).toLocaleString("es-AR")) : null),
+      React.createElement("div",{className:"ac"}, React.createElement("button",{type:"button",className:"p",onClick:ac.f}, ac.l), React.createElement("button",{type:"button",className:"u",onClick:function(){ setPrintQuote(q); }},"PDF"), React.createElement("button",{type:"button",className:"u",onClick:function(){ if(onOpenFicha) onOpenFicha(q.id); }},"Ver ficha")));
+  })), !isMobile && /*#__PURE__*/React.createElement("table", {
     style: {
       width: "100%",
       borderCollapse: "collapse",
@@ -5242,7 +5283,9 @@ function Tracker({
         justifyContent: "center",
         flexWrap: "wrap"
       }
-    }, /*#__PURE__*/React.createElement("button", {
+    }, (function(){ var ac=accionDe(q, resta); return React.createElement("button",{type:"button",className:"ebc-trk-pri",onClick:ac.f}, ac.l); })(),
+    React.createElement("button",{type:"button",className:"ebc-trk-more"+(moreId===q.id?" on":""),title:"Más acciones",onClick:function(){ setMoreId(moreId===q.id?null:q.id); }},"⋯"),
+    moreId===q.id && React.createElement("div",{className:"ebc-trk-menu"}, /*#__PURE__*/React.createElement("button", {
       onClick: () => {
         if (isExp) {
           var nPend = pagosPendientes[q.id] || 0;
@@ -5340,7 +5383,7 @@ function Tracker({
       ? [ /*#__PURE__*/React.createElement("button",{key:"fv",className:"ebtip","data-tip":"Ver factura",onClick:function(){ onOpenFactura&&onOpenFactura(q.id); },style:{background:"var(--cECFDF5,#ECFDF5)",border:"1px solid var(--c86EFAC,#86EFAC)",borderRadius:5,padding:"4px 8px",fontSize:11,color:"var(--c16A34A,#16A34A)"}},"\uD83E\uDDFE"),
           /*#__PURE__*/React.createElement("button",{key:"fr",className:"ebtip","data-tip":"Quitar factura",onClick:function(){ onRemoveFactura&&onRemoveFactura(q.id); },style:{background:"none",border:"1px solid var(--cFECACA,#FECACA)",borderRadius:5,padding:"4px 6px",fontSize:10,color:"var(--cDC2626,#DC2626)"}},"\uD83E\uDDFE\u2715") ]
       : /*#__PURE__*/React.createElement("label",{key:"fu",className:"ebtip","data-tip":"Cargar factura (PDF o imagen)",style:{display:"inline-flex",alignItems:"center",border:"1px dashed var(--cCBD5E1,#CBD5E1)",borderRadius:5,padding:"4px 8px",fontSize:11,color:"var(--c64748B,#64748B)",cursor:"pointer"}},"\uD83E\uDDFE", /*#__PURE__*/React.createElement("input",{type:"file",accept:"application/pdf,image/*",style:{display:"none"},onChange:function(e){ var f=e.target.files&&e.target.files[0]; if(f) onUploadFactura&&onUploadFactura(q.id, f); e.target.value=""; }}))
-    ))),
+    )))),
     isExp && /*#__PURE__*/React.createElement("tr", {
       key: q.id + "e",
       style: { backgroundColor: "var(--cF8FAFC,#F8FAFC)" }
