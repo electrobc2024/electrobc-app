@@ -150,6 +150,18 @@ html[data-theme=dark] .ebc-mm-cta{background:#F2F2F0!important;color:#151514!imp
 @media (max-width:1280px){.ebc-nav{gap:22px!important}.ebc-hd{gap:22px!important}}
 @media (max-width:1100px){.ebc-brand small{display:none}.ebc-nav>button,.ebc-grp>button{font-size:14px!important}.ebc-nav{gap:16px!important}}
 @media (max-width:768px){.ebc-tb{padding:0 16px}.ebc-hd{height:76px!important;padding:0 16px!important}.ebc-mm{top:110px!important}.ebc-hd-r{margin-left:auto!important}.ebc-brand small{display:none}}
+
+.ebc-psec{margin-top:34px}.ebc-psec:first-of-type{margin-top:10px}
+.ebc-psec-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.ebc-psec-h h2{margin:0;font-size:26px;font-weight:300;letter-spacing:-.02em;color:var(--ink);display:flex;align-items:baseline;gap:6px}.ebc-psec-h h2 b{font-weight:700}
+.ebc-psec-h .n{font-size:14px;font-weight:500;color:var(--mut);margin-left:8px}.ebc-psec-h .n.a{color:#EC6C0C}
+.ebc-psec-h p{margin:0;font-size:13px;color:var(--mut)}
+.ebc-psec .ebc-row{border-radius:0!important;border:0!important;border-bottom:1px solid var(--ln)!important;padding:18px 0!important;background:none!important}
+.ebc-tag{font-size:12px;font-weight:400!important;color:var(--mut);border:1px solid var(--ln);border-radius:99px;padding:1px 9px}
+.ebc-acts{border-top:0!important;padding-top:4px!important;margin-top:8px!important;align-items:center}
+.ebc-acts>*{background:none!important;border:0!important;color:var(--mut)!important;padding:4px 6px!important;font-weight:400!important;font-size:13px!important;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln)}
+.ebc-acts>*:hover{color:var(--ink)!important}
+.ebc-acts>.pri{background:var(--pri)!important;color:var(--prit)!important;text-decoration:none;border-radius:99px!important;padding:7px 16px!important;font-weight:600!important;margin-right:6px}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -2783,7 +2795,7 @@ function ClientesView({
   const tokenLegible = (m, adm, sufijo) => { var base=slugAdm(adm)+(sufijo?('-'+sufijo):''); var t=base, i=2; while(m[t] && m[t]!==adm){ t=base+'-'+i; i++; } return t; };
   const genLink = (adm) => { var m=Object.assign({},portMap||{}); var tok=linkDeAdmin(m,adm); if(!tok){ tok=tokenLegible(m, adm, ''); m[tok]=adm; guardarPortMap(m); } return tok; };
   const regenLink = (adm) => { var m=Object.assign({},portMap||{}); var oldTok=linkDeAdmin(m,adm); Object.keys(m).forEach(function(t){ if(m[t]===adm) delete m[t]; }); var tok=tokenLegible(m, adm, ''); if(tok===oldTok){ tok=tokenLegible(m, adm, Math.random().toString(36).slice(2,4)); } m[tok]=adm; guardarPortMap(m); };
-  const portalUrl = (tok) => (typeof window!=='undefined'?window.location.origin:'')+'/?portal='+tok;
+  const portalUrl = (tok) => 'https://app.electrobc.com.ar/?portal='+tok;
   const [sortCl, setSortCl] = useState("az");
   const [searchCl, setSearchCl] = useState(initialSearch);
   const [tipoFilter, setTipoFilter] = useState("todos");
@@ -2961,7 +2973,7 @@ function ClientesView({
       fontWeight: 700,
       cursor: "pointer"
     }
-  }, showForm ? "✕ Cerrar" : "+ Nuevo cliente"), /*#__PURE__*/React.createElement("button",{type:"button",onClick:function(){ exportXLSX("ELECTRO BC - Clientes - "+fmtFechaFile(new Date())+".xlsx", [{name:"Clientes",phoneCols:[4,5],links:[{col:0,base:"https://electrobc-app.vercel.app/?c=",tooltip:"Ver cliente en la app"}],rows:[["Nombre","Tipo","Empresa","Administración","Teléfono","Teléfono Adm","Cargado por"]].concat((clients||[]).map(function(c){ var t=Array.isArray(c.tipo)?c.tipo.join("/"):(c.tipo||""); return [c.nombre||"", t, c.empresa||"", c.administracion||"", c.telefono||"", c.telefonoAdm||"", ebcUserLabel(c.autor||"guille")]; }))}]); }, style:{marginLeft:8,marginBottom:14,background:"none",border:"1px solid var(--c86EFAC,#86EFAC)",borderRadius:9,padding:"10px 16px",fontSize:14,fontWeight:700,cursor:"pointer",color:"var(--c16A34A,#16A34A)"}},"Exportar Excel"), showForm && /*#__PURE__*/React.createElement(CardBox, {
+  }, showForm ? "✕ Cerrar" : "+ Nuevo cliente"), /*#__PURE__*/React.createElement("button",{type:"button",onClick:function(){ exportXLSX("ELECTRO BC - Clientes - "+fmtFechaFile(new Date())+".xlsx", [{name:"Clientes",phoneCols:[4,5],links:[{col:0,base:"https://app.electrobc.com.ar/?c=",tooltip:"Ver cliente en la app"}],rows:[["Nombre","Tipo","Empresa","Administración","Teléfono","Teléfono Adm","Cargado por"]].concat((clients||[]).map(function(c){ var t=Array.isArray(c.tipo)?c.tipo.join("/"):(c.tipo||""); return [c.nombre||"", t, c.empresa||"", c.administracion||"", c.telefono||"", c.telefonoAdm||"", ebcUserLabel(c.autor||"guille")]; }))}]); }, style:{marginLeft:8,marginBottom:14,background:"none",border:"1px solid var(--c86EFAC,#86EFAC)",borderRadius:9,padding:"10px 16px",fontSize:14,fontWeight:700,cursor:"pointer",color:"var(--c16A34A,#16A34A)"}},"Exportar Excel"), showForm && /*#__PURE__*/React.createElement(CardBox, {
     title: "Nuevo cliente"
   }, /*#__PURE__*/React.createElement(ErrBox, {
     errors: errs
@@ -4708,7 +4720,7 @@ function Tracker({
         meta.i+" "+meta.l);
     }),
     tipoFilter.length>0 && /*#__PURE__*/React.createElement("button",{type:"button",onClick:function(){setTipoFilter([]);},title:"Limpiar tipo",style:{background:"none",border:"none",color:"var(--c94A3B8,#94A3B8)",cursor:"pointer",fontSize:13}},"\u2715")
-  ), /*#__PURE__*/React.createElement("div",{title:"Filtrá por fechas",style:{display:"inline-flex",alignItems:"center",gap:4,marginLeft:4}}, /*#__PURE__*/React.createElement("span",{style:{fontSize:9,fontWeight:700,color:"var(--c94A3B8,#94A3B8)",textTransform:"uppercase",letterSpacing:"0.06em",marginRight:2}},"Fechas:"), /*#__PURE__*/React.createElement("input",{type:"date",value:dateFrom,min:"2026-06-01",max:todayStr(),onChange:function(e){setDateFrom(e.target.value);},title:"Desde",style:{border:"1px solid var(--cE2E8F0,#E2E8F0)",borderRadius:6,padding:"5px 8px",fontSize:12,color:"var(--c475569,#475569)",backgroundColor:"var(--bgw,#fff)"}}), /*#__PURE__*/React.createElement("span",{style:{fontSize:11,color:"var(--c94A3B8,#94A3B8)"}},"\u2192"), /*#__PURE__*/React.createElement("input",{type:"date",value:dateTo,min:"2026-06-01",max:todayStr(),onChange:function(e){setDateTo(e.target.value);},title:"Hasta",style:{border:"1px solid var(--cE2E8F0,#E2E8F0)",borderRadius:6,padding:"5px 8px",fontSize:12,color:"var(--c475569,#475569)",backgroundColor:"var(--bgw,#fff)"}}), (dateFrom||dateTo)?/*#__PURE__*/React.createElement("button",{type:"button",onClick:function(){setDateFrom("");setDateTo("");},style:{background:"none",border:"none",color:"var(--c94A3B8,#94A3B8)",cursor:"pointer",fontSize:14}},"\u2715"):null), /*#__PURE__*/React.createElement("button",{type:"button",onClick:function(){ exportXLSX("ELECTRO BC - Seguimiento de Presupuestos - "+fmtFechaFile(new Date())+".xlsx", [{name:"Seguimiento",money:[5,6,7,9,10],links:[{col:0,base:"https://electrobc-app.vercel.app/?p=",tooltip:"Ver en la app"},{col:2,base:"https://electrobc-app.vercel.app/?c=",tooltip:"Ver cliente en la app"}],rows:[["N°","Fecha","Cliente","Administración","Dirección","Mano de Obra","Materiales","Total","Estado","Cobrado","Resta","Autor"]].concat((quotes||[]).map(function(q){ var mdo=calcSub(q.mdo),mat=calcSub(q.mat),total=mdo+mat; var cob=(q.pagos||[]).reduce(function(s,p){var m=parseFloat(p.monto||0); if(p.moneda==="USD") m=m*parseFloat(p.tcambio||0); return s+m;},0); var est=STATUS_MAP[q.status]?STATUS_MAP[q.status].label:q.status; return [q.numero||"", fmtFecha(q.fecha), q.cliente.nombre||"", q.cliente.administracion||"", [q.cliente.calle,q.cliente.numero,q.cliente.depto].filter(Boolean).join(" "), mdo, mat, total, est, Math.round(cob), Math.round(Math.max(0,total-cob)), ebcUserLabel(q.autor||"guille")]; }))}]); }, style:{marginLeft:"auto",background:"none",border:"1px solid var(--c86EFAC,#86EFAC)",borderRadius:8,padding:"6px 12px",fontSize:12,fontWeight:600,cursor:"pointer",color:"var(--c16A34A,#16A34A)",whiteSpace:"nowrap"}},"\ud83d\udcca Exportar Excel")),clientStats && /*#__PURE__*/React.createElement("div", {
+  ), /*#__PURE__*/React.createElement("div",{title:"Filtrá por fechas",style:{display:"inline-flex",alignItems:"center",gap:4,marginLeft:4}}, /*#__PURE__*/React.createElement("span",{style:{fontSize:9,fontWeight:700,color:"var(--c94A3B8,#94A3B8)",textTransform:"uppercase",letterSpacing:"0.06em",marginRight:2}},"Fechas:"), /*#__PURE__*/React.createElement("input",{type:"date",value:dateFrom,min:"2026-06-01",max:todayStr(),onChange:function(e){setDateFrom(e.target.value);},title:"Desde",style:{border:"1px solid var(--cE2E8F0,#E2E8F0)",borderRadius:6,padding:"5px 8px",fontSize:12,color:"var(--c475569,#475569)",backgroundColor:"var(--bgw,#fff)"}}), /*#__PURE__*/React.createElement("span",{style:{fontSize:11,color:"var(--c94A3B8,#94A3B8)"}},"\u2192"), /*#__PURE__*/React.createElement("input",{type:"date",value:dateTo,min:"2026-06-01",max:todayStr(),onChange:function(e){setDateTo(e.target.value);},title:"Hasta",style:{border:"1px solid var(--cE2E8F0,#E2E8F0)",borderRadius:6,padding:"5px 8px",fontSize:12,color:"var(--c475569,#475569)",backgroundColor:"var(--bgw,#fff)"}}), (dateFrom||dateTo)?/*#__PURE__*/React.createElement("button",{type:"button",onClick:function(){setDateFrom("");setDateTo("");},style:{background:"none",border:"none",color:"var(--c94A3B8,#94A3B8)",cursor:"pointer",fontSize:14}},"\u2715"):null), /*#__PURE__*/React.createElement("button",{type:"button",onClick:function(){ exportXLSX("ELECTRO BC - Seguimiento de Presupuestos - "+fmtFechaFile(new Date())+".xlsx", [{name:"Seguimiento",money:[5,6,7,9,10],links:[{col:0,base:"https://app.electrobc.com.ar/?p=",tooltip:"Ver en la app"},{col:2,base:"https://app.electrobc.com.ar/?c=",tooltip:"Ver cliente en la app"}],rows:[["N°","Fecha","Cliente","Administración","Dirección","Mano de Obra","Materiales","Total","Estado","Cobrado","Resta","Autor"]].concat((quotes||[]).map(function(q){ var mdo=calcSub(q.mdo),mat=calcSub(q.mat),total=mdo+mat; var cob=(q.pagos||[]).reduce(function(s,p){var m=parseFloat(p.monto||0); if(p.moneda==="USD") m=m*parseFloat(p.tcambio||0); return s+m;},0); var est=STATUS_MAP[q.status]?STATUS_MAP[q.status].label:q.status; return [q.numero||"", fmtFecha(q.fecha), q.cliente.nombre||"", q.cliente.administracion||"", [q.cliente.calle,q.cliente.numero,q.cliente.depto].filter(Boolean).join(" "), mdo, mat, total, est, Math.round(cob), Math.round(Math.max(0,total-cob)), ebcUserLabel(q.autor||"guille")]; }))}]); }, style:{marginLeft:"auto",background:"none",border:"1px solid var(--c86EFAC,#86EFAC)",borderRadius:8,padding:"6px 12px",fontSize:12,fontWeight:600,cursor:"pointer",color:"var(--c16A34A,#16A34A)",whiteSpace:"nowrap"}},"\ud83d\udcca Exportar Excel")),clientStats && /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: "var(--cF0F4FF,#F0F4FF)",
       border: "1px solid var(--cC7D7FD,#C7D7FD)",
@@ -6748,9 +6760,9 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
     cerrados.length>0 ? React.createElement('label',{style:{fontSize:12,color:'var(--c475569,#475569)',display:'inline-flex',alignItems:'center',gap:6,cursor:'pointer',marginBottom:10}}, React.createElement('input',{type:'checkbox',checked:verCerrados,onChange:function(e){setVerCerrados(e.target.checked);}}), 'Ver también los cotizados / descartados') : null,
     visibles.length===0
       ? React.createElement('div',{style:{backgroundColor:'var(--bgw,#fff)',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:12,padding:'40px',textAlign:'center',color:'var(--c94A3B8,#94A3B8)',fontSize:14}}, list.length===0?'Todavía no cargaste pedidos. Tocá "Nuevo pedido" para anotar el primero.':'No hay pedidos abiertos 👌')
-      : React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:12}},
-          visibles.map(function(p){
-            var e = p._e;
+      : React.createElement('div',null, (function(){
+          var fila = function(p){
+            var e = p._e; var dias = Math.max(0, Math.floor((Date.now()-new Date(p.fecha).getTime())/864e5));
             var est = estMap[e] || estMap.por_visitar;
             var num = waNum(p.celular);
             var esTer = (p.tipo==='terceros');
@@ -6761,9 +6773,9 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
                 React.createElement('div',{style:{minWidth:0}},
                   React.createElement('div',{style:{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}},
                     React.createElement('span',{style:{fontSize:16,fontWeight:700,color:NAVY_TX}}, p.nombre||'(sin nombre)'),
-                    React.createElement('span',{style:{fontSize:11,fontWeight:700,color:est.fg,background:est.bg,border:'1px solid '+est.br,borderRadius:20,padding:'2px 9px'}}, est.label),
-                    esTer? React.createElement('span',{style:{fontSize:11,fontWeight:700,color:'var(--c6D28D9,#6D28D9)',background:'var(--cF5F3FF,#F5F3FF)',border:'1px solid var(--cC4B5FD,#C4B5FD)',borderRadius:20,padding:'2px 9px'}}, 'De terceros'):null,
-                    p.origen==='web'? React.createElement('span',{style:{fontSize:11,fontWeight:700,color:'var(--c0F766E,#0F766E)',background:'var(--cF0FDFA,#F0FDFA)',border:'1px solid var(--c5EEAD4,#5EEAD4)',borderRadius:20,padding:'2px 9px'}}, 'Desde la web'):null,
+                    (e==='cotizado'||e==='descartado')? React.createElement('span',{className:'ebc-tag'}, est.label):null,
+                    esTer? React.createElement('span',{className:'ebc-tag'}, 'De terceros'):null,
+                    p.origen==='web'? React.createElement('span',{className:'ebc-tag'}, 'Desde la web'):null,
                     (Array.isArray(p.tipoTrabajo)?p.tipoTrabajo:[]).map(function(t){ var m=TT_META[t]; if(!m) return null; return React.createElement('span',{key:t,style:{fontSize:11,fontWeight:700,color:m.fg,background:m.bg,border:'1px solid '+m.br,borderRadius:20,padding:'2px 9px'}}, m.i+' '+m.l); })
                   ),
                   p.direccion? React.createElement('div',{style:{fontSize:12,color:'var(--c475569,#475569)',marginTop:5}}, '📍 '+p.direccion):null,
@@ -6772,16 +6784,17 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
                   p.descripcion? React.createElement('div',{style:{fontSize:12,color:'var(--c64748B,#64748B)',marginTop:4,whiteSpace:'pre-wrap',lineHeight:1.5}}, p.descripcion):null,
                   p.notas? React.createElement('div',{style:{fontSize:12,color:'var(--c475569,#475569)',marginTop:8,whiteSpace:'pre-wrap',lineHeight:1.5,background:'var(--cF8FAFC,#F8FAFC)',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:8,padding:'8px 10px'}}, React.createElement('span',{style:{fontSize:10,fontWeight:700,color:'var(--c94A3B8,#94A3B8)',textTransform:'uppercase',display:'block',marginBottom:3}}, esTer?'📄 Detalle de terceros':'📝 Notas de la visita'), p.notas):null,
                   (esTer && p.adjunto) ? React.createElement('div',{onClick:function(){verAdj(p);},style:{fontSize:12,color:'var(--c1D4ED8,#1D4ED8)',marginTop:8,cursor:'pointer',fontWeight:600,display:'inline-flex',alignItems:'center',gap:4}}, '📎 '+((p.adjunto&&p.adjunto.name)||'archivo adjunto')) : null,
-                  React.createElement('div',{style:{fontSize:10,color:'var(--c94A3B8,#94A3B8)',marginTop:6}}, 'Cargado '+fmtFecha(p.fecha)+(p.autor?(' · '+ebcUserLabel(p.autor)):''))
+                  React.createElement('div',{style:{fontSize:10,color:'var(--c94A3B8,#94A3B8)',marginTop:6}}, 'Cargado '+fmtFecha(p.fecha)+((e==='por_cotizar'||(e==='por_visitar'&&!p.fechaVisita))?(' · '+(dias===0?'hoy':dias===1?'hace 1 día':'hace '+dias+' días')):'')+(p.autor?(' · '+ebcUserLabel(p.autor)):''))
                 ),
                 p.celular? React.createElement('div',{style:{display:'flex',gap:6,flexShrink:0}},
                   React.createElement('a',{href:'tel:'+num,style:{textDecoration:'none',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:8,padding:'6px 10px',fontSize:12,color:'var(--c475569,#475569)',whiteSpace:'nowrap'}}, '📞 '+p.celular),
                   num? React.createElement('a',{href:'https://wa.me/'+num,target:'_blank',rel:'noopener',style:{textDecoration:'none',border:'1px solid var(--c86EFAC,#86EFAC)',borderRadius:8,padding:'6px 10px',fontSize:12,color:'var(--c16A34A,#16A34A)',fontWeight:600,whiteSpace:'nowrap'}}, 'WhatsApp'):null
                 ):null
               ),
-              React.createElement('div',{style:{display:'flex',gap:6,flexWrap:'wrap',marginTop:12,paddingTop:12,borderTop:'1px solid var(--cF1F5F9,#F1F5F9)'}},
-                e==='por_visitar' ? React.createElement('button',{type:'button',onClick:function(){ editar(Object.assign({}, p, {estado:'por_cotizar'})); },style:{background:'var(--b1D4ED8,#1D4ED8)',color:'#fff',border:'none',borderRadius:6,padding:'6px 12px',fontSize:12,fontWeight:700,cursor:'pointer'}},'Ya visité → cargar relevamiento') : null,
-                e==='por_cotizar' ? React.createElement('button',{type:'button',onClick:function(){ onConvertir(p); },style:{background:NAVY_BG,color:'#fff',border:'none',borderRadius:6,padding:'6px 12px',fontSize:12,fontWeight:700,cursor:'pointer'}},'Convertir en presupuesto') : null,
+              React.createElement('div',{className:'ebc-acts',style:{display:'flex',gap:6,flexWrap:'wrap',marginTop:12,paddingTop:12,borderTop:'1px solid var(--cF1F5F9,#F1F5F9)'}},
+                e==='por_visitar' && !p.fechaVisita ? React.createElement('button',{type:'button',className:'pri',onClick:function(){ editar(p); }},'Agendar visita') : null,
+                e==='por_visitar' && p.fechaVisita ? React.createElement('button',{type:'button',className:'pri',onClick:function(){ editar(Object.assign({}, p, {estado:'por_cotizar'})); },style:{background:'var(--b1D4ED8,#1D4ED8)',color:'#fff',border:'none',borderRadius:6,padding:'6px 12px',fontSize:12,fontWeight:700,cursor:'pointer'}},'Ya visité: cargar relevamiento') : null,
+                e==='por_cotizar' ? React.createElement('button',{type:'button',className:'pri',onClick:function(){ onConvertir(p); },style:{background:NAVY_BG,color:'#fff',border:'none',borderRadius:6,padding:'6px 12px',fontSize:12,fontWeight:700,cursor:'pointer'}},'Convertir en presupuesto') : null,
                 e==='por_cotizar' ? React.createElement('button',{type:'button',onClick:function(){setEstado(p,'cotizado');},style:{background:'none',border:'1px solid var(--c6EE7B7,#6EE7B7)',borderRadius:6,padding:'6px 11px',fontSize:12,color:'var(--c065F46,#065F46)',cursor:'pointer',fontWeight:600}},'Marcar cotizado') : null,
                 React.createElement('button',{type:'button',onClick:function(){editar(p);},style:{background:'none',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:6,padding:'6px 11px',fontSize:12,color:'var(--c475569,#475569)',cursor:'pointer'}},'Editar'),
                 esTer ? (p.adjunto
@@ -6793,8 +6806,26 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
                 React.createElement('button',{type:'button',title:'Borrar definitivamente (no se puede deshacer)',onClick:function(){borrar(p);},style:{background:'none',border:'1px solid var(--cFECACA,#FECACA)',borderRadius:6,padding:'6px 11px',fontSize:12,color:'var(--cDC2626,#DC2626)',cursor:'pointer',marginLeft:'auto'}},'Borrar')
               )
             );
-          })
-        ),
+          };
+          var byFecha = function(a,b){ return String(a.fecha||'').localeCompare(String(b.fecha||'')); };
+          var agendar = porVisitar.filter(function(p){ return !p.fechaVisita; }).sort(byFecha);
+          var visitas = porVisitar.filter(function(p){ return !!p.fechaVisita; }).sort(function(a,b){ return a.fechaVisita.localeCompare(b.fechaVisita); });
+          var cotizar = porCotizar.slice().sort(byFecha);
+          var nAtr = visitas.filter(function(p){ return p.fechaVisita < hoy; }).length;
+          var secs = [
+            {k:'ag', t:'Para ', b:'agendar', d:'Llegaron y todavía no tienen fecha de visita. Coordiná y cargá la fecha.', items:agendar, acc:agendar.length>0},
+            {k:'vi', t:'Visitas ', b:'agendadas', d:nAtr>0?(nAtr===1?'1 visita atrasada: está primera.':nAtr+' visitas atrasadas: están primeras.'):'Ordenadas por fecha de visita.', items:visitas, acc:nAtr>0},
+            {k:'co', t:'Para ', b:'cotizar', d:'Ya visitados o de terceros. Primero los que esperan hace más tiempo.', items:cotizar, acc:false}
+          ];
+          if(verCerrados) secs.push({k:'ce', t:'Cotizados y ', b:'cerrados', d:'', items:cerrados.slice().sort(function(a,b){ return byFecha(b,a); }), acc:false});
+          return secs.filter(function(sc){ return sc.items.length>0; }).map(function(sc){
+            return React.createElement('section',{key:sc.k,className:'ebc-psec'},
+              React.createElement('div',{className:'ebc-psec-h'},
+                React.createElement('h2',null, sc.t, React.createElement('b',null, sc.b), React.createElement('span',{className:'n'+(sc.acc?' a':'')}, sc.items.length)),
+                sc.d? React.createElement('p',null, sc.d):null),
+              React.createElement('div',{style:{display:'flex',flexDirection:'column'}}, sc.items.map(fila)));
+          });
+        })()),
     adjView ? React.createElement(FacturaOverlay, { fac: adjView, onClose: function(){ setAdjView(null); } }) : null
   );
 }
