@@ -205,6 +205,40 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-fi-ev{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--ln2);font-size:13px;color:var(--ink)}.ebc-fi-ev>span{color:var(--mut)}.ebc-fi-ev b{font-weight:600}.ebc-fi-ev em{font-style:normal;color:var(--mut)}
 .ebc-fi-num{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2);cursor:pointer}
 .ebc-fi-num:hover{text-decoration-color:var(--ink)}
+
+/* ── Inicio "qué hago hoy" ── */
+.ebc-seg{display:inline-flex;border:1px solid var(--ln);border-radius:99px;padding:3px}
+.ebc-seg button{background:none;border:0;padding:7px 16px;border-radius:99px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}
+.ebc-seg button.on{background:var(--ink);color:var(--sf)}
+.ebc-hoy{margin-top:30px}
+.ebc-hoy-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+@media (max-width:1000px){.ebc-hoy-cols{grid-template-columns:1fr;gap:34px}}
+.ebc-hoy-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1.5px solid var(--ink)}
+.ebc-hoy-h h2{margin:0;font-size:24px;font-weight:300;letter-spacing:-.02em;color:var(--ink)}.ebc-hoy-h h2 b{font-weight:700}
+.ebc-hoy-h .n{font-size:14px;font-weight:500;color:var(--mut);margin-left:8px}.ebc-hoy-h .n.a{color:#EC6C0C}
+.ebc-hoy-h p{margin:0;font-size:12px;color:var(--mut)}
+.ebc-hoy-it{padding:16px 0;border-bottom:1px solid var(--ln)}
+.ebc-hoy-it .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ebc-hoy-it .t b,.ebc-hoy-it .t button{font-size:16px;font-weight:600;color:var(--ink);background:none;border:0;padding:0;font-family:inherit;text-align:left;cursor:pointer}
+.ebc-hoy-it .t button:hover{text-decoration:underline;text-underline-offset:3px}
+.ebc-hoy-it .t span{font-size:13px;color:var(--mut);white-space:nowrap}.ebc-hoy-it .t span.a{color:#EC6C0C;font-weight:600}
+.ebc-hoy-it .d{font-size:13px;color:var(--mut);margin-top:4px;line-height:1.45}
+.ebc-hoy-it .ac{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.ebc-hoy-it .p{background:var(--pri);color:var(--prit);border:0;border-radius:99px;padding:8px 16px;font:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+.ebc-hoy-it .pp{border:1px solid var(--ink);color:var(--ink);border-radius:99px;padding:7px 15px;font-size:13px;text-decoration:none}
+.ebc-hoy-it .u{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln);cursor:pointer}
+.ebc-hoy-it .u:hover{color:var(--ink)}
+.ebc-hoy-it .bar{height:4px;background:var(--ln2);border-radius:2px;overflow:hidden;margin:10px 0 0}.ebc-hoy-it .bar i{display:block;height:100%;background:var(--ink)}
+.ebc-hoy-empty{color:var(--mut);font-size:13px;padding:16px 0;margin:0}
+.ebc-hoy-more{background:none;border:0;padding:12px 0 0;font:inherit;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ebc-hoy-wk{margin-top:46px}
+.ebc-hoy-wk .ebc-hoy-more{padding:0}
+.ebc-hoy-days{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--ln)}
+.ebc-hoy-days>div{padding:14px 12px 16px 0;min-height:96px;min-width:0}.ebc-hoy-days>div+div{padding-left:12px;border-left:1px solid var(--ln)}
+.ebc-hoy-days .dn{font-size:12px;color:var(--mut);margin-bottom:10px}.ebc-hoy-days .dn.on{color:var(--ink);font-weight:700}
+.ebc-hoy-days .ch{background:var(--chipbg);border-left:3px solid var(--line2);padding:5px 8px;font-size:12px;margin-bottom:5px;border-radius:2px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ebc-hoy-days .ch.a{border-color:#EC6C0C}
+@media (max-width:768px){.ebc-hoy-h p{display:none}.ebc-hoy-h h2{font-size:22px}.ebc-hoy-days{grid-template-columns:repeat(3,1fr)}.ebc-hoy-days>div:nth-child(4){padding-left:0;border-left:0}.ebc-hoy-days>div{min-height:70px}}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -6880,7 +6914,107 @@ function _ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'
 function _ultimoSabado(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+1)%7)); return _ymd(x); }
 function _diasEntre(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
 // ── Inicio: planilla de trabajos a gestionar (reemplaza el tablero de tarjetas) ──
+// ── Inicio "qué hago hoy": visitas, presupuestos para seguir y cobros, con un botón por cosa ──
+function HoyPanel({ quotes, pedidos, actividades, mine, onOpenFicha, setView, onGoPlan }){
+  var h = React.createElement;
+  var yo = ebcUser();
+  var esMio = function(x){ return !mine || !x || !x.autor || x.autor===yo; };
+  var hoy = _ymd(new Date());
+  var $ = function(n){ return '$ '+Math.round(n||0).toLocaleString('es-AR'); };
+  var dias = function(v){ if(!v) return null; var d=new Date(v); if(isNaN(d)) return null; return Math.max(0, Math.floor((Date.now()-d.getTime())/864e5)); };
+  var hace = function(n){ return n==null?'':(n===0?'hoy':(n===1?'hace 1 día':'hace '+n+' días')); };
+  var telOf = function(t){ var d=String(t||'').replace(/[^0-9]/g,''); return d; };
+  var wa = function(t, txt){ var d=telOf(t); if(!d) return null; return 'https://wa.me/'+(d.length===10?('549'+d):d)+(txt?('?text='+encodeURIComponent(txt)):''); };
+  var maps = function(dir){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((dir||'')+', La Plata'); };
+  var peds = (pedidos||[]).filter(esMio);
+  var qs = (quotes||[]).filter(esMio);
+  // 1. Visitas de hoy (y atrasadas)
+  var visitas = peds.filter(function(p){ return estadoPedido(p)==='por_visitar' && p.fechaVisita && p.fechaVisita<=hoy; }).sort(function(a,b){ return a.fechaVisita.localeCompare(b.fechaVisita); });
+  var sinFecha = peds.filter(function(p){ return estadoPedido(p)==='por_visitar' && !p.fechaVisita; }).length;
+  // 2. Para seguir: enviados sin respuesta, sin enviar y relevamientos sin presupuesto
+  var seguir = [];
+  qs.forEach(function(q){
+    var st = effectiveStatus(q);
+    if(st==='espera'){ var n=dias(q.esperaDesde||q.enviadoDesde||q.createdAt); var vence = n==null?null:(DIAS_ESPERA-n); seguir.push({k:q.id, ord: vence==null?99:vence, q:q, tipo:'espera', n:n, vence:vence}); }
+    else if(st==='recotizar') seguir.push({k:q.id, ord:-1, q:q, tipo:'recotizar'});
+    else if(st==='generado' || st==='revision') seguir.push({k:q.id, ord:50, q:q, tipo:'sinEnviar', n:dias(q.createdAt)});
+  });
+  peds.forEach(function(p){ if(estadoPedido(p)==='por_cotizar') seguir.push({k:p.id, ord:40-Math.min(30,dias(p.fecha)||0), p:p, tipo:'cotizar', n:dias(p.fecha)}); });
+  seguir.sort(function(a,b){ return a.ord-b.ord; });
+  // 3. Para cobrar
+  var tot = function(q){ return calcSub(q.mdo||[])+calcSub(q.mat||[]); };
+  var cob = function(q){ return (q.pagos||[]).reduce(function(s,p){ var m=parseFloat(p.monto||0); return s+((p.moneda||'$')==='USD'?m*parseFloat(p.tcambio||0):m); },0); };
+  var cobrar = qs.filter(function(q){ return q.status==='aceptado' && tot(q)-cob(q)>0.5; }).map(function(q){ var t=tot(q), c=cob(q); return {q:q, t:t, c:c, r:t-c}; }).sort(function(a,b){ return b.r-a.r; });
+  var totCobrar = cobrar.reduce(function(s,x){ return s+x.r; },0);
+  var MAX = 4;
+  var col = function(key, t, b, n, acc, note, items, empty, more){
+    return h('div',{className:'ebc-hoy-col',key:key},
+      h('div',{className:'ebc-hoy-h'}, h('h2',null,t,h('b',null,b),h('span',{className:'n'+(acc?' a':'')}, n)), note?h('p',null,note):null),
+      items.length ? items.slice(0,MAX) : h('p',{className:'ebc-hoy-empty'}, empty),
+      more||null);
+  };
+  var it = function(key, title, right, rightAcc, desc, actions, onTitle){
+    return h('div',{className:'ebc-hoy-it',key:key},
+      h('div',{className:'t'}, onTitle ? h('button',{type:'button',onClick:onTitle},title) : h('b',null,title), right ? h('span',{className:rightAcc?'a':''}, right) : null),
+      desc ? h('div',{className:'d'}, desc) : null,
+      h('div',{className:'ac'}, actions.filter(Boolean)));
+  };
+  var btn = function(k, label, fn, pri){ return h('button',{key:k,type:'button',className:pri===true?'p':(pri===false?'pp':'u'),onClick:fn}, label); };
+  var lnk = function(k, label, href){ return href ? h('a',{key:k,className:'u',href:href,target:'_blank',rel:'noopener'}, label) : null; };
+  var iVis = visitas.map(function(p,i){
+    var atr = p.fechaVisita<hoy;
+    return it(p.id, p.nombre||'Sin nombre', atr?('Atrasada · era el '+fmtFecha(p.fechaVisita).slice(0,5)):'Hoy', atr, [p.direccion, p.descripcion].filter(Boolean).join(' · '),
+      [ i===0 ? btn('r','Cargar relevamiento',function(){ setView('pedidos'); },true) : lnk('m','Cómo llegar',maps(p.direccion)),
+        i===0 ? lnk('m','Cómo llegar',maps(p.direccion)) : null,
+        lnk('w','WhatsApp',wa(p.celular)), telOf(p.celular)? h('a',{key:'t',className:'u',href:'tel:'+telOf(p.celular)},'Llamar'):null ]);
+  });
+  var iSeg = seguir.map(function(x,i){
+    if(x.p){ var p=x.p; return it(p.id, p.nombre||'Sin nombre', 'Visitado '+hace(x.n), (x.n||0)>=7, 'Falta armar el presupuesto'+(p.descripcion?' · '+p.descripcion:''), [btn('a','Armar presupuesto',function(){ setView('pedidos'); }, i===0)]); }
+    var q=x.q, c=q.cliente||{}, t=tot(q);
+    var nom = '#'+q.numero+' · '+(c.nombre||'Sin cliente');
+    var open = function(){ onOpenFicha(q.id); };
+    if(x.tipo==='espera') return it(q.id, nom, x.vence!=null&&x.vence<=3 ? ('Vence en '+Math.max(0,x.vence)+(x.vence===1?' día':' días')) : ('Enviado '+hace(x.n)), x.vence!=null&&x.vence<=3, 'Esperando respuesta · '+$(t),
+      [ wa(c.telefono||c.telefonoAdm) ? h('a',{key:'w',className:i===0?'p':'pp',href:wa(c.telefono||c.telefonoAdm,'Hola '+(c.nombre||'')+', ¿pudiste ver el presupuesto #'+q.numero+' de Electro BC? Cualquier duda te la respondemos.'),target:'_blank',rel:'noopener'},'Mandar recordatorio') : btn('o','Ver ficha',open,i===0),
+        wa(c.telefono||c.telefonoAdm) ? btn('f','Ver ficha',open,null) : null ], open);
+    if(x.tipo==='recotizar') return it(q.id, nom, 'Venció', true, 'Sin respuesta en '+DIAS_ESPERA+' días · '+$(t), [btn('o','Recotizar',open,i===0)], open);
+    return it(q.id, nom, 'Sin enviar', false, 'Armado '+hace(x.n)+' · '+$(t), [btn('o','Revisar y enviar',open,i===0)], open);
+  });
+  var iCob = cobrar.map(function(x,i){
+    var q=x.q, c=q.cliente||{}, pct=x.t>0?Math.round(x.c/x.t*100):0;
+    var open=function(){ onOpenFicha(q.id); };
+    return h('div',{className:'ebc-hoy-it',key:q.id},
+      h('div',{className:'t'}, h('button',{type:'button',onClick:open}, '#'+q.numero+' · '+(c.nombre||'Sin cliente')), h('span',null,'Resta '+$(x.r))),
+      h('div',{className:'bar'}, h('i',{style:{width:pct+'%'}})),
+      h('div',{className:'d'}, pct+'% cobrado de '+$(x.t)),
+      h('div',{className:'ac'}, btn('c','Registrar cobro',open,i===0), lnk('w','Pedir el pago por WhatsApp', wa(c.telefono||c.telefonoAdm,'Hola '+(c.nombre||'')+', te paso el saldo del trabajo (presupuesto #'+q.numero+'): '+$(x.r)+'. ¡Gracias!'))));
+  });
+  // Semana en obra
+  var d0=new Date(); d0.setHours(0,0,0,0); var lun=new Date(d0); lun.setDate(d0.getDate()-((d0.getDay()+6)%7));
+  var diasDe = function(a){ try{ return diasCubiertosAct(a); }catch(e){ return [a.fecha]; } };
+  var DN=['Lun','Mar','Mié','Jue','Vie','Sáb'];
+  var acts=(actividades||[]);
+  var semana=DN.map(function(n,i){ var d=new Date(lun); d.setDate(lun.getDate()+i); var s=_ymd(d);
+    var del=acts.filter(function(a){ return (diasDe(a)||[]).indexOf(s)>=0; });
+    return {n:n+' '+d.getDate(), s:s, hoy:s===hoy, a:del}; });
+  return h('div',{className:'ebc-hoy'},
+    h('div',{className:'ebc-hoy-cols'},
+      col('v','Visitas ','de hoy', visitas.length, visitas.some(function(p){return p.fechaVisita<hoy;}), 'Por horario', iVis, 'No hay visitas para hoy.', sinFecha ? h('button',{type:'button',className:'ebc-hoy-more',onClick:function(){ setView('pedidos'); }}, sinFecha+(sinFecha===1?' pedido sin fecha de visita →':' pedidos sin fecha de visita →')) : (visitas.length>MAX? h('button',{type:'button',className:'ebc-hoy-more',onClick:function(){ setView('pedidos'); }},'Ver todas →'):null)),
+      col('s','Presupuestos ','para seguir', seguir.length, seguir.some(function(x){ return x.tipo==='recotizar' || (x.vence!=null && x.vence<=3); }), 'Lo más urgente primero', iSeg, 'Nada pendiente de respuesta.', seguir.length>MAX ? h('button',{type:'button',className:'ebc-hoy-more',onClick:function(){ setView('tracker'); }},'Ver los '+seguir.length+' en Seguimiento →') : null),
+      col('c','Para ','cobrar', cobrar.length?$(totCobrar):'0', false, 'Aceptados con saldo', iCob, 'No hay saldos por cobrar.', cobrar.length>MAX ? h('button',{type:'button',className:'ebc-hoy-more',onClick:function(){ setView('tracker'); }},'Ver los '+cobrar.length+' →') : null)
+    ),
+    h('div',{className:'ebc-hoy-wk'},
+      h('div',{className:'ebc-hoy-h'}, h('h2',null,'En obra ',h('b',null,'esta semana')), h('button',{type:'button',className:'ebc-hoy-more',onClick:function(){ onGoPlan(); }},'Abrir agenda →')),
+      h('div',{className:'ebc-hoy-days'}, semana.map(function(d){
+        return h('div',{key:d.s}, h('div',{className:'dn'+(d.hoy?' on':'')}, d.n+(d.hoy?' · hoy':'')),
+          d.a.map(function(a){ return h('div',{key:a.id,className:'ch'+(a.estado==='por_planificar'?' a':''),title:a.titulo||''}, a.titulo|| (a.quoteId?('#'+(((quotes||[]).find(function(q){return q.id===a.quoteId;})||{}).numero||'')):'Actividad')); }));
+      }))
+    )
+  );
+}
+
 function TrabajosView({ quotes, pedidos, actividades, personas, facturas, onPatchQuote, onPatchPedido, onGoTracker, onGoTrackerFilter, onGoPlan, setView }){
+  var _mineSt = React.useState(function(){ try{ var v=localStorage.getItem('ebc-hoy-mio'); if(v!=null) return v==='1'; }catch(e){} return ebcUser()!=='electrobc'; }); var mine=_mineSt[0];
+  var setMine=function(v){ _mineSt[1](v); try{ localStorage.setItem('ebc-hoy-mio', v?'1':'0'); }catch(e){} };
   var hoyD=new Date(); var hoy=_ymd(hoyD); var mesAct=hoy.slice(0,7);
   var fmtM=function(n){ return '$ '+Math.round(n||0).toLocaleString('es-AR'); };
   var TTM={electricidad:{i:'⚡',l:'Electricidad',fg:'var(--cB45309,#B45309)',bg:'var(--cFFF7ED,#FFF7ED)',br:'var(--cFDBA74,#FDBA74)'},pintura:{i:'🎨',l:'Pintura',fg:'var(--c065F46,#065F46)',bg:'var(--cECFDF5,#ECFDF5)',br:'var(--c6EE7B7,#6EE7B7)'},plomeria:{i:'🔧',l:'Plomería',fg:'var(--c1D4ED8,#1D4ED8)',bg:'var(--cEFF6FF,#EFF6FF)',br:'var(--c93C5FD,#93C5FD)'}};
@@ -6983,20 +7117,15 @@ function TrabajosView({ quotes, pedidos, actividades, personas, facturas, onPatc
   var _quien=ebcUserLabel(); var _hola=(_quien&&_quien!=='Admin')?('Hola '+_quien+', '):'Hola, ';
   return React.createElement(Pane, null,
     React.createElement('div',{className:'ebc-top'},
-      React.createElement('div',null, React.createElement('p',{className:'ebc-lbl'}, _hoyTxt), React.createElement('h1',{className:'ebc-h1 ebc-h1-xl'}, _hola, React.createElement('b',null,'esto es lo pendiente.'))),
-      React.createElement('div',{className:'ebc-top-r'},
-        React.createElement('button',{type:'button',className:'ebc-b3',onClick:function(){ onGoPlan(); }},'Planificación'),
-        React.createElement('button',{type:'button',className:'ebc-b3',onClick:function(){ setView('tracker'); }},'Seguimiento')
+      React.createElement('div',null, React.createElement('p',{className:'ebc-lbl'}, _hoyTxt), React.createElement('h1',{className:'ebc-h1 ebc-h1-xl'}, _hola, React.createElement('b',null,'esto es lo de hoy.'))),
+      React.createElement('div',{className:'ebc-seg'},
+        React.createElement('button',{type:'button',className:mine?'on':'',onClick:function(){ setMine(true); }},'Lo mío'),
+        React.createElement('button',{type:'button',className:!mine?'on':'',onClick:function(){ setMine(false); }},'Todo el equipo')
       )
     ),
-    React.createElement('div',{className:'ebc-kpi'},
-      React.createElement('div',null, React.createElement('span',null,'Obras por hacer'), React.createElement('b',null,String(nObra))),
-      React.createElement('button',{type:'button',onClick:function(){ setView('pedidos'); }}, React.createElement('span',null,'Por cotizar'), React.createElement('b',null,String(nLead))),
-      React.createElement('button',{type:'button',onClick:function(){ onGoTrackerFilter('espera'); },title:'Presupuestos enviados esperando respuesta'}, React.createElement('span',null,'Esperando respuesta'), React.createElement('b',null,String(enEspera.length)), React.createElement('small',null,'Hacer seguimiento')),
-      React.createElement('button',{type:'button',className:paraReco.length>0?'a':'',onClick:function(){ onGoTrackerFilter('recotizar'); },title:'Presupuestos vencidos'}, React.createElement('span',null,'Para recotizar'), React.createElement('b',null,String(paraReco.length)), React.createElement('small',null,'Vencidos hace más de '+DIAS_ESPERA+' días'))
-    ),
-    banners.length? React.createElement('div',null, banners):null,
-    React.createElement('div',{className:'ebc-sec'}, React.createElement('h2',null,'Trabajos ',React.createElement('b',null,'pendientes')), React.createElement('span',null,'Lo que escribas se guarda al salir del campo')),
+    banners.length? React.createElement('div',{style:{marginTop:8}}, banners):null,
+    React.createElement(HoyPanel,{quotes:quotes, pedidos:pedidos, actividades:actividades, mine:mine, onOpenFicha:onGoTracker, setView:setView, onGoPlan:onGoPlan}),
+    React.createElement('div',{className:'ebc-sec'}, React.createElement('h2',null,'Todos los trabajos ',React.createElement('b',null,'pendientes')), React.createElement('span',null,'Prioridad, plazo y responsables. Lo que escribas se guarda al salir del campo')),
     rows.length===0
       ? React.createElement('div',{style:{background:'var(--bgw,#fff)',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:12,padding:'48px',textAlign:'center',color:'var(--c94A3B8,#94A3B8)',fontSize:14}},'No hay trabajos pendientes. Todo al día.')
       : React.createElement('div',{className:'ebc-tw'},
