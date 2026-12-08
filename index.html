@@ -3861,6 +3861,7 @@ function ClientesView({
 }
 
 // ── PrintDoc ──────────────────────────────────────────────────────────────────
+const EBC_LOGO_SVG = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNDEiIGhlaWdodD0iMzIwIiB2aWV3Qm94PSIwIDAgMzQxIDMyMCI+PHBhdGggZD0iTSAxNjguNSA0LjAgTCAxNTQuMyA4Ny40IEwgMTk4LjUgODQuOCBMIDE3Mi44IDE1OS42IEwgMjE3LjIgMTYxLjEgTCAyMDYuMyAxODAuMyBMIDE2NS45IDE5Ny4yIEwgMTY3LjAgMTkzLjYgTCAxMTkuOCAxOTguMSBMIDE0Ni42IDEyMS40IEwgMTAxLjYgMTI0LjQgWiIgZmlsbD0iI0VDNkMwQyIvPjxwYXRoIGQ9Ik0gMTgwLjYgMjI0LjEgTCAxMjcuNCAzMTYuMyBMIDE1NC45IDIzMy40IFoiIGZpbGw9IiNFQzZDMEMiLz48cGF0aCBkPSJNIDE4OC40IDIxNC4xIEMgMTAxLjQgMjQ3LjcgMjIuMiAyNTIuNSAxMS41IDIyNC44IEMgNC4wIDIwNS40IDMyLjEgMTc1LjEgNzkuNiAxNDcuMiBDIDQ1LjIgMTY5LjMgMjUuNiAxOTIuMiAzMS40IDIwNy40IEMgNDAuNiAyMzEuMSAxMDguNCAyMjcuMCAxODIuOCAxOTguMiBDIDI1Ny4yIDE2OS41IDMxMC4xIDEyNi45IDMwMC45IDEwMy4yIEMgMjk1LjMgODguNiAyNjcuMyA4NC41IDIyOS4yIDkwLjQgQyAyODAuNSA4MC40IDMxOS4yIDg0LjMgMzI2LjQgMTAzLjEgQyAzMzcuMiAxMzAuOCAyNzUuMyAxODAuNSAxODguNCAyMTQuMSIgZmlsbD0iIzE1MTUxNCIvPjwvc3ZnPg==";
 function PrintDoc({
   q
 }) {
@@ -3871,124 +3872,33 @@ function PrintDoc({
   const addr = addrOf(cl);
   const totalPagado = (q.pagos || []).reduce((s, p) => s + parseFloat(p.monto || 0), 0);
   const resta = Math.max(0, total - totalPagado);
-  const PS = ({
-    title,
-    rows,
-    sub,
-    hidden,
-    hideCant,
-    fs = 11
-  }) => {
+  const _m = (n) => { var v = parseFloat(n) || 0; var r = Math.round(v * 100) / 100; return "$ " + r.toLocaleString("es-AR", { minimumFractionDigits: (Math.abs(r % 1) > 0.001 ? 2 : 0), maximumFractionDigits: 2 }); };
+  const INK = "#151514", MUT = "#7A7974", LN = "#E3E3E1", LN2 = "#EDEDEB";
+  const lblS = { fontSize: 8.5, letterSpacing: "0.2em", textTransform: "uppercase", color: MUT, fontWeight: 500 };
+  const PS = ({ title, bold, rows, sub, hidden, hideCant, fs = 11 }) => {
     if(hidden||!rows||rows.length===0||rows.every(r=>!r.desc||parseFloat(r.pu)===0)) return null;
-    const _pad = fs < 11 ? "3px 9px" : "6px 10px";
-    return /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginBottom: 22
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      fontWeight: 700,
-      color: "#64748B",
-      textTransform: "uppercase",
-      letterSpacing: "0.1em",
-      marginBottom: 6,
-      borderLeft: `3px solid ${ORANGE}`,
-      paddingLeft: 8
-    }
-  }, title), /*#__PURE__*/React.createElement("table", {
-    style: {
-      width: "100%",
-      borderCollapse: "collapse",
-      tableLayout: "fixed",
-      fontSize: fs
-    }
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", {
-    style: {
-      backgroundColor: "#F1F5F9"
-    }
-  }, (hideCant?["Ítem", "Descripción", "P.Unit.", "Total"]:["Ítem", "Descripción", "P.Unit.", "Cant.", "Total"]).map((h, i) => /*#__PURE__*/React.createElement("th", {
-    key: i,
-    style: {
-      padding: "6px 10px",
-      fontSize: 10,
-      fontWeight: 700,
-      color: "#64748B",
-      textTransform: "uppercase",
-      letterSpacing: "0.06em",
-      border: "1px solid #E2E8F0",
-      textAlign: i >= 2 ? "right" : i === 0 ? "center" : "left",
-      whiteSpace: h === "Descripción" ? "normal" : "nowrap",
-      ...({ "Ítem": { width: 30 }, "Cant.": { width: 42 }, "P.Unit.": { width: 128 }, "Total": { width: 132 } }[h] || {})
-    }
-  }, h)))), /*#__PURE__*/React.createElement("tbody", null, rows.map((r, i) => {
-    const t = parseFloat(r.pu || 0) * parseFloat(r.qty || 0);
-    return /*#__PURE__*/React.createElement("tr", {
-      key: r.id,
-      style: {
-        backgroundColor: i % 2 === 0 ? "#fff" : "#FAFAFA"
-      }
-    }, /*#__PURE__*/React.createElement("td", {
-      style: {
-        padding: _pad,
-        textAlign: "center",
-        color: "#94A3B8",
-        border: "1px solid #E2E8F0"
-      }
-    }, i + 1), /*#__PURE__*/React.createElement("td", {
-      style: {
-        padding: _pad,
-        border: "1px solid #E2E8F0"
-      }
-    }, r.desc || "—"), /*#__PURE__*/React.createElement("td", {
-      style: {
-        padding: _pad,
-        textAlign: "right",
-        whiteSpace: "nowrap",
-        border: "1px solid #E2E8F0"
-      }
-    }, "$ ", fmt(r.pu)), !hideCant&&/*#__PURE__*/React.createElement("td", {
-      style: {
-        padding: _pad,
-        textAlign: "right",
-        whiteSpace: "nowrap",
-        border: "1px solid #E2E8F0"
-      }
-    }, r.qty), /*#__PURE__*/React.createElement("td", {
-      style: {
-        padding: _pad,
-        textAlign: "right",
-        fontWeight: 600,
-        whiteSpace: "nowrap",
-        border: "1px solid #E2E8F0"
-      }
-    }, "$ ", fmt(t)));
-  })), /*#__PURE__*/React.createElement("tfoot", null, /*#__PURE__*/React.createElement("tr", {
-    style: {
-      backgroundColor: "#F8FAFC"
-    }
-  }, /*#__PURE__*/React.createElement("td", {
-    colSpan: 4,
-    style: {
-      padding: "7px 10px",
-      fontWeight: 700,
-      fontSize: 11,
-      color: "#475569",
-      textTransform: "uppercase",
-      letterSpacing: "0.06em",
-      border: "1px solid #E2E8F0"
-    }
-  }, "SUBTOTAL | ", title), /*#__PURE__*/React.createElement("td", {
-    style: {
-      padding: "7px 10px",
-      textAlign: "right",
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 13,
-      whiteSpace: "nowrap",
-      border: "1px solid #E2E8F0"
-    }
-  }, "$ ", fmt(sub))))));
+    const fz = fs + 1, pad = fs < 11 ? "4px 8px 4px 0" : "6px 8px 6px 0";
+    const th = (t, al, last) => React.createElement("th", { style: Object.assign({}, lblS, { textAlign: al, padding: last ? "8px 0 6px 0" : "8px 8px 6px 0", borderBottom: "1px solid " + LN, whiteSpace: "nowrap" }) }, t);
+    return React.createElement("div", { style: { marginTop: 20 } },
+      React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingBottom: 7, borderBottom: "1.5px solid " + INK } },
+        React.createElement("div", { style: { fontSize: 19, fontWeight: 300, letterSpacing: "-0.02em", color: INK } }, title, bold ? React.createElement("b", { style: { fontWeight: 700 } }, bold) : null),
+        React.createElement("div", { style: { fontSize: 11, color: MUT } }, rows.length + (rows.length === 1 ? " ítem" : " ítems"))),
+      React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontSize: fz, color: INK } },
+        React.createElement("colgroup", null, React.createElement("col", { style: { width: 30 } }), React.createElement("col", null), React.createElement("col", { style: { width: 108 } }), !hideCant && React.createElement("col", { style: { width: 50 } }), React.createElement("col", { style: { width: 112 } })),
+        React.createElement("thead", null, React.createElement("tr", null, th("#", "left"), th("Descripción", "left"), th("Precio unit.", "right"), !hideCant && th("Cant.", "center"), th("Total", "right", true))),
+        React.createElement("tbody", null, rows.map((r, k) => {
+          const t = parseFloat(r.pu || 0) * parseFloat(r.qty || 0);
+          return React.createElement("tr", { key: r.id || k },
+            React.createElement("td", { style: { padding: pad, borderBottom: "1px solid " + LN2, color: "#A3A29E", verticalAlign: "top" } }, String(k + 1).padStart(2, "0")),
+            React.createElement("td", { style: { padding: pad, borderBottom: "1px solid " + LN2, lineHeight: 1.35, verticalAlign: "top" } }, r.desc || "—"),
+            React.createElement("td", { style: { padding: pad, borderBottom: "1px solid " + LN2, textAlign: "right", whiteSpace: "nowrap", verticalAlign: "top" } }, _m(r.pu)),
+            !hideCant && React.createElement("td", { style: { padding: pad, borderBottom: "1px solid " + LN2, textAlign: "center", verticalAlign: "top" } }, r.qty),
+            React.createElement("td", { style: { padding: pad, paddingRight: 0, borderBottom: "1px solid " + LN2, textAlign: "right", whiteSpace: "nowrap", fontWeight: 600, verticalAlign: "top" } }, _m(t)));
+        })),
+        React.createElement("tfoot", null, React.createElement("tr", null,
+          React.createElement("td", null),
+          React.createElement("td", { colSpan: hideCant ? 2 : 3, style: Object.assign({}, lblS, { padding: "11px 8px 0 0" }) }, "Subtotal"),
+          React.createElement("td", { style: { padding: "9px 0 0 0", textAlign: "right", whiteSpace: "nowrap", fontWeight: 600, fontSize: fz + 1 } }, _m(sub))))));
   };
   // ── Paginado: intentar 1 hoja; si hay muchos ítems, achicar fuente o cortar limpio (MdO en hoja 1, resto en hoja 2) ──
   const _mdoRows = (q.mdo||[]).filter(r=>r.desc&&r.desc.trim()&&parseFloat(r.pu)>0);
@@ -4005,324 +3915,77 @@ function PrintDoc({
   const _estMain = 300 /*encabezado+info*/ + (_forceSplit ? 0 : 90 /*2 títulos+thead*/ + (_mdoRows.length + _matRows.length) * _rowH + 70 /*2 subtotales*/) + 150 /*totales*/ + 90 /*condiciones cortas*/;
   const _estInfo = 44 /*título*/ + Math.ceil(_infoTxtLen / 80) * (_fs < 11 ? 15 : 20) + _infoBullets * 6;
   const _infoNewPage = _hasInfo && !_forceSplit && (_estMain + _estInfo > _PAGE_H) && (_estMain > 560);
-  return /*#__PURE__*/React.createElement("div", {
+  const _rubros = (function(){ var arr = Array.isArray(q.tipoTrabajo) ? q.tipoTrabajo : [q.tipoTrabajo || "electricidad"]; var L = { electricidad: "Electricidad", pintura: "Pintura", plomeria: "Plomería", gas: "Gas", herreria: "Herrería" }; var v = arr.filter(Boolean).map(function(t){ return L[t] || (t.charAt(0).toUpperCase() + t.slice(1)); }); return v.length > 1 ? v.slice(0, -1).join(", ") + " y " + v[v.length - 1] : (v[0] || "Presupuesto"); })();
+  const _MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const _fechaLarga = (function(){ var f = String(q.fecha || "").slice(0, 10).split("-"); if (f.length < 3) return fmtFecha(q.fecha); return parseInt(f[2], 10) + " de " + _MESES[parseInt(f[1], 10) - 1] + " de " + f[0]; })();
+  const _cell = (lab, val, span) => React.createElement("div", { style: { padding: "9px 14px 9px 0", borderBottom: "1px solid " + LN, gridColumn: span ? "1 / -1" : "auto" } },
+    React.createElement("div", { style: lblS }, lab), React.createElement("div", { style: { fontSize: 13, fontWeight: 500, color: INK, marginTop: 4 } }, val));
+  const _infoCells = [ _cell("Cliente", cl.nombre || "—") ];
+  if (cl.administracion) _infoCells.push(_cell("Administración", cl.administracion));
+  _infoCells.push(_cell("Teléfono", cl.telefonoAdm || cl.telefono || "—"));
+  if (cl.telefonoAdm && cl.telefono) _infoCells.push(_cell("Tel. directo cliente", cl.telefono));
+  _infoCells.push(_cell("Dirección de la obra", addr || "—", true));
+  const _secTit = (light, bold) => React.createElement("div", { style: { fontSize: 15, fontWeight: 300, letterSpacing: "-0.01em", color: INK } }, light, React.createElement("b", { style: { fontWeight: 700 } }, bold));
+  return React.createElement("div", {
     className: "print-page",
-    style: {
-      backgroundColor: "#fff",
-      padding: "40px 48px",
-      maxWidth: 760,
-      margin: "0 auto",
-      boxShadow: "0 4px 24px rgba(0,0,0,0.12)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
-      borderBottom: `3px solid ${NAVY}`,
-      paddingBottom: 20,
-      marginBottom: 26
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("img", {
-    src: "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjQ0Ij4KICA8ZWxsaXBzZSBjeD0iMjQiIGN5PSIyNiIgcng9IjIwIiByeT0iOCIgc3Ryb2tlPSIjMEEwRjFFIiBzdHJva2Utd2lkdGg9IjIuMiIgZmlsbD0ibm9uZSIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwIDI0IDI2KSIvPgogIDxwYXRoIGQ9Ik0yOCA1IEwxNiAyNiBIMjMgTDIwIDQzIEwzMiAyMiBIMjUgWiIgZmlsbD0iI0YyNkIxRCIvPgo8L3N2Zz4=",
-    style: { width: 44, height: 44, flexShrink: 0 }
-  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontFamily: "'Oswald',system-ui",
-      fontSize: 24,
-      fontWeight: 700,
-      color: NAVY,
-      lineHeight: 1
-    }
-  }, "ELECTRO BC"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 9,
-      color: "#64748B",
-      letterSpacing: "0.22em",
-      textTransform: "uppercase",
-      marginTop: 4
-    }
-  }, "SERVICIOS INTEGRALES"))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "right"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontFamily: "'Oswald',system-ui",
-      fontSize: 13,
-      fontWeight: 700,
-      color: "#94A3B8",
-      letterSpacing: "0.12em",
-      textTransform: "uppercase"
-    }
-  }, "Presupuesto", (() => {
-    const arr = Array.isArray(q.tipoTrabajo) ? q.tipoTrabajo : [q.tipoTrabajo || "electricidad"];
-    const v = arr.filter(t => t && t !== "electricidad");
-    return v.length ? " — " + v.map(t => t.toUpperCase()).join(" + ") : "";
-  })()), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontFamily: "'Oswald',system-ui",
-      fontSize: 26,
-      fontWeight: 700,
-      color: NAVY
-    }
-  }, "#", q.numero), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#64748B",
-      marginTop: 2
-    }
-  }, fmtFecha(q.fecha)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      backgroundColor: "#F8FAFC",
-      borderRadius: 8,
-      padding: "14px 18px",
-      marginBottom: 24,
-      border: "1px solid #E2E8F0"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      fontWeight: 700,
-      color: "#94A3B8",
-      textTransform: "uppercase",
-      letterSpacing: "0.1em",
-      marginBottom: 10
-    }
-  }, "Informaci\xF3n"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr 1fr",
-      gap: "8px 24px"
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      color: "#94A3B8",
-      marginBottom: 1
-    }
-  }, "Nombre"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 600,
-      color: NAVY,
-      fontSize: 13
-    }
-  }, cl.nombre || "—")), cl.administracion && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      color: "#94A3B8",
-      marginBottom: 1
-    }
-  }, "Administraci\xF3n"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 600,
-      color: ORANGE,
-      fontSize: 13
-    }
-  }, cl.administracion)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      color: "#94A3B8",
-      marginBottom: 1
-    }
-  }, "Tel\xE9fono contacto"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 600,
-      color: NAVY,
-      fontSize: 13
-    }
-  }, cl.telefonoAdm || cl.telefono || "—")), cl.telefonoAdm && cl.telefono && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      color: "#94A3B8",
-      marginBottom: 1
-    }
-  }, "Tel. directo cliente"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 600,
-      color: NAVY,
-      fontSize: 13
-    }
-  }, cl.telefono)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      gridColumn: "1/-1"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      color: "#94A3B8",
-      marginBottom: 1
-    }
-  }, "Direcci\xF3n del proyecto"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 600,
-      color: NAVY,
-      fontSize: 13
-    }
-  }, addr || "—")))), /*#__PURE__*/React.createElement(PS, {
-    title: "Costo de Mano de Obra",
-    rows: _mdoRows,
-    sub: subMdo,
-    fs: _fs
-  }), /*#__PURE__*/React.createElement("div", {
-    style: _forceSplit ? { pageBreakBefore: "always", breakBefore: "page" } : {}
-  }, /*#__PURE__*/React.createElement(PS, {
-    title: "Costo de Materiales",
-    rows: _matRows,
-    sub: subMat,
-    hidden: subMat===0,
-    fs: _fs
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      justifyContent: "flex-end",
-      marginBottom: 22
-    }
-  }, /*#__PURE__*/React.createElement("table", {
-    style: {
-      minWidth: 300,
-      fontSize: 13
-    }
-  }, /*#__PURE__*/React.createElement("tbody", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
-    style: {
-      padding: "5px 0 5px 0",
-      color: "#64748B"
-    }
-  }, "Subtotal Mano de Obra"), /*#__PURE__*/React.createElement("td", {
-    style: {
-      padding: "5px 0",
-      textAlign: "right",
-      fontVariantNumeric: "tabular-nums"
-    }
-  }, "$ ", fmt(subMdo))), /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
-    style: {
-      padding: "5px 0",
-      color: "#64748B"
-    }
-  }, "Subtotal Materiales"), /*#__PURE__*/React.createElement("td", {
-    style: {
-      padding: "5px 0",
-      textAlign: "right",
-      fontVariantNumeric: "tabular-nums"
-    }
-  }, "$ ", fmt(subMat))), /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
-    colSpan: 2
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      height: 1,
-      backgroundColor: "#E2E8F0",
-      margin: "6px 0"
-    }
-  }))), /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
-    style: {
-      fontFamily: "'Oswald',system-ui",
-      fontSize: 18,
-      fontWeight: 700,
-      color: NAVY,
-      padding: "4px 0"
-    }
-  }, "TOTAL"), /*#__PURE__*/React.createElement("td", {
-    style: {
-      fontFamily: "'Oswald',system-ui",
-      fontSize: 20,
-      fontWeight: 700,
-      color: NAVY,
-      textAlign: "right",
-      fontVariantNumeric: "tabular-nums",
-      padding: "4px 0"
-    }
-  }, "$ ", fmt(total)))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      backgroundColor: "#FFF7ED",
-      border: "1px solid #FED7AA",
-      borderRadius: 8,
-      padding: "12px 16px",
-      marginBottom: 20
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      fontWeight: 700,
-      color: ORANGE,
-      textTransform: "uppercase",
-      letterSpacing: "0.1em",
-      marginBottom: 6
-    }
-  }, "Condiciones"), (function(){
-    var _txt = q.aclaraciones || DEFAULT_ACLARACIONES;
-    var _base = { fontSize: 12, color: "#92400E", lineHeight: 1.7 };
-    return _looksHtml(_txt)
-      ? /*#__PURE__*/React.createElement("div", { className: "ebc-rich ebc-info", style: _base, dangerouslySetInnerHTML: { __html: _txt } })
-      : /*#__PURE__*/React.createElement("div", { style: Object.assign({ whiteSpace: "pre-wrap" }, _base) }, _txt);
-  })()), (function(){
-    var _info = q.infoAdicional || "";
-    if(!_info || !_info.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim()) return null;
-    var _base = { fontSize: 12, color: "#334155", lineHeight: 1.7 };
-    return /*#__PURE__*/React.createElement("div", { style: { marginBottom: 20, paddingTop: _infoNewPage ? 8 : 0, pageBreakBefore: _infoNewPage ? "always" : "auto", breakBefore: _infoNewPage ? "page" : "auto" } },
-      /*#__PURE__*/React.createElement("div", { style: { fontSize: 10, fontWeight: 700, color: ORANGE, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8, borderLeft: "3px solid " + ORANGE, paddingLeft: 8 } }, "Información adicional"),
-      _looksHtml(_info)
-        ? /*#__PURE__*/React.createElement("div", { className: "ebc-rich ebc-info", style: _base, dangerouslySetInnerHTML: { __html: _info } })
-        : /*#__PURE__*/React.createElement("div", { className: "ebc-info", style: Object.assign({ whiteSpace: "pre-wrap" }, _base) }, _info)
-    );
-  })(), (q.adjuntos || []).filter(function(a){ return a && a.dataUrl; }).map(function(a, idx){
-    return /*#__PURE__*/React.createElement("div", { key: a.id || idx, style: { pageBreakBefore: "always", breakBefore: "page", paddingTop: 8 } },
-      /*#__PURE__*/React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 12, borderLeft: "3px solid " + ORANGE, paddingLeft: 8 } }, a.titulo || ("Anexo " + (idx + 1))),
-      /*#__PURE__*/React.createElement("div", { style: { textAlign: "center" } },
-        /*#__PURE__*/React.createElement("img", { src: a.dataUrl, style: { display: "inline-block", maxWidth: "100%", maxHeight: 940, height: "auto", borderRadius: 6, border: "1px solid #E2E8F0" } })
-      )
-    );
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      borderTop: "2px solid #E2E8F0",
-      marginTop: 24,
-      paddingTop: 14,
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "flex-start"
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      fontWeight: 600,
-      color: NAVY
-    }
-  }, "\uD83D\uDCDE 2345 65-3245 (Guillermo) / 280 461-5604 (Federico)"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      color: "#64748B",
-      marginTop: 3
-    }
-  }, "\u2709 electrobc2024@gmail.com"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      color: "#64748B",
-      marginTop: 2
-    }
-  }, "\uD83D\uDCCD La Plata, Buenos Aires")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "right"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontFamily: "'Oswald',system-ui",
-      fontSize: 13,
-      fontWeight: 700,
-      color: NAVY
-    }
-  }, "ELECTRO BC"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 9,
-      color: "#94A3B8",
-      letterSpacing: "0.2em",
-      textTransform: "uppercase"
-    }
-  }, "SERVICIOS INTEGRALES"))));
+    style: { backgroundColor: "#fff", color: INK, padding: "40px 48px 30px", maxWidth: 760, margin: "0 auto", boxShadow: "0 4px 24px rgba(0,0,0,0.12)" }
+  },
+    React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start" } },
+      React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
+        React.createElement("img", { src: EBC_LOGO_SVG, style: { width: 42, height: 40, flexShrink: 0 } }),
+        React.createElement("div", null,
+          React.createElement("div", { style: { fontSize: 18, fontWeight: 700, letterSpacing: "0.02em", color: INK, lineHeight: 1.1 } }, "ELECTRO BC"),
+          React.createElement("div", { style: { fontSize: 8.5, color: MUT, letterSpacing: "0.26em", textTransform: "uppercase", marginTop: 4 } }, "Servicios integrales · La Plata"))),
+      React.createElement("div", { style: { textAlign: "right" } },
+        React.createElement("div", { style: Object.assign({}, lblS, { letterSpacing: "0.26em" }) }, "Presupuesto"),
+        React.createElement("div", { style: { fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: INK, marginTop: 3, lineHeight: 1.1 } }, "N° " + (q.numero || "")),
+        React.createElement("div", { style: { fontSize: 12, color: MUT, marginTop: 3 } }, _fechaLarga))),
+    React.createElement("div", { style: { fontSize: 32, lineHeight: 1.08, fontWeight: 300, letterSpacing: "-0.035em", color: INK, margin: "24px 0 0" } }, _rubros + " · ", React.createElement("b", { style: { fontWeight: 700 } }, cl.nombre || "")),
+    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr", borderTop: "1.5px solid " + INK, marginTop: 16 } }, _infoCells),
+    React.createElement(PS, { title: "Mano de ", bold: "obra", rows: _mdoRows, sub: subMdo, fs: _fs }),
+    React.createElement("div", { style: _forceSplit ? { pageBreakBefore: "always", breakBefore: "page" } : {} },
+      React.createElement(PS, { title: "", bold: "Materiales", rows: _matRows, sub: subMat, hidden: subMat === 0, fs: _fs })),
+    React.createElement("div", { className: "pdf-avoid", style: { display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 22, paddingTop: 12, borderTop: "1.5px solid " + INK } },
+      React.createElement("div", { style: { fontSize: 12, color: "#5C5B57", lineHeight: 1.9 } },
+        "Mano de obra ", React.createElement("b", { style: { color: INK, fontWeight: 500, marginLeft: 8 } }, _m(subMdo)),
+        subMat > 0 ? React.createElement(React.Fragment, null, React.createElement("br"), "Materiales ", React.createElement("b", { style: { color: INK, fontWeight: 500, marginLeft: 8 } }, _m(subMat))) : null),
+      React.createElement("div", { style: { textAlign: "right" } },
+        React.createElement("div", { style: Object.assign({}, lblS, { letterSpacing: "0.26em" }) }, "Total"),
+        React.createElement("div", { style: { fontSize: 32, fontWeight: 700, letterSpacing: "-0.03em", color: INK, marginTop: 2, whiteSpace: "nowrap" } }, _m(total)))),
+    React.createElement("div", { className: "pdf-avoid", style: { display: "grid", gridTemplateColumns: "150px 1fr", gap: 20, marginTop: 22, paddingTop: 12, borderTop: "1px solid " + LN } },
+      _secTit("", "Condiciones"),
+      (function(){
+        var _txt = q.aclaraciones || DEFAULT_ACLARACIONES;
+        var _base = { fontSize: 12, color: "#3A3A37", lineHeight: 1.65 };
+        return _looksHtml(_txt)
+          ? React.createElement("div", { className: "ebc-rich ebc-info", style: _base, dangerouslySetInnerHTML: { __html: _txt } })
+          : React.createElement("div", { style: Object.assign({ whiteSpace: "pre-wrap" }, _base) }, _txt);
+      })()),
+    (function(){
+      var _info = q.infoAdicional || "";
+      if(!_info || !_info.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim()) return null;
+      var _base = { fontSize: 12, color: "#3A3A37", lineHeight: 1.65 };
+      return React.createElement("div", { style: { display: "grid", gridTemplateColumns: "150px 1fr", gap: 20, marginTop: 18, paddingTop: _infoNewPage ? 8 : 12, borderTop: _infoNewPage ? "none" : "1px solid " + LN, pageBreakBefore: _infoNewPage ? "always" : "auto", breakBefore: _infoNewPage ? "page" : "auto" } },
+        _secTit("Información ", "adicional"),
+        _looksHtml(_info)
+          ? React.createElement("div", { className: "ebc-rich ebc-info", style: _base, dangerouslySetInnerHTML: { __html: _info } })
+          : React.createElement("div", { className: "ebc-info", style: Object.assign({ whiteSpace: "pre-wrap" }, _base) }, _info));
+    })(),
+    (q.adjuntos || []).filter(function(a){ return a && a.dataUrl; }).map(function(a, idx){
+      return React.createElement("div", { key: a.id || idx, style: { pageBreakBefore: "always", breakBefore: "page", paddingTop: 8 } },
+        React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingBottom: 7, borderBottom: "1.5px solid " + INK, marginBottom: 14 } },
+          React.createElement("div", { style: { fontSize: 19, fontWeight: 300, letterSpacing: "-0.02em", color: INK } }, "Anexo ", React.createElement("b", { style: { fontWeight: 700 } }, a.titulo || String(idx + 1))),
+          React.createElement("div", { style: { fontSize: 11, color: MUT } }, "Presupuesto N° " + (q.numero || ""))),
+        React.createElement("div", { style: { textAlign: "center" } },
+          React.createElement("img", { src: a.dataUrl, style: { display: "inline-block", maxWidth: "100%", maxHeight: 920, height: "auto", borderRadius: 4 } })));
+    }),
+    React.createElement("div", { className: "pdf-avoid", style: { display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 26, padding: "14px 20px", backgroundColor: INK, color: "#F2F2F0", borderRadius: 4, fontSize: 11 } },
+      React.createElement("div", { style: { lineHeight: 1.7, color: "#D9D8D4" } },
+        React.createElement("b", { style: { color: "#fff", fontWeight: 600 } }, "Guillermo"), " 2345 65-3245 · ", React.createElement("b", { style: { color: "#fff", fontWeight: 600 } }, "Federico"), " 280 461-5604",
+        React.createElement("br"), "electrobcservicios@gmail.com · La Plata, Buenos Aires"),
+      React.createElement("div", { style: { textAlign: "right" } },
+        React.createElement("div", { style: { fontSize: 13, fontWeight: 700, color: "#fff" } }, "electrobc.com.ar"),
+        React.createElement("div", { style: { color: "#EC6C0C" } }, "@somoselectrobc"))));
 }
 
 // ── PDF Overlay ───────────────────────────────────────────────────────────────
