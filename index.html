@@ -113,6 +113,43 @@ html[data-theme=dark] .ebc-brand svg path[fill="#151514"]{fill:#F2F2F0}
 .ebc-app main button[style*="border-radius: 8px"],.ebc-app main button[style*="border-radius: 7px"],.ebc-app main button[style*="border-radius: 6px"]{border-radius:99px!important}
 .ebc-app main input,.ebc-app main select,.ebc-app main textarea{border-radius:4px!important}
 @media (max-width:768px){.ebc-h1-xl{font-size:32px}.ebc-kpi{grid-template-columns:1fr 1fr}.ebc-kpi>*:nth-child(odd){padding-left:0;border-left:0}.ebc-kpi>*{border-bottom:1px solid var(--ln)}.ebc-kpi b{font-size:26px}.ebc-app main{padding:0}}
+
+/* ── Navegación como la web (electrobc.com.ar) ── */
+.ebc-tb{display:flex;justify-content:space-between;align-items:center;gap:12px;height:34px;padding:0 28px;background:#151514;color:#F2F2F0;font-size:13px;flex-shrink:0}
+.ebc-tb-l{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;color:#F2F2F0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ebc-tb-l i{width:9px;height:9px;border-radius:50%;background:#EC6C0C;box-shadow:0 0 0 3px rgba(236,108,12,.25);margin-right:4px;flex-shrink:0}
+.ebc-tb-l b{color:#EC6C0C;font-weight:600}.ebc-tb-l span{color:#F2F2F0}
+span.ebc-tb-l{color:#B4B3AD}
+.ebc-tb-r{display:flex;align-items:center;gap:18px;flex-shrink:0}
+.ebc-tb-r a{color:#D9D8D4;text-decoration:none}.ebc-tb-r a:hover{color:#fff}
+.ebc-tb .ebc-usr{color:#D9D8D4;font-size:13px}.ebc-tb .ebc-usr:hover{color:#fff}
+.ebc-tb .ebc-tg{border-color:#3A3A37;padding:1px}.ebc-tb .ebc-tg button{width:24px;height:20px;font-size:11px;color:#8E8D88}.ebc-tb .ebc-tg button.on{background:#F2F2F0;color:#151514}
+.ebc-hd{height:84px!important;gap:34px!important;border-bottom:1px solid var(--ln)}
+.ebc-brand svg{width:40px!important;height:38px!important}.ebc-brand strong{font-size:16px!important}.ebc-brand small{font-size:10px!important;margin-top:2px}
+.ebc-nav{margin-left:auto;gap:34px!important}
+.ebc-nav>button,.ebc-grp>button{font-size:15px!important;color:#3A3A37;border-bottom:0!important;margin-bottom:0!important;position:relative}
+html[data-theme=dark] .ebc-nav>button,html[data-theme=dark] .ebc-grp>button{color:#B4B3AD}
+.ebc-nav>button.on,.ebc-grp>button.on{color:var(--ink)!important;font-weight:400!important}
+.ebc-nav>button.on:after,.ebc-grp>button.on:after{content:"";position:absolute;left:0;right:0;bottom:24px;height:1px;background:var(--ink)}
+.ebc-hd-r{margin-left:0!important;gap:14px!important}
+.ebc-srch{width:44px;height:44px;min-width:0!important;padding:0!important;justify-content:center;border:1px solid var(--ln)!important;border-radius:50%!important}
+.ebc-srch .ebc-nav-desktop{display:none!important}.ebc-srch-i{font-size:18px!important;color:var(--ink)}
+.ebc-new{background:none!important;color:var(--ink)!important;border:1px solid var(--ink)!important;height:44px!important;padding:0 20px!important;font-weight:400!important;font-size:15px!important}
+.ebc-new:hover,.ebc-new.on{background:var(--ink)!important;color:var(--sf)!important}
+.ebc-burg{width:44px!important;height:44px!important;border:1px solid var(--ink)!important;border-radius:50%;padding:0!important}
+.ebc-burg span{width:16px!important;gap:5px!important;position:relative}.ebc-burg i{height:1.5px!important;transition:transform .2s}
+.ebc-burg.x i:first-child{transform:translateY(3.25px) rotate(45deg)}.ebc-burg.x i:last-child{transform:translateY(-3.25px) rotate(-45deg)}
+.ebc-mm{top:118px!important;background:var(--sf)!important;padding:4px 20px 28px!important;border-top:1px solid var(--ln)}
+.ebc-mm button,.ebc-mm a{color:var(--ink)!important;text-decoration:none}
+.ebc-mm-big,.ebc-mm-sm{font-size:22px!important;font-weight:300!important;letter-spacing:-.02em;padding:14px 0!important;border-bottom:1px solid var(--ln)!important;display:flex;align-items:center;width:100%}
+.ebc-mm-big.on,.ebc-mm-sm.on{font-weight:600!important}
+.ebc-mm-big.on:after,.ebc-mm-sm.on:after{background:#EC6C0C!important}
+.ebc-mm-g{margin:22px 0 4px!important}
+.ebc-mm-cta{margin-top:24px;flex-shrink:0;height:50px;border-radius:99px!important;background:#151514!important;color:#F4F2EE!important;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center!important}
+html[data-theme=dark] .ebc-mm-cta{background:#F2F2F0!important;color:#151514!important}
+@media (max-width:1280px){.ebc-nav{gap:22px!important}.ebc-hd{gap:22px!important}}
+@media (max-width:1100px){.ebc-brand small{display:none}.ebc-nav>button,.ebc-grp>button{font-size:14px!important}.ebc-nav{gap:16px!important}}
+@media (max-width:768px){.ebc-tb{padding:0 16px}.ebc-hd{height:76px!important;padding:0 16px!important}.ebc-mm{top:110px!important}.ebc-hd-r{margin-left:auto!important}.ebc-brand small{display:none}}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -8725,10 +8762,19 @@ function App() {
       flexDirection: "column",
       height: "100vh"
     }
-  }, React.createElement("header", { className: "no-print ebc-hd" },
+  }, React.createElement("div", { className: "no-print ebc-tb" },
+    nPorCotizar>0
+      ? React.createElement("button",{type:"button",className:"ebc-tb-l",onClick:function(){ setView("pedidos"); setMenuOpen(false); }}, React.createElement("i",null), React.createElement("b",null, nPorCotizar+" por cotizar"), React.createElement("span",{className:"ebc-nav-desktop"}," · pedidos esperando presupuesto"))
+      : React.createElement("span",{className:"ebc-tb-l"}, "Gestión interna · La Plata"),
+    React.createElement("div",{className:"ebc-tb-r"},
+      React.createElement("a",{href:"https://electrobc.com.ar",target:"_blank",rel:"noopener",className:"ebc-nav-desktop"},"Ver la web →"),
+      React.createElement(ThemeToggle, null),
+      React.createElement("button", { type:"button", className:"ebc-usr", title:"Cerrar sesión", onClick: ebcLogout }, ebcUserLabel(), " · Salir")
+    )
+  ), React.createElement("header", { className: "no-print ebc-hd" },
     React.createElement("button", { type:"button", className:"ebc-brand", onClick:function(){ setView("inicio"); setMenuOpen(false); }, title:"Inicio" },
       React.createElement("span", { dangerouslySetInnerHTML:{ __html: PZ_LOGO } }),
-      React.createElement("span", { className:"ebc-brand-t" }, React.createElement("strong", null, "ELECTRO BC"), React.createElement("small", null, "Gestión"))
+      React.createElement("span", { className:"ebc-brand-t" }, React.createElement("strong", null, "ELECTRO BC"), React.createElement("small", null, "Gestión · La Plata"))
     ),
     React.createElement("nav", { className: "ebc-nav-desktop ebc-nav" }, (function(){
       function nbtn(item){
@@ -8755,10 +8801,8 @@ function App() {
     })()),
     React.createElement("div", { className:"ebc-hd-r" },
       React.createElement("button", { type:"button", className:"ebc-srch", title:"Buscar presupuestos, clientes o materiales", onClick:function(){ setSearchQ(""); setSearchOpen(true); } }, React.createElement("span",{className:"ebc-srch-i"},"⌕"), React.createElement("span",{className:"ebc-nav-desktop"},"Buscar")),
-      React.createElement("button", { type:"button", className:"ebc-new ebc-nav-desktop", onClick:function(){ setView("form"); } }, "+ Nuevo presupuesto"),
-      React.createElement(ThemeToggle, null),
-      React.createElement("button", { type:"button", className:"ebc-usr ebc-nav-desktop", title:"Cerrar sesión", onClick: ebcLogout }, React.createElement("b",null,ebcUserLabel()), " · Salir"),
-      React.createElement("button", { type:"button", className:"ebc-hamburger ebc-burg", "aria-label":"Menú", onClick:function(){ setMenuOpen(function(o){return !o;}); } }, menuOpen ? "✕" : React.createElement("span",null,React.createElement("i"),React.createElement("i"),React.createElement("i")))
+      React.createElement("button", { type:"button", className:"ebc-new ebc-nav-desktop"+(view==="form"?" on":""), onClick:function(){ setView("form"); } }, "Nuevo presupuesto"),
+      React.createElement("button", { type:"button", className:"ebc-hamburger ebc-burg"+(menuOpen?" x":""), "aria-label":"Menú", onClick:function(){ setMenuOpen(function(o){return !o;}); } }, React.createElement("span",null,React.createElement("i"),React.createElement("i")))
     )
   ), menuOpen && React.createElement("div", { className: "ebc-menu-overlay ebc-mm" },
     navMain.map(function(item){
@@ -8768,10 +8812,9 @@ function App() {
     .concat(navFin.map(function(item){
       return React.createElement("button",{ key:item.id, type:"button", className: "ebc-mm-sm"+(view===item.id?" on":""), onClick:function(){ setView(item.id); setMenuOpen(false); } }, item.label);
     })).concat([
-      React.createElement("div",{key:"mft",className:"ebc-mm-ft"},
-        React.createElement("button",{type:"button",className:"ebc-new",onClick:function(){setMenuOpen(false);setShowConsol(true);}},"Descargar consolidado"),
-        React.createElement("button",{type:"button",className:"ebc-mm-out",onClick:ebcLogout}, ebcUserLabel()+" · Salir")
-      )
+      React.createElement("button",{key:"cons",type:"button",className:"ebc-mm-sm",onClick:function(){setMenuOpen(false);setShowConsol(true);}},"Descargar consolidado"),
+      React.createElement("a",{key:"web",href:"https://electrobc.com.ar",target:"_blank",rel:"noopener",className:"ebc-mm-sm"},"Ver la web →"),
+      React.createElement("button",{key:"np",type:"button",className:"ebc-mm-cta",onClick:function(){setMenuOpen(false);setView("form");}},"Nuevo presupuesto →")
     ])
   ),
   /*#__PURE__*/React.createElement("main", {
