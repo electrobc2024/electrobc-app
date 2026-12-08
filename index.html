@@ -8812,6 +8812,21 @@ function App() {
   const [fichaBack, setFichaBack] = useState("tracker");
   const openFicha = function(id){ setFichaBack(function(b){ return view==="trabajo" ? b : view; }); setFichaId(id); setView("trabajo"); };
   React.useEffect(function(){ try { localStorage.setItem("ebc-last-view", view); } catch(e){} }, [view]);
+  // ── Links directos: cada pantalla y cada ficha tienen su dirección ──
+  const RUTAS = {inicio:"/", pedidos:"/trabajos/por-cotizar", tracker:"/trabajos/presupuestos", clients:"/trabajos/clientes", form:"/presupuesto/nuevo", planificacion:"/agenda", movimientos:"/plata", dashboard:"/plata/salud", personal:"/plata/personal", catMdo:"/catalogo/mano-de-obra", catMat:"/catalogo/materiales", backups:"/catalogo/copias"};
+  const rutaActual = function(){ return (window.location.pathname||"/").replace(/\/+$/,"") || "/"; };
+  const leerRuta = function(qs){
+    var p = rutaActual(); var m = /^\/trabajos\/(\d+)$/.exec(p);
+    if (m) { var f = (qs||[]).find(function(q){ return String(q.numero)===m[1] || String(parseInt(q.numero,10))===String(parseInt(m[1],10)); }); return f ? {v:"trabajo", id:f.id} : (qs&&qs.length ? {v:"tracker"} : null); }
+    for (var k in RUTAS) { if (RUTAS[k]===p) return {v:k}; }
+    return null;
+  };
+  const rutaLista = useRef(false);
+  const rutaPend = useRef("");
+  React.useEffect(function(){
+    var onPop = function(){ var r = leerRuta(window.__ebc_quotes||[]); if(!r) r={v:"inicio"}; if(r.id) setFichaId(r.id); setView(r.v); };
+    window.addEventListener("popstate", onPop); return function(){ window.removeEventListener("popstate", onPop); };
+  }, []);
   const [quotes, setQuotes] = useState([]);
   const [quote, setQuote] = useState(null);
   const [catalog, setCatalog] = useState({
@@ -8984,6 +8999,22 @@ function App() {
     if(Array.isArray(data.pedidos)){ handlePedidos(data.pedidos); }
   };
   React.useEffect(function(){window.__ebc_quotes=quotes;window.__ebc_highlight=function(id){setTrackerHighlight(id);setView("tracker");};},[quotes]);
+  React.useEffect(function(){
+    if (rutaLista.current) return;
+    var p = rutaActual();
+    if (/^\/trabajos\/\d+$/.test(p) && (!quotes || quotes.length===0) && loading) return;
+    var r = leerRuta(quotes); rutaLista.current = true;
+    if (r) { rutaPend.current = r.v; if (r.id) setFichaId(r.id); setView(r.v); }
+  }, [quotes, loading]);
+  React.useEffect(function(){
+    if (!rutaLista.current) return;
+    if (rutaPend.current && rutaPend.current!==view) return;
+    var primera = rutaPend.current!==null; rutaPend.current = null;
+    var dest = RUTAS[view];
+    if (view==="trabajo") { var q=(quotes||[]).find(function(x){ return x.id===fichaId; }); dest = q ? "/trabajos/"+String(q.numero) : null; }
+    if (!dest) return;
+    if (rutaActual()!==dest) { try { window.history[primera?"replaceState":"pushState"]({v:view}, "", dest + window.location.search); } catch(e){} }
+  }, [view, fichaId, quotes]);
   const deepLinkDone = useRef(false);
   React.useEffect(function(){
     if (deepLinkDone.current) return;
