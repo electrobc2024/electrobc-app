@@ -356,6 +356,7 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-evo-tt b{display:block;font-weight:600;margin-bottom:6px}
 .ebc-evo-tt div{display:flex;justify-content:space-between;gap:8px;margin-top:2px}.ebc-evo-tt span{color:var(--mut,#6B6B68)}.ebc-evo-tt .neg{color:#EC6C0C}
 .ebc-evo-n{font-size:12px;color:var(--mut,#6B6B68);margin:10px 0 0}
+.ebc-sec-t{margin:0 0 10px;font-size:22px;font-weight:300;letter-spacing:-.01em;color:var(--ink,#151514)}.ebc-sec-t b{font-weight:600}
 .ebc-trk-cards{display:flex;flex-direction:column}
 .ebc-trk-card{padding:16px 2px;border-bottom:1px solid var(--ln)}
 .ebc-trk-card .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -425,8 +426,24 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-ag-x:hover{border-color:var(--ink)!important}
 .ebc-ag-bar>div>div:last-child>button{border-radius:99px!important}
 </style>
+<style>
+.ebc-load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#151514;font-family:'Inter Tight',system-ui,sans-serif;z-index:5}
+.ebc-load.dk{background:#121211;color:#F2F2EF}
+.ebc-load .in{display:flex;flex-direction:column;align-items:center;gap:18px;animation:ebcLdIn .4s ease both}
+.ebc-load .br{display:flex;align-items:center;gap:12px}
+.ebc-load .br b{display:block;font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1}
+.ebc-load .br small{display:block;font-size:10px;letter-spacing:.28em;opacity:.55;margin-top:6px}
+.ebc-load .bar{width:180px;height:2px;background:rgba(127,127,120,.2);border-radius:2px;overflow:hidden;position:relative}
+.ebc-load .bar i{position:absolute;top:0;left:0;height:100%;width:40%;background:currentColor;border-radius:2px;animation:ebcLdBar 1.1s ease-in-out infinite}
+.ebc-load p{margin:0;font-size:13px;opacity:.55}
+.ebc-load svg path{transform-origin:24px 24px;animation:ebcLdBolt 1.6s ease-in-out infinite}
+@keyframes ebcLdBar{0%{left:-40%}100%{left:100%}}
+@keyframes ebcLdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes ebcLdBolt{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.ebc-load *{animation:none!important}}
+</style>
 </head><body style="margin:0;padding:0;">
-<div id="root"></div>
+<div id="root"><div class="ebc-load" id="ebc-load0"><div class="in"><div class="br"><svg viewBox="0 0 48 48" fill="none" width="56" height="56" aria-hidden="true"><ellipse cx="24" cy="26" rx="20" ry="8" stroke="currentColor" stroke-width="2.2" transform="rotate(-20 24 26)"/><path d="M28 5 L16 26 H23 L20 43 L32 22 H25 Z" fill="#EC6C0C"/></svg><div><b>ELECTRO BC</b><small>GESTIÓN · LA PLATA</small></div></div><div class="bar"><i></i></div><p>Trayendo tus trabajos…</p></div></div><script>try{var t=localStorage.getItem("ebc-theme");if(t==="dark"||((!t||t==="auto")&&matchMedia("(prefers-color-scheme: dark)").matches))document.getElementById("ebc-load0").className+=" dk";}catch(e){}</script></div>
 <script src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -9186,15 +9203,7 @@ function App() {
     setClients(u);
     await saveCl(u);
   }, [clients]);
-  if (loading) return /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      height: "100vh",
-      color: "var(--c94A3B8,#94A3B8)"
-    }
-  }, "Cargando\u2026");
+  if (loading) return React.createElement(EbcLoading, null);
   const nPorCotizar = (pedidos||[]).filter(function(p){ try{ var e=estadoPedido(p); return e==="por_visitar"||e==="por_cotizar"; }catch(err){ return false; } }).length;
   const navVisible = [
     {id:"inicio",  label:"Inicio"},
@@ -10268,7 +10277,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
   }
 
   // ── Styles ─────────────────────────────────────────────────────────────────
-  const card = {backgroundColor:'var(--bgw,#fff)',borderRadius:12,border:'1px solid var(--cE2E8F0,#E2E8F0)',padding:'16px 20px'};
+  const card = {backgroundColor:'transparent',borderRadius:0,borderTop:'1px solid var(--ink,#151514)',padding:'20px 0 12px'};
   const inp = {border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:6,padding:'7px 10px',fontSize:13,width:'100%',backgroundColor:'var(--bgw,#fff)',boxSizing:'border-box'};
 
   // Card KPI reutilizable con botón ⓘ que despliega el detalle del cálculo
@@ -10388,7 +10397,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
       React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr',gap:12}},
         // Categorías
         React.createElement('div',{style:{...card}},
-          React.createElement('div',{style:{fontSize:13,fontWeight:700,color:NAVY_TX,marginBottom:12}},'\u{1F4B8} Egresos por categoría'),
+          React.createElement('h3',{className:'ebc-sec-t'},'Egresos por ',React.createElement('b',null,'categoría')),
           porCat.length===0
             ? React.createElement('div',{style:{color:'var(--c94A3B8,#94A3B8)',fontSize:12,textAlign:'center',padding:'20px 0'}},'Sin egresos en el período')
             : porCat.map(function(cat){
@@ -10407,7 +10416,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
 
         // Ganancia GJF (duplicate removed)
         false && React.createElement('div', { style: { ...card, marginTop: 16, marginBottom: 16 } },
-            React.createElement('div', { style: { fontSize: 13, fontWeight: 700, color: NAVY_TX, marginBottom: 12 } }, 'Origen de los Ingresos (ARS)'),
+            React.createElement('h3',{className:'ebc-sec-t'},'Origen de los ',React.createElement('b',null,'ingresos')),
             React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
               React.createElement('div', null,
                 React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 } },
@@ -10435,7 +10444,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
 
           // 📈 Tarjeta de Origen de los Ingresos
           React.createElement('div', { style: { ...card, marginTop: 16, marginBottom: 16 } },
-            React.createElement('div', { style: { fontSize: 13, fontWeight: 700, color: NAVY_TX, marginBottom: 12 } }, 'Origen de los Ingresos (ARS)'),
+            React.createElement('h3',{className:'ebc-sec-t'},'Origen de los ',React.createElement('b',null,'ingresos')),
             React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
               React.createElement('div', null,
                 React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 } },
@@ -10478,13 +10487,13 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
             var trackMax=Math.max(proxima*1.12, Math.max.apply(null, serie.map(function(x){return x.v;}).concat([1])));
             var fML=function(v){ return '$ '+Math.round(v).toLocaleString('es-AR'); };
             return React.createElement('div',{style:Object.assign({},card,{marginTop:12})},
-              React.createElement('div',{style:{fontSize:13,fontWeight:700,color:NAVY_TX,marginBottom:3}},'Ingresos de mano de obra (meta)'),
+              React.createElement('h3',{className:'ebc-sec-t'},'Ingresos de mano de obra · ',React.createElement('b',null,'meta')),
               React.createElement('div',{style:{fontSize:11,color:'var(--c94A3B8,#94A3B8)',marginBottom:10}},'Solo la parte de mano de obra de lo cobrado (sin materiales). Metas: $10M → $20M → $30M → $40M por mes.'),
               React.createElement('div',{style:{display:'flex',gap:16,flexWrap:'wrap',alignItems:'flex-end',marginBottom:12}},
                 React.createElement('div',null, React.createElement('div',{style:{fontSize:10,fontWeight:700,color:'var(--c94A3B8,#94A3B8)',textTransform:'uppercase'}},'Este mes'), React.createElement('div',{style:{fontFamily:"'Inter Tight',system-ui",fontSize:26,fontWeight:700,color:NAVY_TX}}, fML(actual))),
                 React.createElement('div',{style:{flex:'1 1 220px',minWidth:180}},
                   React.createElement('div',{style:{display:'flex',justifyContent:'space-between',fontSize:11,color:'var(--c64748B,#64748B)',marginBottom:3}}, React.createElement('span',null,'Meta próxima: '+fML(proxima)), React.createElement('span',{style:{fontWeight:700,color:pctMeta>=100?'var(--c166534,#166534)':'var(--cB45309,#B45309)'}}, pctMeta+'%')),
-                  React.createElement('div',{style:{height:12,background:'var(--cF1F5F9,#F1F5F9)',borderRadius:6,overflow:'hidden'}}, React.createElement('div',{style:{width:pctMeta+'%',height:'100%',background:pctMeta>=100?'var(--b16A34A,#16A34A)':ORANGE,borderRadius:6}})),
+                  React.createElement('div',{style:{height:12,background:'var(--cF1F5F9,#F1F5F9)',borderRadius:6,overflow:'hidden'}}, React.createElement('div',{style:{width:pctMeta+'%',height:'100%',background:'var(--ink,#151514)',borderRadius:6}})),
                   React.createElement('div',{style:{fontSize:10,color:'var(--c94A3B8,#94A3B8)',marginTop:3}}, actual>=proxima?'¡Meta alcanzada! 🎉':('Faltan '+fML(proxima-actual)))
                 )
               ),
@@ -10492,12 +10501,12 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
               React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:7}}, serie.map(function(m){ var w=trackMax>0?Math.round(m.v/trackMax*100):0; var goalPos=trackMax>0?(proxima/trackMax*100):90; var esMes=m.key===mesKey; return React.createElement('div',{key:m.key,style:{display:'flex',alignItems:'center',gap:8}},
                 React.createElement('span',{style:{fontSize:10,color:'var(--c64748B,#64748B)',width:52,flexShrink:0,fontWeight:esMes?700:400}}, m.label),
                 React.createElement('div',{style:{position:'relative',flex:1,height:16,background:'var(--cF8FAFC,#F8FAFC)',borderRadius:4,overflow:'hidden'}},
-                  React.createElement('div',{style:{width:w+'%',height:'100%',background:m.v>=proxima?'var(--b16A34A,#16A34A)':(esMes?ORANGE:'var(--c93C5FD,#93C5FD)'),borderRadius:4}}),
-                  React.createElement('div',{style:{position:'absolute',left:goalPos+'%',top:0,bottom:0,width:2,background:'var(--bDC2626,#DC2626)',opacity:0.7}})
+                  React.createElement('div',{style:{width:w+'%',height:'100%',background:m.v>=proxima?'var(--b16A34A,#16A34A)':(esMes?'var(--ink,#151514)':'var(--c93C5FD,#93C5FD)'),borderRadius:4}}),
+                  React.createElement('div',{style:{position:'absolute',left:goalPos+'%',top:0,bottom:0,width:2,background:'var(--mut,#6B6B68)',opacity:0.7}})
                 ),
                 React.createElement('span',{style:{fontSize:10,color:'var(--c475569,#475569)',width:92,flexShrink:0,textAlign:'right',fontWeight:esMes?700:400}}, fML(m.v))
               ); })),
-              React.createElement('div',{style:{fontSize:10,color:'var(--c94A3B8,#94A3B8)',marginTop:6}}, 'La línea roja marca la meta próxima ('+fML(proxima)+').')
+              React.createElement('div',{style:{fontSize:10,color:'var(--c94A3B8,#94A3B8)',marginTop:6}}, 'La línea marca la meta próxima ('+fML(proxima)+').')
             );
           })(),
           (function(){
@@ -10523,7 +10532,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
             var pInp={border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:6,padding:'4px 6px',fontSize:12,width:56,textAlign:'right'};
             return React.createElement('div',{style:Object.assign({},card,{marginTop:12})},
               React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:6}},
-                React.createElement('div',{style:{fontSize:13,fontWeight:700,color:NAVY_TX}},'Reparto de socios'),
+                React.createElement('h3',{className:'ebc-sec-t'},'Reparto de ',React.createElement('b',null,'socios')),
                 React.createElement('div',{style:{display:'flex',gap:6}},
                   React.createElement('select',{value:repMes,onChange:function(e){setRepMes(e.target.value);},style:{border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:6,padding:'4px 6px',fontSize:12,cursor:'pointer'}}, ['01','02','03','04','05','06','07','08','09','10','11','12'].map(function(m,i){ return React.createElement('option',{key:m,value:m}, ML2[i]); })),
                   React.createElement('select',{value:repAno,onChange:function(e){setRepAno(e.target.value);},style:{border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:6,padding:'4px 6px',fontSize:12,cursor:'pointer'}}, anosR.map(function(a){ return React.createElement('option',{key:a,value:a}, a); }))
@@ -10531,8 +10540,8 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
               ),
               React.createElement('div',{style:{fontSize:11,color:'var(--c94A3B8,#94A3B8)',marginBottom:10}},'De los ingresos de mano de obra se restan los sueldos de los empleados y los gastos/inversiones (sin materiales ni compras para clientes). Cada socio se lleva su sueldo real del mes, y lo que sobra va a la caja de Electro BC.'),
               rowR('Ingresos de mano de obra', fM2(ingMO), 'var(--c166534,#166534)'),
-              rowR('− Sueldos de empleados (sin socios)', fM2(sueldosEmp), 'var(--cB91C1C,#B91C1C)'),
-              rowR('− Gastos / inversiones', fM2(gastos), 'var(--cB91C1C,#B91C1C)'),
+              rowR('− Sueldos de empleados (sin socios)', fM2(sueldosEmp), 'var(--ink,#151514)'),
+              rowR('− Gastos / inversiones', fM2(gastos), 'var(--ink,#151514)'),
               rowR('= Disponible (antes de socios)', fM2(excedente), excedente>=0?NAVY_TX:'var(--cB91C1C,#B91C1C)', true),
               React.createElement('div',{style:{display:'flex',gap:8,flexWrap:'wrap',marginTop:10,marginBottom:4,alignItems:'center'}},
                 React.createElement('span',{style:{fontSize:11,fontWeight:700,color:'var(--c94A3B8,#94A3B8)',textTransform:'uppercase'}},'Socios:'),
@@ -10570,7 +10579,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
             var tot=orden.reduce(function(s,k){return s+acc[k].cob;},0);
             return React.createElement('div',{style:Object.assign({},card,{marginTop:12})},
               React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:3}},
-                React.createElement('div',{style:{fontSize:13,fontWeight:700,color:NAVY_TX}},'Ingresos y rentabilidad por rubro'),
+                React.createElement('h3',{className:'ebc-sec-t'},'Rentabilidad por ',React.createElement('b',null,'rubro')),
                 React.createElement('div',{style:{display:'flex',gap:4,background:'var(--cF1F5F9,#F1F5F9)',borderRadius:8,padding:2}}, [['mdo','Mano de obra'],['mat','Materiales'],['total','Total']].map(function(o){ var on=rubroModo===o[0]; return React.createElement('button',{key:o[0],type:'button',onClick:function(){ setRubroModo(o[0]); },style:{border:'none',borderRadius:6,padding:'5px 10px',fontSize:11,fontWeight:on?700:500,cursor:'pointer',background:on?'var(--bgw,#fff)':'none',color:on?NAVY_TX:'var(--c64748B,#64748B)',boxShadow:on?'0 1px 2px rgba(0,0,0,0.08)':'none'}}, o[1]); }))
               ),
               React.createElement('div',{style:{fontSize:11,color:'var(--c94A3B8,#94A3B8)',marginBottom:10}},'Midiendo: '+modoLbl+'. Facturado = presupuestos aceptados (no lo cobrado). Costo de mano de obra = sueldos pagados a las personas de cada rubro (según el rubro que les pongas en Personal); costo de materiales = materiales a costo. Margen = (facturado − costo) ÷ facturado. Si un rubro muestra "—" es que falta asignarle rubro a las personas o cargar sus sueldos. Los presupuestos con más de un rubro se reparten en partes iguales.'),
@@ -10604,7 +10613,7 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
             var thX={padding:'6px 8px',fontSize:9,fontWeight:700,color:'var(--c94A3B8,#94A3B8)',textTransform:'uppercase',textAlign:'right',borderBottom:'1px solid var(--cE2E8F0,#E2E8F0)',whiteSpace:'nowrap'};
             var tdX={padding:'6px 8px',fontSize:12,color:'var(--c475569,#475569)',textAlign:'right',borderBottom:'1px solid var(--cF1F5F9,#F1F5F9)',whiteSpace:'nowrap'};
             return React.createElement('div',{style:Object.assign({},card,{marginTop:12})},
-              React.createElement('div',{style:{fontSize:13,fontWeight:700,color:NAVY_TX,marginBottom:3}},'Ranking de clientes (valor + conversión)'),
+              React.createElement('h3',{className:'ebc-sec-t'},'Ranking de ',React.createElement('b',null,'clientes')),
               React.createElement('div',{style:{fontSize:11,color:'var(--c94A3B8,#94A3B8)',marginBottom:6}},'Ordenado por lo cobrado (clientes más valiosos arriba). Cruza cuánto te cierra con cuánto te deja. Alto cobrado + baja conversión: vale la pena, calificá mejor. Bajo cobrado + baja conversión: estás gastando pólvora.'),
               React.createElement('details',{style:{marginBottom:8}},
                 React.createElement('summary',{style:{fontSize:11,fontWeight:700,color:'var(--c1D4ED8,#1D4ED8)',cursor:'pointer'}},'¿Cómo se calcula cada columna?'),
@@ -10928,6 +10937,10 @@ function IngresosView({quotes, egresos, onSaveEgresos, clients, catalog, persona
 }
 
 
+function EbcLoading(props){
+  var dk=false; try{ var t=localStorage.getItem('ebc-theme'); dk = t==='dark' || ((!t||t==='auto') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }catch(e){}
+  return React.createElement('div',{className:'ebc-load'+(dk?' dk':''),dangerouslySetInnerHTML:{__html:'<div class="in"><div class="br">'+'<svg viewBox="0 0 48 48" fill="none" width="56" height="56" aria-hidden="true"><ellipse cx="24" cy="26" rx="20" ry="8" stroke="currentColor" stroke-width="2.2" transform="rotate(-20 24 26)"/><path d="M28 5 L16 26 H23 L20 43 L32 22 H25 Z" fill="#EC6C0C"/></svg>'+'<div><b>ELECTRO BC</b><small>GESTIÓN · LA PLATA</small></div></div><div class="bar"><i></i></div><p>'+(props&&props.txt||'Trayendo tus trabajos…')+'</p></div>'}});
+}
 const LG_LOGO = "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjQ0Ij4KICA8ZWxsaXBzZSBjeD0iMjQiIGN5PSIyNiIgcng9IjIwIiByeT0iOCIgc3Ryb2tlPSIjMEEwRjFFIiBzdHJva2Utd2lkdGg9IjIuMiIgZmlsbD0ibm9uZSIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwIDI0IDI2KSIvPgogIDxwYXRoIGQ9Ik0yOCA1IEwxNiAyNiBIMjMgTDIwIDQzIEwzMiAyMiBIMjUgWiIgZmlsbD0iI0YyNkIxRCIvPgo8L3N2Zz4=";
 const LG_CSS = `
 .lg{position:fixed;inset:0;display:flex;background:#fff;color:#151514;font-family:'Inter Tight',system-ui,sans-serif;overflow:auto}
@@ -11006,7 +11019,7 @@ function LoginScreen({onLogin}){
   var h=React.createElement;
   var per=perfiles.find(function(x){return x.k===sel;});
   var cont;
-  if(cargando){ cont=h('div',{className:'lg-load'},'Cargando…'); }
+  if(cargando){ return React.createElement(EbcLoading,{txt:'Un segundo…'}); }
   else if(!sel){
     cont=h(React.Fragment,null,
       h('div',{className:'lg-q'},'¿Quién sos?'),
