@@ -323,6 +323,16 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-resp button{background:none;border:1px solid var(--ln);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}
 .ebc-resp button.on{background:var(--pri);border-color:var(--pri);color:var(--prit);font-weight:600}
 .ebc-resp.sm{display:flex;margin-top:10px}.ebc-resp.sm span{font-size:12px;color:var(--mut);margin-right:2px}.ebc-resp.sm button{padding:2px 10px;font-size:12px}
+
+/* ── Audio del pedido ── */
+.ebc-qp-aud{display:flex;align-items:center;gap:12px;margin-top:12px}
+.ebc-qp-aud>button{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:10px;background:none;border:1px solid var(--ink);color:var(--ink);border-radius:12px;padding:16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.ebc-qp-aud.rec>button{border-color:#EC6C0C;color:#EC6C0C}
+.ebc-qp-aud i{width:10px;height:10px;border-radius:50%;background:#EC6C0C;animation:ebcRec 1s infinite}
+@keyframes ebcRec{50%{opacity:.25}}
+.ebc-qp-aud audio{flex:1;min-width:0;height:40px}
+.ebc-qp-aud .x{flex:0 0 auto!important;border:0!important;padding:0!important;color:var(--mut)!important;font-weight:400!important;text-decoration:underline}
+.ebc-aud-btn{display:inline-block;margin-top:8px;background:none;border:1px solid var(--ln);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
 </style>
 </head><body style="margin:0;padding:0;">
 <div id="root"></div>
@@ -6973,6 +6983,9 @@ function PedidosView({ pedidos, clients, onSave, onConvertir }){
                   p.descripcion? React.createElement('div',{style:{fontSize:12,color:'var(--c64748B,#64748B)',marginTop:4,whiteSpace:'pre-wrap',lineHeight:1.5}}, p.descripcion):null,
                   p.notas? React.createElement('div',{style:{fontSize:12,color:'var(--c475569,#475569)',marginTop:8,whiteSpace:'pre-wrap',lineHeight:1.5,background:'var(--cF8FAFC,#F8FAFC)',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:8,padding:'8px 10px'}}, React.createElement('span',{style:{fontSize:10,fontWeight:700,color:'var(--c94A3B8,#94A3B8)',textTransform:'uppercase',display:'block',marginBottom:3}}, esTer?'📄 Detalle de terceros':'📝 Notas de la visita'), p.notas):null,
                   (p.adjunto) ? React.createElement('div',{onClick:function(){verAdj(p);},style:{fontSize:12,color:'var(--c1D4ED8,#1D4ED8)',marginTop:8,cursor:'pointer',fontWeight:600,display:'inline-flex',alignItems:'center',gap:4}}, '📎 '+((p.adjunto&&p.adjunto.name)||'archivo adjunto')) : null,
+                  p.audio ? React.createElement('button',{type:'button',className:'ebc-aud-btn',onClick:function(ev){ var bt=ev.currentTarget; var k='ebc-ped-aud-'+p.id; var u=null; try{ u=localStorage.getItem(k); }catch(e){}
+                      if(window.__ebcAud){ try{ window.__ebcAud.pause(); }catch(e){} if(window.__ebcAudId===p.id){ window.__ebcAud=null; window.__ebcAudId=null; bt.textContent='▶ Escuchar audio'; return; } }
+                      Promise.resolve(u || sbGet(k)).then(function(url){ if(!url){ alert('No se encontró el audio.'); return; } var a=new Audio(url); window.__ebcAud=a; window.__ebcAudId=p.id; bt.textContent='■ Parar'; a.onended=function(){ bt.textContent='▶ Escuchar audio'; window.__ebcAud=null; window.__ebcAudId=null; }; a.play().catch(function(){ bt.textContent='▶ Escuchar audio'; }); }); }}, '▶ Escuchar audio'+(p.audio.secs?(' ('+Math.floor(p.audio.secs/60)+':'+String(p.audio.secs%60).padStart(2,'0')+')'):'')) : null,
                   (e==='por_visitar'||e==='por_cotizar') ? React.createElement('div',{className:'ebc-resp sm'}, React.createElement('span',null,'A cargo de'), EBC_EQUIPO.map(function(u){ var on=(p.responsable||p.autor)===u[0]; return React.createElement('button',{key:u[0],type:'button',className:on?'on':'',onClick:function(){ onSave(list.map(function(x){ return x.id===p.id ? Object.assign({}, x, {responsable: on?'':u[0]}) : x; })); }},u[1]); })) : null,
                   React.createElement('div',{style:{fontSize:10,color:'var(--c94A3B8,#94A3B8)',marginTop:6}}, 'Cargado '+fmtFecha(p.fecha)+((e==='por_cotizar'||(e==='por_visitar'&&!p.fechaVisita))?(' · '+(dias===0?'hoy':dias===1?'hace 1 día':'hace '+dias+' días')):'')+(p.autor?(' · '+ebcUserLabel(p.autor)):''))
                 ),
@@ -8781,6 +8794,25 @@ function QuickPedido({ onClose, onSave }){
   var h = React.createElement;
   var st = React.useState({ nombre:'', celular:'', direccion:'', descripcion:'', tipoTrabajo:['electricidad'] }); var f=st[0], setF=st[1];
   var fo = React.useState(null); var foto=fo[0], setFoto=fo[1];
+  var au = React.useState(null); var aud=au[0], setAud=au[1];
+  var rc = React.useState(0); var grab=rc[0], setGrab=rc[1];
+  var recRef = React.useRef(null);
+  React.useEffect(function(){ return function(){ try{ if(recRef.current&&recRef.current.r.state!=='inactive') recRef.current.r.stop(); }catch(e){} }; },[]);
+  function grabar(){
+    if(recRef.current){ try{ recRef.current.r.stop(); }catch(e){} return; }
+    if(!navigator.mediaDevices||!window.MediaRecorder){ alert('Este navegador no permite grabar audio.'); return; }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      var opts={audioBitsPerSecond:24000}; ['audio/webm;codecs=opus','audio/mp4','audio/webm'].some(function(m){ if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){ opts.mimeType=m; return true; } return false; });
+      var r=new MediaRecorder(stream,opts); var parts=[]; var t0=Date.now();
+      var tick=setInterval(function(){ var sec=Math.round((Date.now()-t0)/1000); setGrab(sec||1); if(sec>=120){ try{ r.stop(); }catch(e){} } },500);
+      r.ondataavailable=function(ev){ if(ev.data&&ev.data.size) parts.push(ev.data); };
+      r.onstop=function(){ clearInterval(tick); stream.getTracks().forEach(function(t){t.stop();}); recRef.current=null; setGrab(0);
+        var blob=new Blob(parts,{type:r.mimeType||opts.mimeType||'audio/webm'}); var secs=Math.max(1,Math.round((Date.now()-t0)/1000));
+        var fr=new FileReader(); fr.onload=function(){ setAud({url:fr.result, secs:secs, mime:blob.type}); }; fr.readAsDataURL(blob); };
+      recRef.current={r:r}; setGrab(1); r.start(1000);
+    }).catch(function(){ alert('No se pudo usar el micrófono. Revisá el permiso del navegador.'); });
+  }
+  var mmss=function(x){ return Math.floor(x/60)+':'+String(x%60).padStart(2,'0'); };
   var set = function(k){ return function(e){ var v=e.target.value; setF(function(x){ var y=Object.assign({},x); y[k]=v; return y; }); }; };
   var TT=[['electricidad','Electricidad'],['plomeria','Plomería'],['pintura','Pintura'],['gas','Gas']];
   function elegirFoto(ev){ var file=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!file) return;
@@ -8791,6 +8823,7 @@ function QuickPedido({ onClose, onSave }){
     if(!f.nombre.trim()){ alert('Poné por lo menos el nombre o el cliente.'); return; }
     var p = Object.assign({}, mkPedido(), { nombre:f.nombre.trim(), celular:f.celular.replace(/[^0-9]/g,''), direccion:f.direccion.trim(), descripcion:f.descripcion.trim(), tipoTrabajo:f.tipoTrabajo, estado:'por_visitar', origen:'rapido', autor:ebcUser(), responsable:(EBC_EQUIPO.some(function(u){return u[0]===ebcUser();})?ebcUser():'') });
     if(foto){ p.adjunto = {name:foto.name, mime:'image/jpeg', at:new Date().toISOString()}; try{ sbSet('ebc-ped-adj-'+p.id, foto.url).catch(function(){}); }catch(e){} try{ localStorage.setItem('ebc-ped-adj-'+p.id, foto.url); }catch(e){} }
+    if(aud){ p.audio = {secs:aud.secs, mime:aud.mime, at:new Date().toISOString()}; try{ sbSet('ebc-ped-aud-'+p.id, aud.url).catch(function(){}); }catch(e){} try{ localStorage.setItem('ebc-ped-aud-'+p.id, aud.url); }catch(e){} }
     onSave(p); onClose();
   }
   var fld = function(k, label, ph, type){ return h('label',{className:'ebc-qp-f',key:k}, h('span',null,label), h(k==='descripcion'?'textarea':'input',{value:f[k], onChange:set(k), placeholder:ph, type:type||'text', inputMode:type==='tel'?'tel':undefined, rows:k==='descripcion'?2:undefined})); };
@@ -8805,7 +8838,10 @@ function QuickPedido({ onClose, onSave }){
         h('div',{className:'ebc-qp-ch'}, TT.map(function(t){ var on=f.tipoTrabajo.indexOf(t[0])>=0; return h('button',{key:t[0],type:'button',className:on?'on':'',onClick:function(){ setF(function(x){ var a=x.tipoTrabajo.slice(); var i=a.indexOf(t[0]); if(i>=0) a.splice(i,1); else a.push(t[0]); return Object.assign({},x,{tipoTrabajo:a}); }); }}, t[1]); })),
         fld('descripcion','Qué necesita (opcional)','Ej: salta la térmica'),
         h('label',{className:'ebc-qp-foto'}, foto ? h('img',{src:foto.url,alt:''}) : null, h('span',null, foto?'Cambiar foto':'Sacar o elegir foto'), h('input',{type:'file',accept:'image/*',capture:'environment',onChange:elegirFoto,style:{display:'none'}})),
-        h('p',{className:'ebc-qp-note'},'Con esto alcanza. La fecha de visita y el detalle se completan después en Por cotizar.')
+        h('div',{className:'ebc-qp-aud'+(grab?' rec':'')},
+          aud && !grab ? h(React.Fragment,null, h('audio',{controls:true,src:aud.url}), h('button',{type:'button',className:'x',onClick:function(){ setAud(null); }},'Borrar')) :
+          h('button',{type:'button',onClick:grabar}, grab ? h(React.Fragment,null,h('i'),'Grabando '+mmss(grab)+' · Parar') : 'Grabar un audio')),
+        h('p',{className:'ebc-qp-note'},'Con esto alcanza. Si estás apurado, grabá un audio contando qué necesita. La fecha de visita y el detalle se completan después en Por cotizar.')
       ),
       h('div',{className:'ebc-qp-ft'}, h('button',{type:'button',onClick:guardar},'Guardar pedido'))
     ));
