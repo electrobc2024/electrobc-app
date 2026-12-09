@@ -7770,17 +7770,17 @@ function PlanificacionView({ actividades, onSave, quotes, personas, pedidos, pla
     var start=startOfWeek(first);
     var cells=[]; for(var i=0;i<42;i++) cells.push(addDays(start,i));
     return React.createElement('div',{style:{background:'var(--bgw,#fff)',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:10,overflow:'hidden'}},
-      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,1fr)',background:'var(--cF8FAFC,#F8FAFC)',borderBottom:'1px solid var(--cE2E8F0,#E2E8F0)'}},
+      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',background:'var(--cF8FAFC,#F8FAFC)',borderBottom:'1px solid var(--cE2E8F0,#E2E8F0)'}},
         DOW.map(function(d){ return React.createElement('div',{key:d,style:{padding:'7px 8px',fontSize:10,fontWeight:700,color:'var(--c94A3B8,#94A3B8)',textTransform:'uppercase',textAlign:'center'}}, d); })
       ),
-      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,1fr)'}},
+      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))'}},
         cells.map(function(d,i){
           var inMonth=d.getMonth()===ref.getMonth();
           var acts=actsDelDia(d);
           return React.createElement('div',{key:i,onClick:function(){ nueva(ymd(d)); },
             onDragOver:function(e){ if(calDrag.current){ e.preventDefault(); e.dataTransfer.dropEffect='move'; } },
             onDrop:function(e){ e.preventDefault(); soltarEnDia(ymd(d)); },
-            style:{minHeight:96,borderRight:(i%7!==6)?'1px solid var(--cF1F5F9,#F1F5F9)':'none',borderBottom:i<35?'1px solid var(--cF1F5F9,#F1F5F9)':'none',padding:5,background:inMonth?'var(--bgw,#fff)':'var(--cFBFCFE,#FBFCFE)',cursor:'pointer',opacity:inMonth?1:0.55}},
+            style:{minWidth:0,overflow:'hidden',minHeight:96,borderRight:(i%7!==6)?'1px solid var(--cF1F5F9,#F1F5F9)':'none',borderBottom:i<35?'1px solid var(--cF1F5F9,#F1F5F9)':'none',padding:5,background:inMonth?'var(--bgw,#fff)':'var(--cFBFCFE,#FBFCFE)',cursor:'pointer',opacity:inMonth?1:0.55}},
             React.createElement('div',{style:{fontSize:11,fontWeight:sameDay(d,hoy)?800:600,color:sameDay(d,hoy)?'#fff':'var(--c64748B,#64748B)',marginBottom:3, background:sameDay(d,hoy)?ORANGE:'transparent', width:sameDay(d,hoy)?20:'auto', height:sameDay(d,hoy)?20:'auto', borderRadius:'50%', display:'inline-flex',alignItems:'center',justifyContent:'center'}}, d.getDate()),
             visitasDelDia(d).map(function(v){ return visitaChip(v); }),
             acts.slice(0,3).map(function(a){ return chip(a, ymd(d)); }),
@@ -7793,7 +7793,7 @@ function PlanificacionView({ actividades, onSave, quotes, personas, pedidos, pla
   // ── Vista SEMANA ──
   function renderSemana(){
     var s=startOfWeek(ref); var days=[]; for(var i=0;i<7;i++) days.push(addDays(s,i));
-    return React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:8}},
+    return React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:8}},
       days.map(function(d,i){
         var acts=actsDelDia(d);
         return React.createElement('div',{key:i,onClick:function(){ nueva(ymd(d)); },
@@ -7908,7 +7908,7 @@ function PlanificacionView({ actividades, onSave, quotes, personas, pedidos, pla
         var first=new Date(year,mo,1), start=startOfWeek(first), cells=[]; for(var i=0;i<42;i++) cells.push(addDays(start,i));
         return React.createElement('div',{key:mo,style:{background:'var(--bgw,#fff)',border:'1px solid var(--cE2E8F0,#E2E8F0)',borderRadius:10,padding:12}},
           React.createElement('div',{onClick:function(){ setRef(new Date(year,mo,1)); setView('mes'); },style:{fontSize:14,fontWeight:700,color:NAVY_TX,marginBottom:8,cursor:'pointer',textAlign:'center'}}, MESES[mo]),
-          React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:3}},
+          React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:3}},
             DOW.map(function(dd){ return React.createElement('div',{key:'h'+dd,style:{fontSize:9,color:'var(--cCBD5E1,#CBD5E1)',textAlign:'center',fontWeight:700}}, dd.charAt(0)); }),
             cells.map(function(d,i){ var inM=d.getMonth()===mo; var s=ymd(d); var has=dayHas[s]; var esHoy=sameDay(d,hoy);
               return React.createElement('div',{key:i,onClick:function(){ if(!inM)return; var nd=new Date(d); nd.setHours(0,0,0,0); setRef(nd); setView('dia'); },
