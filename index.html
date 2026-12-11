@@ -589,7 +589,7 @@ const sbGet = async (key) => {
 };
 const sbSet = async (key, value) => {
   try {
-    await fetch(SB_URL+'/rest/v1/ebc_data',{
+    return await fetch(SB_URL+'/rest/v1/ebc_data',{
       method:'POST',
       headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,
         'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
@@ -624,12 +624,51 @@ function ebcLsSet(k,v){
   return false;
 }
 if(typeof window!=="undefined" && !/[?&]portal=/.test(window.location.search)) setTimeout(function(){ ebcLsLimpiar(); }, 5000);
+// ── Pendientes: lo que se guardó en el navegador pero la base no confirmó (ej. sin señal) ──
+// Se guarda también una huella de cada ítem como estaba la última vez que la base lo confirmó,
+// para saber qué cambió acá y qué cambió otro dispositivo mientras tanto.
+const EBC_PEND = "ebc-pend-v1";
+function _ebcHash(str){ var h=5381; for(var i=0;i<str.length;i++){ h=((h<<5)+h+str.charCodeAt(i))|0; } return (h>>>0).toString(36); }
+function _ebcHuellas(val){ var o={}; function f(arr,pf){ (arr||[]).forEach(function(it){ if(it&&it.id){ try{ o[pf+it.id]=_ebcHash(JSON.stringify(it)); }catch(e){} } }); }
+  if(Array.isArray(val)) f(val,""); else if(val&&typeof val==="object"&&Array.isArray(val.mdo)){ f(val.mdo,"mdo:"); f(val.mat,"mat:"); } return o; }
+var _ebcOk = {}; // huellas de lo último confirmado por la base, por clave
+function ebcOkSet(k, val){ try{ _ebcOk[k]=_ebcHuellas(typeof val==="string"?JSON.parse(val):val); }catch(e){} }
+function _ebcPendLeer(){ try{ return JSON.parse(localStorage.getItem(EBC_PEND)||"{}")||{}; }catch(e){ return {}; } }
+function ebcPendHas(k){ return !!_ebcPendLeer()[k]; }
+function ebcPendMark(k){ var o=_ebcPendLeer(); if(o[k]) return; o[k]={t:Date.now(), h:_ebcOk[k]||null}; ebcLsSet(EBC_PEND, JSON.stringify(o)); }
+function ebcPendClear(k){ var o=_ebcPendLeer(); if(!o[k]) return; delete o[k]; try{ localStorage.setItem(EBC_PEND, JSON.stringify(o)); }catch(e){} }
+// Une lo local con la nube: un ítem que acá no cambió desde la última confirmación toma la versión de la nube
+function _ebcUnirArr(loc, nube, key, base, pf){
+  var t=_tomb[key]||{}, nb={}, seen={}, out=[];
+  (nube||[]).forEach(function(it){ if(it&&it.id) nb[it.id]=it; });
+  loc.forEach(function(it){ if(it&&it.id){ if(t[it.id]) return; seen[it.id]=1;
+      var c=nb[it.id]; if(c&&base&&base[pf+it.id]){ var hh; try{ hh=_ebcHash(JSON.stringify(it)); }catch(e){} if(hh===base[pf+it.id]){ out.push(c); return; } } }
+    out.push(it); });
+  (nube||[]).forEach(function(it){ if(it&&it.id&&!seen[it.id]&&!t[it.id]){ if(base&&base[pf+it.id]) return; out.push(it); } }); // estaba confirmado y acá se borró → no revive
+  return out;
+}
+function ebcUnir(loc, nube, key, base){
+  if(Array.isArray(loc)) return _ebcUnirArr(loc, Array.isArray(nube)?nube:[], key, base, "");
+  if(loc&&typeof loc==="object"&&Array.isArray(loc.mdo)&&nube&&typeof nube==="object") return Object.assign({}, nube, loc, { mdo:_ebcUnirArr(loc.mdo||[], nube.mdo||[], key+":mdo", base, "mdo:"), mat:_ebcUnirArr(loc.mat||[], nube.mat||[], key+":mat", base, "mat:") });
+  return loc;
+}
+// Si hay algo pendiente de esta clave, lo une con la nube y lo sube. Devuelve el valor unido o null.
+async function ebcPendSubir(k, nube){
+  var pe=_ebcPendLeer()[k]; if(!pe) return null;
+  var loc=null; try{ var raw=localStorage.getItem(k); loc=raw?JSON.parse(raw):null; }catch(e){}
+  if(loc===null){ ebcPendClear(k); return null; }
+  var val=(nube!==null&&nube!==undefined)?ebcUnir(loc, nube, k, (pe&&pe.h)||null):loc;
+  try{ ebcLsSet(k, JSON.stringify(val)); }catch(e){}
+  if(nube!==null&&nube!==undefined) sbSet(k, val).then(function(ok){ if(ok){ ebcPendClear(k); ebcOkSet(k, val); } });
+  return val;
+}
 const db = {
   get: async k => {
+    if (!EBC_PESADA.test(k) && ebcPendHas(k)) { try { var _nb = null; try { _nb = await sbGet(k); if (typeof _nb === "string") _nb = JSON.parse(_nb); } catch(e) {} var _u = await ebcPendSubir(k, _nb); if (_u !== null) return {value: JSON.stringify(_u)}; } catch(e) {} }
     // Try Supabase first
     try {
       const sbVal = await sbGet(k);
-      if (sbVal !== null) return {value: typeof sbVal === "string" ? sbVal : JSON.stringify(sbVal)};
+      if (sbVal !== null) { ebcOkSet(k, sbVal); return {value: typeof sbVal === "string" ? sbVal : JSON.stringify(sbVal)}; }
     } catch {}
     if (typeof window !== "undefined" && window.storage) try {
       return await window.storage.get(k);
@@ -646,8 +685,8 @@ const db = {
   },
   set: async (k, v) => {
     if (EBC_PESADA.test(k)) { try { if (await sbSet(k, typeof v === "string" ? JSON.parse(v) : v)) { try{ localStorage.removeItem(k); }catch(e){} return; } } catch(e) {} }
-    // Save to Supabase (fire and forget)
-    else sbSet(k, typeof v === "string" ? JSON.parse(v) : v).catch(()=>{});
+    // Save to Supabase; si no confirma, queda pendiente para subirlo después
+    else sbSet(k, typeof v === "string" ? JSON.parse(v) : v).then(function(ok){ if(ok){ ebcPendClear(k); ebcOkSet(k, v); } else ebcPendMark(k); }).catch(()=>{});
     if (typeof window !== "undefined" && window.storage) try {
       await window.storage.set(k, v);
       return;
@@ -1206,7 +1245,7 @@ async function loadTomb(key){ try{ var r=await sbGet(key+'-tomb'); var arr=Array
 function addTomb(key, id){ if(!id) return; _tomb[key]=_tomb[key]||{}; _tomb[key][id]=1; (async function(){ try{ var r=await sbGet(key+'-tomb'); var arr=Array.isArray(r)?r.slice():(typeof r==='string'?(JSON.parse(r)||[]):[]); if(!Array.isArray(arr)) arr=[]; Object.keys(_tomb[key]).forEach(function(x){ if(arr.indexOf(x)<0) arr.push(x); }); await sbSet(key+'-tomb', arr); }catch(e){} })(); }
 // Une localArr con la nube. allowDel!==false respeta borrados locales por "base";
 // y SIEMPRE excluye lo que esté en tombstones (borrado a propósito → no revive).
-function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel){
+function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel, cloudOk){
   var base = _syncBase[baseKey] || null;
   var tomb = _tomb[baseKey] || null;
   var snap = _syncSnap[baseKey] || null;
@@ -1215,6 +1254,8 @@ function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel){
   (localArr || []).forEach(function(it){ if(it && it.id){ if(tomb && tomb[it.id]) return; seen[it.id] = 1;
     var c = cloudById[it.id];
     if(c && snap && snap[it.id]){ var li; try{ li = JSON.stringify(it); }catch(e){} if(li === snap[it.id]){ out.push(c); return; } } // sin cambios acá → versión de la nube
+    // Lo borró otro dispositivo: estaba en la nube, ya no está, y acá no se tocó → no revive
+    if(!c && cloudOk && (cloudArr||[]).length && base && base[it.id] && snap && snap[it.id]){ var lj; try{ lj = JSON.stringify(it); }catch(e){} if(lj === snap[it.id]) { delete seen[it.id]; return; } }
     out.push(it); } });
   (cloudArr || []).forEach(function(it){
     if(!it || !it.id || seen[it.id]) return;
@@ -1228,8 +1269,9 @@ function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel){
 }
 async function sbMergeArr(key, localArr, allowDel){
   var cloud = [];
-  try { var r = await sbGet(key); if(Array.isArray(r)) cloud = r; else if(typeof r === 'string'){ var p = JSON.parse(r); if(Array.isArray(p)) cloud = p; } } catch(e){}
-  return mergeArrByIdBase(cloud, localArr, key, allowDel);
+  var ok = false;
+  try { var r = await sbGet(key); if(Array.isArray(r)) { cloud = r; ok = true; } else if(typeof r === 'string'){ var p = JSON.parse(r); if(Array.isArray(p)) { cloud = p; ok = true; } } } catch(e){}
+  return mergeArrByIdBase(cloud, localArr, key, allowDel, ok);
 }
 async function sbMergeCat(key, localCat){
   var cloud = {mdo:[],mat:[]};
@@ -8817,12 +8859,15 @@ function App() {
   const [consolTo, setConsolTo] = useState(_mto);
   const [egresos, setEgresos] = useState(() => { try { return assignNums(JSON.parse(localStorage.getItem(EKEY)||"[]")); } catch(e){ return []; } });
   React.useEffect(function(){
-    sbGet(EKEY).then(function(val){
+    sbGet(EKEY).then(async function(val){
+      if (Array.isArray(val)) ebcOkSet(EKEY, val);
+      var up = await ebcPendSubir(EKEY, Array.isArray(val)?val:null);
+      if (up) { var nu=assignNums(up); setEgresos(nu); setSyncBase(EKEY, nu); return; }
       if (val && Array.isArray(val) && val.length > 0) {
         var n=assignNums(val);
         setEgresos(n);
         setSyncBase(EKEY, n);
-        localStorage.setItem(EKEY, JSON.stringify(n));
+        ebcLsSet(EKEY, JSON.stringify(n));
         if(n!==val) sbSet(EKEY, n).catch(()=>{});
       }
     }).catch(function(){});
@@ -8830,13 +8875,14 @@ function App() {
   const saveEgresos = async (list) => {
     var n=assignNums(list);
     setEgresos(n);
-    localStorage.setItem(EKEY, JSON.stringify(n));
+    ebcLsSet(EKEY, JSON.stringify(n));
+    var _fin=function(v){ return function(ok){ if(ok){ ebcPendClear(EKEY); ebcOkSet(EKEY, v); } else ebcPendMark(EKEY); }; };
     try {
       var merged = await sbMergeArr(EKEY, n);
-      if(merged.length !== n.length){ setEgresos(merged); }
-      localStorage.setItem(EKEY, JSON.stringify(merged));
-      sbSet(EKEY, merged).catch(()=>{});
-    } catch(e){ sbSet(EKEY, n).catch(()=>{}); }
+      if(JSON.stringify(merged) !== JSON.stringify(n)){ setEgresos(merged); }
+      ebcLsSet(EKEY, JSON.stringify(merged));
+      sbSet(EKEY, merged).then(_fin(merged));
+    } catch(e){ sbSet(EKEY, n).then(_fin(n)); }
   };
   const [personas, setPersonas] = useState([]);
   React.useEffect(function(){
@@ -9025,6 +9071,37 @@ function App() {
     saveQ(nl).catch(() => {});
   }, []);
   quotesRef.current = quotes;
+  // ── Al volver a la app, trae lo que cambiaron otros dispositivos ──
+  const _rf = useRef({}); _rf.current = { quotes: quotes, egresos: egresos, clients: clients, personas: personas, actividades: actividades, pedidos: pedidos };
+  React.useEffect(function(){
+    var last = Date.now(), busy = false;
+    async function uno(key, local, setter, pre){
+      if(ebcPendHas(key)) return;
+      var r = await sbGet(key); if(typeof r === 'string'){ try{ r = JSON.parse(r); }catch(e){ r = null; } }
+      if(!Array.isArray(r)) return;
+      ebcOkSet(key, r);
+      var m = mergeArrByIdBase(r, local || [], key, true, true); if(pre) m = pre(m);
+      if(JSON.stringify(m) !== JSON.stringify(local || [])){ setter(m); ebcLsSet(key, JSON.stringify(m)); }
+    }
+    async function refrescar(){
+      if(busy || document.visibilityState !== 'visible' || Date.now() - last < 30000) return;
+      busy = true; last = Date.now(); var c = _rf.current;
+      try{
+        await loadTomb(SKEY);
+        await Promise.all([
+          uno(SKEY, c.quotes, setQuotes),
+          uno(EKEY, c.egresos, setEgresos, assignNums),
+          uno(CLKEY, c.clients, setClients),
+          uno(PKEY, c.personas, setPersonas),
+          uno(AKEY, c.actividades, setActividades, function(a){ return (typeof COLOR_REMAP !== 'undefined') ? a.map(function(x){ return (x && COLOR_REMAP[x.color]) ? Object.assign({}, x, {color: COLOR_REMAP[x.color]}) : x; }) : a; }),
+          uno(PDKEY, c.pedidos, setPedidos)
+        ]);
+      }catch(e){}
+      busy = false;
+    }
+    document.addEventListener('visibilitychange', refrescar); window.addEventListener('focus', refrescar);
+    return function(){ document.removeEventListener('visibilitychange', refrescar); window.removeEventListener('focus', refrescar); };
+  }, []);
   // ── Backup automático diario a la nube (rolling, últimos 7) ──
   const [autoBackups, setAutoBackups] = useState([]);
   React.useEffect(function(){ (async()=>{ try{ var r=await db.get('ebc-autobk-idx-v1'); setAutoBackups(r?JSON.parse(r.value):[]); }catch(e){} })(); }, []);
