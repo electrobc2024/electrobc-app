@@ -1197,7 +1197,11 @@ var _syncBase = {};
 // se sincronizan, para que un borrado NO reviva aunque otro dispositivo todavía lo tenga.
 var _tomb = {};
 function _idset(arr){ var s = {}; (arr || []).forEach(function(it){ if(it && it.id) s[it.id] = 1; }); return s; }
-function setSyncBase(key, arr){ _syncBase[key] = _idset(arr); }
+// "snap" = cómo estaba cada ítem la última vez que este dispositivo lo vio (al cargar o guardar).
+// Si el ítem local sigue igual al snap, este dispositivo no lo tocó → gana la versión de la nube.
+var _syncSnap = {};
+function _snapset(arr){ var s = {}; (arr || []).forEach(function(it){ if(it && it.id){ try{ s[it.id] = JSON.stringify(it); }catch(e){} } }); return s; }
+function setSyncBase(key, arr){ _syncBase[key] = _idset(arr); _syncSnap[key] = _snapset(arr); }
 async function loadTomb(key){ try{ var r=await sbGet(key+'-tomb'); var arr=Array.isArray(r)?r:(typeof r==='string'?(JSON.parse(r)||[]):[]); if(Array.isArray(arr)){ var s={}; arr.forEach(function(id){ if(id) s[id]=1; }); _tomb[key]=Object.assign(_tomb[key]||{}, s); } }catch(e){} }
 function addTomb(key, id){ if(!id) return; _tomb[key]=_tomb[key]||{}; _tomb[key][id]=1; (async function(){ try{ var r=await sbGet(key+'-tomb'); var arr=Array.isArray(r)?r.slice():(typeof r==='string'?(JSON.parse(r)||[]):[]); if(!Array.isArray(arr)) arr=[]; Object.keys(_tomb[key]).forEach(function(x){ if(arr.indexOf(x)<0) arr.push(x); }); await sbSet(key+'-tomb', arr); }catch(e){} })(); }
 // Une localArr con la nube. allowDel!==false respeta borrados locales por "base";
@@ -1205,8 +1209,13 @@ function addTomb(key, id){ if(!id) return; _tomb[key]=_tomb[key]||{}; _tomb[key]
 function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel){
   var base = _syncBase[baseKey] || null;
   var tomb = _tomb[baseKey] || null;
+  var snap = _syncSnap[baseKey] || null;
+  var cloudById = {}; (cloudArr || []).forEach(function(it){ if(it && it.id) cloudById[it.id] = it; });
   var out = [], seen = {};
-  (localArr || []).forEach(function(it){ if(it && it.id){ if(tomb && tomb[it.id]) return; seen[it.id] = 1; out.push(it); } });
+  (localArr || []).forEach(function(it){ if(it && it.id){ if(tomb && tomb[it.id]) return; seen[it.id] = 1;
+    var c = cloudById[it.id];
+    if(c && snap && snap[it.id]){ var li; try{ li = JSON.stringify(it); }catch(e){} if(li === snap[it.id]){ out.push(c); return; } } // sin cambios acá → versión de la nube
+    out.push(it); } });
   (cloudArr || []).forEach(function(it){
     if(!it || !it.id || seen[it.id]) return;
     if(tomb && tomb[it.id]) return;                     // borrado a propósito → no revivir
@@ -1214,6 +1223,7 @@ function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel){
     out.push(it);                                        // en la nube y no local → lo sumamos
   });
   _syncBase[baseKey] = _idset(out);
+  _syncSnap[baseKey] = _snapset(out);
   return out;
 }
 async function sbMergeArr(key, localArr, allowDel){
