@@ -1245,7 +1245,7 @@ async function loadTomb(key){ try{ var r=await sbGet(key+'-tomb'); var arr=Array
 function addTomb(key, id){ if(!id) return; _tomb[key]=_tomb[key]||{}; _tomb[key][id]=1; (async function(){ try{ var r=await sbGet(key+'-tomb'); var arr=Array.isArray(r)?r.slice():(typeof r==='string'?(JSON.parse(r)||[]):[]); if(!Array.isArray(arr)) arr=[]; Object.keys(_tomb[key]).forEach(function(x){ if(arr.indexOf(x)<0) arr.push(x); }); await sbSet(key+'-tomb', arr); }catch(e){} })(); }
 // Une localArr con la nube. allowDel!==false respeta borrados locales por "base";
 // y SIEMPRE excluye lo que esté en tombstones (borrado a propósito → no revive).
-function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel){
+function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel, cloudOk){
   var base = _syncBase[baseKey] || null;
   var tomb = _tomb[baseKey] || null;
   var snap = _syncSnap[baseKey] || null;
@@ -1254,6 +1254,8 @@ function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel){
   (localArr || []).forEach(function(it){ if(it && it.id){ if(tomb && tomb[it.id]) return; seen[it.id] = 1;
     var c = cloudById[it.id];
     if(c && snap && snap[it.id]){ var li; try{ li = JSON.stringify(it); }catch(e){} if(li === snap[it.id]){ out.push(c); return; } } // sin cambios acá → versión de la nube
+    // Lo borró otro dispositivo: estaba en la nube, ya no está, y acá no se tocó → no revive
+    if(!c && cloudOk && (cloudArr||[]).length && base && base[it.id] && snap && snap[it.id]){ var lj; try{ lj = JSON.stringify(it); }catch(e){} if(lj === snap[it.id]) { delete seen[it.id]; return; } }
     out.push(it); } });
   (cloudArr || []).forEach(function(it){
     if(!it || !it.id || seen[it.id]) return;
@@ -1267,8 +1269,9 @@ function mergeArrByIdBase(cloudArr, localArr, baseKey, allowDel){
 }
 async function sbMergeArr(key, localArr, allowDel){
   var cloud = [];
-  try { var r = await sbGet(key); if(Array.isArray(r)) cloud = r; else if(typeof r === 'string'){ var p = JSON.parse(r); if(Array.isArray(p)) cloud = p; } } catch(e){}
-  return mergeArrByIdBase(cloud, localArr, key, allowDel);
+  var ok = false;
+  try { var r = await sbGet(key); if(Array.isArray(r)) { cloud = r; ok = true; } else if(typeof r === 'string'){ var p = JSON.parse(r); if(Array.isArray(p)) { cloud = p; ok = true; } } } catch(e){}
+  return mergeArrByIdBase(cloud, localArr, key, allowDel, ok);
 }
 async function sbMergeCat(key, localCat){
   var cloud = {mdo:[],mat:[]};
@@ -9068,6 +9071,37 @@ function App() {
     saveQ(nl).catch(() => {});
   }, []);
   quotesRef.current = quotes;
+  // ── Al volver a la app, trae lo que cambiaron otros dispositivos ──
+  const _rf = useRef({}); _rf.current = { quotes: quotes, egresos: egresos, clients: clients, personas: personas, actividades: actividades, pedidos: pedidos };
+  React.useEffect(function(){
+    var last = Date.now(), busy = false;
+    async function uno(key, local, setter, pre){
+      if(ebcPendHas(key)) return;
+      var r = await sbGet(key); if(typeof r === 'string'){ try{ r = JSON.parse(r); }catch(e){ r = null; } }
+      if(!Array.isArray(r)) return;
+      ebcOkSet(key, r);
+      var m = mergeArrByIdBase(r, local || [], key, true, true); if(pre) m = pre(m);
+      if(JSON.stringify(m) !== JSON.stringify(local || [])){ setter(m); ebcLsSet(key, JSON.stringify(m)); }
+    }
+    async function refrescar(){
+      if(busy || document.visibilityState !== 'visible' || Date.now() - last < 30000) return;
+      busy = true; last = Date.now(); var c = _rf.current;
+      try{
+        await loadTomb(SKEY);
+        await Promise.all([
+          uno(SKEY, c.quotes, setQuotes),
+          uno(EKEY, c.egresos, setEgresos, assignNums),
+          uno(CLKEY, c.clients, setClients),
+          uno(PKEY, c.personas, setPersonas),
+          uno(AKEY, c.actividades, setActividades, function(a){ return (typeof COLOR_REMAP !== 'undefined') ? a.map(function(x){ return (x && COLOR_REMAP[x.color]) ? Object.assign({}, x, {color: COLOR_REMAP[x.color]}) : x; }) : a; }),
+          uno(PDKEY, c.pedidos, setPedidos)
+        ]);
+      }catch(e){}
+      busy = false;
+    }
+    document.addEventListener('visibilitychange', refrescar); window.addEventListener('focus', refrescar);
+    return function(){ document.removeEventListener('visibilitychange', refrescar); window.removeEventListener('focus', refrescar); };
+  }, []);
   // ── Backup automático diario a la nube (rolling, últimos 7) ──
   const [autoBackups, setAutoBackups] = useState([]);
   React.useEffect(function(){ (async()=>{ try{ var r=await db.get('ebc-autobk-idx-v1'); setAutoBackups(r?JSON.parse(r.value):[]); }catch(e){} })(); }, []);
