@@ -1,0 +1,106 @@
+// Chequeo diario de la app de gestión (solo lectura).
+// Uso: NODE_USE_ENV_PROXY=1 node scripts/chequeo-diario.js [url-base]   (por defecto https://app.electrobc.com.ar)
+// Abre las secciones principales con Chromium, bloquea toda escritura a la base
+// (solo deja pasar lecturas GET) y deja un informe JSON en /tmp/chequeo/informe.json
+// con capturas en /tmp/chequeo/*.png. Sale con código 1 si encuentra problemas.
+const { chromium } = require('playwright');
+const fs = require('fs');
+
+const BASE = (process.argv[2] || 'https://app.electrobc.com.ar').replace(/\/$/, '');
+const SB_URL = 'https://wdvzepyxlehmitncnxlv.supabase.co';
+const SB_KEY = 'sb_publishable_pMpGWXdigzfRKn2IBznFvg_4is9UlWp';
+const OUT = '/tmp/chequeo';
+const RUTAS = [
+  ['Inicio', '/'],
+  ['Presupuestos', '/trabajos/presupuestos'],
+  ['Por cotizar', '/trabajos/por-cotizar'],
+  ['Clientes', '/trabajos/clientes'],
+  ['Agenda', '/agenda'],
+  ['Finanzas', '/finanzas'],
+  ['Salud del negocio', '/finanzas/salud'],
+  ['Catálogo', '/catalogo/mano-de-obra'],
+];
+const RUIDO = /favicon|Download the React DevTools|in-browser Babel transformer|bluelytics|nominatim|osrm|ERR_ABORTED/i;
+
+async function sbGet(key) {
+  const r = await fetch(`${SB_URL}/rest/v1/ebc_data?key=eq.${encodeURIComponent(key)}&select=value,updated_at`,
+    { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+  if (!r.ok) throw new Error(`Supabase ${key}: HTTP ${r.status}`);
+  const d = await r.json();
+  return d && d[0] ? d[0] : null;
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const inf = { base: BASE, fecha: new Date().toISOString(), problemas: [], avisos: [], datos: {}, secciones: [], escriturasBloqueadas: [] };
+  const problema = (m) => inf.problemas.push(m);
+
+  // 1) Datos directo de la base: cuántos presupuestos hay y cuál es el último número
+  let ultimo = null;
+  try {
+    const q = await sbGet('ebc-quotes-v6');
+    let arr = q && q.value; if (typeof arr === 'string') arr = JSON.parse(arr);
+    if (!Array.isArray(arr)) { problema('La lista de presupuestos en la base no es una lista.'); arr = []; }
+    const nums = arr.map(x => parseInt(x && x.numero, 10)).filter(n => !isNaN(n));
+    ultimo = nums.length ? Math.max(...nums) : null;
+    const dup = nums.filter((n, i) => nums.indexOf(n) !== i);
+    inf.datos.presupuestos = { total: arr.length, conNumero: nums.length, ultimoNumero: ultimo, duplicados: [...new Set(dup)].slice(0, 20), actualizado: q && q.updated_at };
+    if (!arr.length) problema('La base devuelve 0 presupuestos.');
+    const sinId = arr.filter(x => !x || !x.id).length; if (sinId) inf.avisos.push(`${sinId} presupuestos sin id.`);
+  } catch (e) { problema('No se pudo leer la base: ' + e.message); }
+  try {
+    const a = await sbGet('ebc-auth-v1'); var auth = a && a.value;
+    if (!auth || !auth.electrobc) problema('No se encontró el usuario Admin en la base (no se puede entrar).');
+  } catch (e) { problema('No se pudo leer el login: ' + e.message); }
+
+  // 2) La app en el navegador, entrando como Admin y sin poder escribir nada
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' });
+  if (auth && auth.electrobc) {
+    const login = JSON.stringify({ u: 'electrobc', h: auth.electrobc.hash.slice(0, 16) });
+    await ctx.addInitScript((l) => { try { localStorage.setItem('ebc-login', l); sessionStorage.setItem('ebc-auth', '1'); sessionStorage.setItem('ebc-user', 'electrobc'); } catch (e) {} }, login);
+  }
+  await ctx.route('**/*', (route) => {
+    const r = route.request();
+    if (r.url().startsWith(SB_URL) && r.method() !== 'GET' && r.method() !== 'HEAD' && r.method() !== 'OPTIONS') {
+      inf.escriturasBloqueadas.push(r.method() + ' ' + r.url().replace(SB_URL, '').slice(0, 120));
+      return route.abort();
+    }
+    return route.continue();
+  });
+
+  for (const [nombre, ruta] of RUTAS) {
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on('pageerror', (e) => errs.push('Error JS: ' + (e.message || e).toString().slice(0, 300)));
+    page.on('console', (m) => { if (m.type() === 'error' && !RUIDO.test(m.text())) errs.push('Consola: ' + m.text().slice(0, 300)); });
+    page.on('response', (r) => { if (r.status() >= 400 && !RUIDO.test(r.url()) && !r.url().startsWith(SB_URL + '/rest/v1/ebc_data?key=eq.ebc-')) errs.push(`HTTP ${r.status()} ${r.url().slice(0, 150)}`); });
+    const sec = { nombre, ruta, errores: errs };
+    try {
+      const resp = await page.goto(BASE + ruta, { waitUntil: 'networkidle', timeout: 60000 });
+      sec.http = resp && resp.status();
+      await page.waitForTimeout(4000);
+      const txt = await page.evaluate(() => document.body.innerText || '');
+      sec.largoTexto = txt.length;
+      sec.inicioTexto = txt.replace(/\s+/g, ' ').slice(0, 300);
+      if (sec.http >= 400) problema(`${nombre}: la página respondió HTTP ${sec.http}.`);
+      if (txt.trim().length < 80) problema(`${nombre}: la pantalla quedó vacía o casi vacía.`);
+      if (/se rompi[oó]|algo sali[oó] mal|something went wrong/i.test(txt)) problema(`${nombre}: muestra un mensaje de error en pantalla.`);
+      if (/¿Quién sos\?/.test(txt)) problema(`${nombre}: quedó en la pantalla de login.`);
+      if (/Un segundo…|Cargando/.test(txt) && txt.length < 200) problema(`${nombre}: se quedó cargando.`);
+      if (nombre === 'Presupuestos' && ultimo) {
+        sec.muestraUltimo = new RegExp('\\b' + ultimo + '\\b').test(txt);
+        if (!sec.muestraUltimo) problema(`Presupuestos: no aparece el último número de la base (${ultimo}) en la primera hoja.`);
+        const m = txt.match(/de\s+(\d{2,4})\b/); if (m) sec.totalQueMuestra = +m[1];
+      }
+      await page.screenshot({ path: `${OUT}/${ruta === '/' ? 'inicio' : ruta.slice(1).replace(/\//g, '-')}.png` });
+    } catch (e) { problema(`${nombre}: no terminó de cargar (${e.message.split('\n')[0]}).`); }
+    errs.forEach((e) => problema(`${nombre}: ${e}`));
+    inf.secciones.push(sec);
+    await page.close();
+  }
+  await browser.close();
+  fs.writeFileSync(`${OUT}/informe.json`, JSON.stringify(inf, null, 2));
+  console.log(JSON.stringify(inf, null, 2));
+  process.exit(inf.problemas.length ? 1 : 0);
+})().catch((e) => { console.error('El chequeo falló:', e); process.exit(2); });
