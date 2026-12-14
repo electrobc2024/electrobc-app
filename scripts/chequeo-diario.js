@@ -46,6 +46,7 @@ async function sbGet(key) {
     const dup = nums.filter((n, i) => nums.indexOf(n) !== i);
     inf.datos.presupuestos = { total: arr.length, conNumero: nums.length, ultimoNumero: ultimo, duplicados: [...new Set(dup)].slice(0, 20), actualizado: q && q.updated_at };
     if (!arr.length) problema('La base devuelve 0 presupuestos.');
+    if (dup.length) inf.avisos.push('Números de presupuesto repetidos en la base: ' + [...new Set(dup)].join(', ') + '.');
     const sinId = arr.filter(x => !x || !x.id).length; if (sinId) inf.avisos.push(`${sinId} presupuestos sin id.`);
   } catch (e) { problema('No se pudo leer la base: ' + e.message); }
   try {
@@ -89,9 +90,11 @@ async function sbGet(key) {
       if (/¿Quién sos\?/.test(txt)) problema(`${nombre}: quedó en la pantalla de login.`);
       if (/Un segundo…|Cargando/.test(txt) && txt.length < 200) problema(`${nombre}: se quedó cargando.`);
       if (nombre === 'Presupuestos' && ultimo) {
-        sec.muestraUltimo = new RegExp('\\b' + ultimo + '\\b').test(txt);
+        sec.muestraUltimo = new RegExp('#0*' + ultimo + '\\b').test(txt);
         if (!sec.muestraUltimo) problema(`Presupuestos: no aparece el último número de la base (${ultimo}) en la primera hoja.`);
-        const m = txt.match(/de\s+(\d{2,4})\b/); if (m) sec.totalQueMuestra = +m[1];
+        const m = txt.match(/Todos\s+(\d{1,5})\b/); if (m) sec.totalQueMuestra = +m[1];
+        const tb = inf.datos.presupuestos && inf.datos.presupuestos.total;
+        if (m && tb && sec.totalQueMuestra < tb) problema(`Presupuestos: la pantalla dice Todos ${sec.totalQueMuestra} pero la base tiene ${tb}.`);
       }
       await page.screenshot({ path: `${OUT}/${ruta === '/' ? 'inicio' : ruta.slice(1).replace(/\//g, '-')}.png` });
     } catch (e) { problema(`${nombre}: no terminó de cargar (${e.message.split('\n')[0]}).`); }
