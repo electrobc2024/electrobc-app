@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head>
+<script>if(location.hostname==="electrobc-app.vercel.app"){location.replace("https://app.electrobc.com.ar"+location.pathname+location.search+location.hash);}</script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="App de gestión de Electro BC.">
 <meta property="og:type" content="website">
@@ -942,7 +943,7 @@ function exportXLSX(filename, sheets){
   }catch(e){ console.error(e); alert('No se pudo exportar el Excel.'); }
 }
 function buildConsolidado(quotes, clients, catalog, egresos, fromDate, toDate, periodoLabel, personas){
-  var AU="https://electrobc-app.vercel.app/";
+  var AU="https://app.electrobc.com.ar/";
   var inPer=function(f){ if(!f) return false; var d=String(f).slice(0,10); if(fromDate && d<fromDate) return false; if(toDate && d>toDate) return false; return true; };
   var fmtA=function(n){return "$ "+(Math.abs(Math.round(n))||0).toLocaleString('es-AR');};
   var arsOf=function(m){ return m.moneda==='USD' ? m.monto*(parseFloat(m.tcambio)||0) : m.monto; };
