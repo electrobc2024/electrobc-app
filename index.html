@@ -8650,7 +8650,7 @@ function ActividadEditor({ act, onChange, onSave, onDelete, onClose, quotesAcept
 // En la base queda solo una vista previa chica (ebc-obra-foto-<id>, 640 px) para mostrarla en la app.
 // El presupuesto guarda la lista q.fotos=[{id,at,autor,tipo,driveId,driveUrl}] y q.fotosCarpeta (link a la carpeta de Drive).
 // q.obraHechaAt: cuándo se terminó la obra (desde que existe esta función). q.fotosOmitidas: "esta obra no lleva fotos".
-var EBC_DRIVE_FOTOS = { url: '', token: '6S2wClQjR4ZGePEblkDqzJQW' };
+var EBC_DRIVE_FOTOS = { url: 'https://script.google.com/macros/s/AKfycbw5DKcOCX5eQv2U3npn649A5aMg7RTikqzBIubfNE7tUa2vzlJOMIcEW8IkIDCAbCnqew/exec', token: '6S2wClQjR4ZGePEblkDqzJQW' };
 function ebcDrive(datos){
   if(!EBC_DRIVE_FOTOS.url) return Promise.resolve({ok:false, error:'sin-drive'});
   return fetch(EBC_DRIVE_FOTOS.url, {method:'POST', body:JSON.stringify(Object.assign({token:EBC_DRIVE_FOTOS.token}, datos))})
