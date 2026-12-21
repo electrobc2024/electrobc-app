@@ -8707,6 +8707,19 @@ function ebcFotosReintentar(){
   var ks=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('ebc-obra-foto-')===0) ks.push(k); } }catch(e){ return; }
   ks.forEach(function(k){ var v=null; try{ v=localStorage.getItem(k); }catch(e){} if(!v) return; Promise.resolve(sbSet(k,v)).then(function(ok){ if(ok){ try{ localStorage.removeItem(k); }catch(e){} } }).catch(function(){}); });
 }
+// Pregunta a Drive cuáles fotos del trabajo ya no están y las saca de la app (una vez por trabajo cada 2 minutos)
+var _ebcFotosChk = {};
+function ebcFotosSincronizar(q, onFotos){
+  var fs=((q&&q.fotos)||[]).filter(function(f){ return f.driveId; }); if(!fs.length || !EBC_DRIVE_FOTOS.url) return;
+  var t=_ebcFotosChk[q.id]; if(t && Date.now()-t<120000) return; _ebcFotosChk[q.id]=Date.now();
+  ebcDrive({accion:'existen', ids:fs.map(function(f){ return f.driveId; })}).then(function(r){
+    if(!r || !r.ok || !Array.isArray(r.borradas) || !r.borradas.length) return;
+    var fuera={}; r.borradas.forEach(function(id){ fuera[id]=1; });
+    var ids=fs.filter(function(f){ return fuera[f.driveId]; }).map(function(f){ return f.id; });
+    onFotos(q.id, function(list){ return list.filter(function(x){ return !(x.driveId && fuera[x.driveId]); }); });
+    ids.forEach(function(id){ Promise.resolve(sbSet(ebcFotoKey(id),'')).catch(function(){}); try{ localStorage.removeItem(ebcFotoKey(id)); }catch(e){} delete _ebcFotoCache[id]; });
+  });
+}
 function ebcFaltanFotos(q){ return !!(q && q.status==='aceptado' && q.obraHechaAt && !q.fotosOmitidas && !((q.fotos||[]).length)); }
 function ebcPedirFotos(qid){ try{ window.dispatchEvent(new CustomEvent('ebc-fotos',{detail:qid})); }catch(e){} }
 function EbcFotoThumb({ f, onClick }){
@@ -8755,6 +8768,7 @@ function EbcFotosObra({ q, onFotos, autoTipo }){
       if(r.fallidas) alert(r.fotos.length ? ('Se subieron '+r.fotos.length+' fotos a Drive, pero '+r.fallidas+' no. Probá de nuevo con esas cuando tengas buena señal.') : 'No se pudieron subir las fotos a Drive. Revisá la señal y probá de nuevo.');
     }).catch(function(){ setProg(null); alert('No se pudieron subir las fotos a Drive. Probá de nuevo.'); });
   }
+  React.useEffect(function(){ ebcFotosSincronizar(q, onFotos); }, [q.id]);
   function quitar(f){ onFotos(q.id, function(list){ return list.filter(function(x){ return x.id!==f.id; }); }); if(f.driveId) ebcDrive({accion:'borrar', id:f.driveId}); Promise.resolve(sbSet(ebcFotoKey(f.id),'')).catch(function(){}); try{ localStorage.removeItem(ebcFotoKey(f.id)); }catch(e){} delete _ebcFotoCache[f.id]; }
   return h('div',null,
     h('div',{className:'ebc-ft-tp'},
