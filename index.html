@@ -246,6 +246,31 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-hoy-empty{color:var(--mut);font-size:13px;padding:16px 0;margin:0}
 .ebc-hoy-more{background:none;border:0;padding:12px 0 0;font:inherit;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ebc-hoy-wk{margin-top:46px}
+.ebc-ft-tp{display:flex;gap:8px;margin:14px 0 0}
+.ebc-ft-tp button{border:1px solid var(--line2,var(--ln));background:none;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.ebc-ft-tp button.on{background:var(--ink);color:var(--sf);border-color:var(--ink)}
+.ebc-ft-up{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;border:1.5px dashed var(--ink);border-radius:12px;padding:16px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-align:center}
+.ebc-ft-up.dis{opacity:.6;cursor:default}
+.ebc-ft-up input{display:none}
+.ebc-ft-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:14px}
+.ebc-ft-th{position:relative;aspect-ratio:1/1;border:0;padding:0;border-radius:8px;overflow:hidden;background:var(--ln2,#eee);cursor:pointer}
+.ebc-ft-th img{width:100%;height:100%;object-fit:cover;display:block}
+.ebc-ft-th em{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.65);color:#fff;font-style:normal;font-size:10px;font-weight:600;padding:2px 6px;border-radius:99px}
+.ebc-ft-th span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut)}
+.ebc-ft-falta{margin:12px 0 0;font-size:13px;color:#EC6C0C;font-weight:600}
+.ebc-ft-st{margin:10px 0 0;font-size:13px;color:var(--mut)}
+.ebc-ft-lb{position:fixed;inset:0;z-index:10002;background:rgba(0,0,0,.92);display:flex;flex-direction:column}
+.ebc-ft-lb-hd{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 18px;color:#fff;font-size:13px}
+.ebc-ft-lb-hd div{display:flex;gap:18px;align-items:center}
+.ebc-ft-lb-hd a,.ebc-ft-lb-hd button{background:none;border:0;padding:0;font:inherit;font-size:14px;color:#fff;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ebc-ft-lb-im{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 10px 10px;position:relative}
+.ebc-ft-lb-im img{max-width:100%;max-height:100%;object-fit:contain}
+.ebc-ft-lb-im .nv{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:99px;width:44px;height:44px;font-size:22px;cursor:pointer}
+.ebc-ft-intro{margin:16px 0 0;font-size:15px;line-height:1.5}
+.ebc-ft-intro b{font-weight:700}
+.ebc-qp-ft .ebc-ft-skip{display:block;width:auto;margin:12px auto 0;background:none;border:0;border-radius:0;padding:0;font:inherit;font-size:13px;font-weight:400;color:var(--mut);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ebc-hoy-fgrid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:40px}
+@media (max-width:1000px){.ebc-hoy-fgrid{grid-template-columns:1fr}}
 .ebc-hoy-wk .ebc-hoy-more{padding:0}
 .ebc-hoy-days{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--ln)}
 .ebc-hoy-days>div{padding:14px 12px 16px 0;min-height:96px;min-width:0}.ebc-hoy-days>div+div{padding-left:12px;border-left:1px solid var(--ln)}
@@ -618,7 +643,7 @@ const sbSet = async (key, value) => {
   } catch(e) { return false; }
 };
 // Claves pesadas (fotos, audios, facturas, copias automáticas): viven en la base, no en el navegador
-const EBC_PESADA = /^ebc-(autobk-\d|ped-adj-|ped-aud-|fact-)/;
+const EBC_PESADA = /^ebc-(autobk-\d|ped-adj-|ped-aud-|fact-|obra-foto-)/;
 // Borra del navegador las claves pesadas que ya están confirmadas en la base
 var _ebcLimpiando=null;
 function ebcLsLimpiar(){
@@ -7056,6 +7081,7 @@ function HoyPanel({ quotes, pedidos, actividades, mine, onOpenFicha, setView, on
   var cob = function(q){ return (q.pagos||[]).reduce(function(s,p){ var m=parseFloat(p.monto||0); return s+((p.moneda||'$')==='USD'?m*parseFloat(p.tcambio||0):m); },0); };
   var cobrar = qs.filter(function(q){ return q.status==='aceptado' && tot(q)-cob(q)>0.5; }).map(function(q){ var t=tot(q), c=cob(q); return {q:q, t:t, c:c, r:t-c}; }).sort(function(a,b){ return b.r-a.r; });
   var totCobrar = cobrar.reduce(function(s,x){ return s+x.r; },0);
+  var sinFotos = qs.filter(ebcFaltanFotos).sort(function(a,b){ return String(b.obraHechaAt).localeCompare(String(a.obraHechaAt)); });
   var MAX = 4;
   var col = function(key, t, b, n, acc, note, items, empty, more){
     return h('div',{className:'ebc-hoy-col',key:key},
@@ -7112,6 +7138,11 @@ function HoyPanel({ quotes, pedidos, actividades, mine, onOpenFicha, setView, on
       col('s','Presupuestos ','para seguir', seguir.length, seguir.some(function(x){ return x.tipo==='recotizar' || (x.vence!=null && x.vence<=3); }), 'Lo más urgente primero', iSeg, 'Nada pendiente de respuesta.', seguir.length>MAX ? h('button',{type:'button',className:'ebc-hoy-more',onClick:function(){ setView('tracker'); }},'Ver los '+seguir.length+' en Seguimiento →') : null),
       col('c','Para ','cobrar', cobrar.length?$(totCobrar):'0', false, 'Aceptados con saldo', iCob, 'No hay saldos por cobrar.', cobrar.length>MAX ? h('button',{type:'button',className:'ebc-hoy-more',onClick:function(){ setView('tracker'); }},'Ver los '+cobrar.length+' →') : null)
     ),
+    sinFotos.length ? h('div',{className:'ebc-hoy-wk'},
+      h('div',{className:'ebc-hoy-h'}, h('h2',null,'Fotos ',h('b',null,'que faltan'),h('span',{className:'n a'}, sinFotos.length)), h('p',null,'Obras terminadas sin fotos')),
+      h('div',{className:'ebc-hoy-fgrid'}, sinFotos.slice(0,6).map(function(q,i){ var c=q.cliente||{}; var open=function(){ onOpenFicha(q.id); }; var n=dias(q.obraHechaAt);
+        return it(q.id, '#'+q.numero+' · '+(c.nombre||'Sin cliente'), 'Terminada '+hace(n), (n||0)>=3, [c.calle,c.numero].filter(Boolean).join(' ')||null, [btn('f','Subir fotos',function(){ ebcPedirFotos(q.id); }, i===0), btn('o','Ver ficha',open,null)], open); }))
+    ) : null,
     h('div',{className:'ebc-hoy-wk'},
       h('div',{className:'ebc-hoy-h'}, h('h2',null,'En obra ',h('b',null,'esta semana')), h('button',{type:'button',className:'ebc-hoy-more',onClick:function(){ onGoPlan(); }},'Abrir agenda →')),
       h('div',{className:'ebc-hoy-days'}, semana.map(function(d){
@@ -8613,11 +8644,127 @@ function ActividadEditor({ act, onChange, onSave, onDelete, onClose, quotesAcept
 }
 
 // ── Ficha del trabajo: todo un presupuesto en una página, con su recorrido y el próximo paso ──
-function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, onBack, onEdit, onPdf, onUpdatePagos, onStatus, onGoToPlan, onGoToClient, onDuplicate, onOpenFicha, onPatch }){
+// ── Fotos de cada trabajo ──
+// Cada foto se guarda aparte en la base (ebc-obra-foto-<id>); el presupuesto guarda solo la lista: q.fotos=[{id,at,autor,tipo}]
+// q.obraHechaAt: cuándo se terminó la obra (desde que existe esta función). q.fotosOmitidas: "esta obra no lleva fotos".
+var _ebcFotoCache = {};
+function ebcFotoKey(id){ return 'ebc-obra-foto-'+id; }
+function ebcFotoGet(id){
+  if(_ebcFotoCache[id]) return Promise.resolve(_ebcFotoCache[id]);
+  var u=null; try{ u=localStorage.getItem(ebcFotoKey(id)); }catch(e){}
+  if(u){ _ebcFotoCache[id]=u; return Promise.resolve(u); }
+  return Promise.resolve(sbGet(ebcFotoKey(id))).then(function(v){ if(v) _ebcFotoCache[id]=v; return v||null; }).catch(function(){ return null; });
+}
+function ebcFotoComprimir(file){
+  return new Promise(function(res){
+    var rd=new FileReader();
+    rd.onload=function(){ var img=new Image();
+      img.onload=function(){ try{ var M=1600, w=img.naturalWidth||img.width, hh=img.naturalHeight||img.height, k=Math.min(1, M/Math.max(w,hh)); var cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(w*k)); cv.height=Math.max(1,Math.round(hh*k)); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); res(cv.toDataURL('image/jpeg',0.8)); }catch(e){ res(null); } };
+      img.onerror=function(){ res(null); }; img.src=rd.result; };
+    rd.onerror=function(){ res(null); }; rd.readAsDataURL(file);
+  });
+}
+// Sube de a una (en el celular no conviene procesar diez fotos juntas). onProg(n,total)
+function ebcFotosSubir(files, tipo, onProg){
+  var arr=[].slice.call(files||[]).filter(function(f){ return !f.type || /^image\//.test(f.type); }).slice(0,30);
+  var out=[]; var i=0;
+  function sig(){
+    if(i>=arr.length) return Promise.resolve(out);
+    var f=arr[i]; i++; if(onProg) onProg(i, arr.length);
+    return ebcFotoComprimir(f).then(function(url){
+      if(!url) return null;
+      var id=uid()+Date.now().toString(36); var k=ebcFotoKey(id); _ebcFotoCache[id]=url;
+      var meta={id:id, at:new Date().toISOString(), autor:ebcUser()||'', tipo:tipo==='antes'?'antes':'despues'};
+      return Promise.resolve(sbSet(k,url)).catch(function(){ return false; }).then(function(ok){ if(!ok) ebcLsSet(k,url); out.push(meta); });
+    }).then(sig);
+  }
+  return sig();
+}
+// Las que quedaron en el navegador por falta de señal se suben cuando se pueda
+function ebcFotosReintentar(){
+  var ks=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('ebc-obra-foto-')===0) ks.push(k); } }catch(e){ return; }
+  ks.forEach(function(k){ var v=null; try{ v=localStorage.getItem(k); }catch(e){} if(!v) return; Promise.resolve(sbSet(k,v)).then(function(ok){ if(ok){ try{ localStorage.removeItem(k); }catch(e){} } }).catch(function(){}); });
+}
+function ebcFaltanFotos(q){ return !!(q && q.status==='aceptado' && q.obraHechaAt && !q.fotosOmitidas && !((q.fotos||[]).length)); }
+function ebcPedirFotos(qid){ try{ window.dispatchEvent(new CustomEvent('ebc-fotos',{detail:qid})); }catch(e){} }
+function EbcFotoThumb({ f, onClick }){
+  var h=React.createElement;
+  var st=React.useState(_ebcFotoCache[f.id]||null); var url=st[0], setUrl=st[1];
+  React.useEffect(function(){ var vivo=true; if(!url) ebcFotoGet(f.id).then(function(u){ if(vivo) setUrl(u||'x'); }); return function(){ vivo=false; }; },[f.id]);
+  return h('button',{type:'button',className:'ebc-ft-th',onClick:onClick,title:(f.tipo==='antes'?'Antes':'Después')+(f.at?(' · '+fmtFecha(f.at)):'')},
+    url && url!=='x' ? h('img',{src:url,alt:'',loading:'lazy'}) : h('span',null, url==='x'?'No se encontró':'Cargando…'),
+    f.tipo==='antes' ? h('em',null,'Antes') : null);
+}
+function EbcFotoVisor({ fotos, idx, setIdx, onQuitar, nombre }){
+  var h=React.createElement;
+  var f=fotos[idx];
+  var st=React.useState(null); var url=st[0], setUrl=st[1];
+  React.useEffect(function(){ var vivo=true; setUrl(_ebcFotoCache[f&&f.id]||null); if(f) ebcFotoGet(f.id).then(function(u){ if(vivo) setUrl(u||'x'); }); return function(){ vivo=false; }; },[f&&f.id]);
+  React.useEffect(function(){ var k=function(e){ if(e.key==='Escape') setIdx(null); else if(e.key==='ArrowRight' && idx<fotos.length-1) setIdx(idx+1); else if(e.key==='ArrowLeft' && idx>0) setIdx(idx-1); }; document.addEventListener('keydown',k); return function(){ document.removeEventListener('keydown',k); }; },[idx,fotos.length]);
+  if(!f) return null;
+  return h('div',{className:'ebc-ft-lb',onClick:function(){ setIdx(null); }},
+    h('div',{className:'ebc-ft-lb-hd',onClick:function(e){ e.stopPropagation(); }},
+      h('span',null, (idx+1)+' de '+fotos.length+' · '+(f.tipo==='antes'?'Antes':'Después')+(f.at?(' · '+fmtFecha(f.at)):'')+(f.autor?(' · '+ebcUserLabel(f.autor)):'')),
+      h('div',null,
+        url && url!=='x' ? h('a',{href:url,download:(nombre||'obra')+'-'+(idx+1)+'.jpg'},'Descargar') : null,
+        onQuitar ? h('button',{type:'button',onClick:function(){ if(confirm('¿Quitar esta foto?')){ onQuitar(f); setIdx(fotos.length>1?Math.max(0,Math.min(idx,fotos.length-2)):null); } }},'Quitar') : null,
+        h('button',{type:'button',onClick:function(){ setIdx(null); }},'Cerrar'))),
+    h('div',{className:'ebc-ft-lb-im'},
+      url && url!=='x' ? h('img',{src:url,alt:'',onClick:function(e){ e.stopPropagation(); }}) : h('span',{style:{color:'#fff'}}, url==='x'?'No se encontró la foto.':'Cargando…'),
+      idx>0 ? h('button',{type:'button',className:'nv',style:{left:12},'aria-label':'Anterior',onClick:function(e){ e.stopPropagation(); setIdx(idx-1); }},'‹') : null,
+      idx<fotos.length-1 ? h('button',{type:'button',className:'nv',style:{right:12},'aria-label':'Siguiente',onClick:function(e){ e.stopPropagation(); setIdx(idx+1); }},'›') : null));
+}
+// Bloque para subir y ver las fotos de un trabajo (se usa en la ficha y en el aviso de obra terminada)
+function EbcFotosObra({ q, onFotos, autoTipo }){
+  var h=React.createElement;
+  var tp=React.useState(autoTipo||'despues'); var tipo=tp[0], setTipo=tp[1];
+  var sb=React.useState(null); var prog=sb[0], setProg=sb[1];
+  var vi=React.useState(null); var ver=vi[0], setVer=vi[1];
+  var fotos=(q.fotos||[]).slice().sort(function(a,b){ var ta=a.tipo==='antes'?0:1, tb=b.tipo==='antes'?0:1; return ta-tb || String(a.at||'').localeCompare(String(b.at||'')); });
+  var nombre=String((q.cliente&&q.cliente.nombre)||('trabajo-'+q.numero)).toLowerCase().replace(/[^a-z0-9áéíóúñü]+/g,'-').replace(/^-|-$/g,'');
+  function elegir(ev){
+    var files=ev.target.files; if(!files||!files.length) return; var copia=[].slice.call(files); ev.target.value='';
+    setProg({n:0,t:copia.length});
+    ebcFotosSubir(copia, tipo, function(n,t){ setProg({n:n,t:t}); }).then(function(nuevas){
+      setProg(null);
+      if(!nuevas.length){ alert('No se pudo leer ninguna foto. Probá de nuevo.'); return; }
+      onFotos(q.id, function(list){ return list.concat(nuevas); }, {fotosOmitidas:false});
+    }).catch(function(){ setProg(null); alert('No se pudieron subir las fotos. Probá de nuevo.'); });
+  }
+  function quitar(f){ onFotos(q.id, function(list){ return list.filter(function(x){ return x.id!==f.id; }); }); Promise.resolve(sbSet(ebcFotoKey(f.id),'')).catch(function(){}); try{ localStorage.removeItem(ebcFotoKey(f.id)); }catch(e){} delete _ebcFotoCache[f.id]; }
+  return h('div',null,
+    h('div',{className:'ebc-ft-tp'},
+      h('button',{type:'button',className:tipo==='despues'?'on':'',onClick:function(){ setTipo('despues'); }},'Cómo quedó'),
+      h('button',{type:'button',className:tipo==='antes'?'on':'',onClick:function(){ setTipo('antes'); }},'Antes de empezar')),
+    h('label',{className:'ebc-ft-up'+(prog?' dis':'')},
+      prog ? ('Subiendo '+prog.n+' de '+prog.t+'…') : (tipo==='antes'?'Sacar o elegir fotos de antes':'Sacar o elegir fotos'),
+      h('input',{type:'file',accept:'image/*',multiple:true,disabled:!!prog,onChange:elegir})),
+    fotos.length ? h('div',{className:'ebc-ft-gr'}, fotos.map(function(f,i){ return h(EbcFotoThumb,{key:f.id,f:f,onClick:function(){ setVer(i); }}); })) : null,
+    fotos.length ? h('p',{className:'ebc-ft-st'}, fotos.length+(fotos.length===1?' foto':' fotos')+'. Tocá una para verla grande o descargarla.') : null,
+    ver!=null ? h(EbcFotoVisor,{fotos:fotos, idx:ver, setIdx:setVer, onQuitar:quitar, nombre:nombre}) : null);
+}
+// Aviso que aparece al terminar una obra
+function FotosObraModal({ q, onFotos, onClose }){
+  var h=React.createElement;
+  var c=q.cliente||{};
+  var n=(q.fotos||[]).length;
+  return h('div',{className:'ebc-qp-bg',onClick:onClose},
+    h('div',{className:'ebc-qp',onClick:function(e){ e.stopPropagation(); }},
+      h('div',{className:'ebc-qp-hd'}, h('button',{type:'button',onClick:onClose},'Cerrar'), h('b',null,'Fotos de la obra'), h('span',{style:{width:64}})),
+      h('div',{className:'ebc-qp-body'},
+        h('p',{className:'ebc-ft-intro'}, h('b',null,'¡Obra terminada!'), ' Subí las fotos de cómo quedó el trabajo'+(c.nombre?(' de '+c.nombre):'')+' (#'+q.numero+'). Si sacaste fotos de antes de empezar, subilas también.'),
+        h(EbcFotosObra,{q:q, onFotos:onFotos})),
+      h('div',{className:'ebc-qp-ft'},
+        h('button',{type:'button',onClick:onClose}, n ? 'Listo' : 'Más tarde'),
+        n ? null : h('button',{type:'button',className:'ebc-ft-skip',onClick:function(){ onFotos(q.id, function(l){ return l; }, {fotosOmitidas:true}); onClose(); }},'Esta obra no lleva fotos'))));
+}
+
+function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, onBack, onEdit, onPdf, onUpdatePagos, onStatus, onGoToPlan, onGoToClient, onDuplicate, onOpenFicha, onPatch, onFotos }){
   var h = React.createElement;
   var q = (quotes||[]).find(function(x){ return x.id===qid; });
   var isMobile = useIsMobile();
   var pagosRef = React.useRef(null);
+  var fotosRef = React.useRef(null);
   var _pf = React.useState(null); var pf=_pf[0], setPf=_pf[1];
   if(!q) return h(Pane, null, h('div',{className:'ebc-fi'}, h('div',{className:'ebc-fi-crumb'}, h('button',{type:'button',onClick:onBack},'Seguimiento'),' / —'), h('p',{style:{marginTop:30,color:'var(--mut)'}},'No encontramos este presupuesto. Puede que lo hayan borrado.')));
   var c = q.cliente||{};
@@ -8667,6 +8814,7 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
   else if(st==='espera') next = { t:'Esperando respuesta: ', b:'hacer seguimiento', sub:(nEnv!=null?('Enviado '+haceTxt(nEnv)+'. '):'')+'Vence a los '+DIAS_ESPERA+' días sin respuesta.', bt: tel ? 'Mandar recordatorio' : 'Marcar aceptado', fn: tel ? function(){ window.open(waUrl('Hola '+(c.nombre||'')+', ¿pudiste ver el presupuesto #'+q.numero+' de Electro BC? Cualquier duda te la respondemos.'),'_blank'); } : function(){ onStatus(q.id,'aceptado'); }, alt: tel ? 'Marcar aceptado' : 'Marcar rechazado', altFn: tel ? function(){ onStatus(q.id,'aceptado'); } : function(){ if(confirm('¿Marcar como rechazado?')) onStatus(q.id,'rechazado'); } };
   else if(st==='aceptado' && !acts.length && !obraHecha) next = { t:'Aceptado: ', b:'agendar la obra', sub:'Elegí los días y quién va. Se suma a Planificación.', bt:'Elegir fechas', fn:function(){ onGoToPlan(q.id); } };
   else if(st==='aceptado' && !obraHecha) next = { t:'En obra: ', b:actsHechas+' de '+acts.length+' actividades hechas', sub:'Marcá cada actividad como hecha cuando terminen.', bt:'Abrir en la agenda', fn:function(){ onGoToPlan(q.id); } };
+  else if(st==='aceptado' && obraHecha && ebcFaltanFotos(q)) next = { t:'Obra terminada: ', b:'subir las fotos', sub:'Sirven para mostrarle el trabajo al cliente y para Instagram.'+(resta>0.5?(' Después queda cobrar '+$(resta)+'.'):''), bt:'Subir fotos', fn:function(){ ebcPedirFotos(q.id); }, alt:'Ver fotos', altFn:function(){ if(fotosRef.current) fotosRef.current.scrollIntoView({behavior:'smooth',block:'start'}); } };
   else if(st==='aceptado' && resta>0.5) next = { t:'Obra terminada: ', b:'cobrar '+$(resta), sub: pagado>0 ? ('Ya cobraron '+$(pagado)+' de '+$(total)+'.') : 'Todavía no hay cobros cargados.', bt:'Registrar cobro', fn:function(){ setPf({monto:String(Math.round(resta)),fecha:new Date().toISOString().slice(0,10),medio:'transferencia',moneda:'$',tcambio:''}); setTimeout(function(){ if(pagosRef.current) pagosRef.current.scrollIntoView({behavior:'smooth',block:'start'}); },50); }, alt: tel ? 'Pedir el pago por WhatsApp' : null, altFn: function(){ window.open(waUrl('Hola '+(c.nombre||'')+', te paso el saldo del trabajo (presupuesto #'+q.numero+'): '+$(resta)+'. ¡Gracias!'),'_blank'); } };
   else if(st==='aceptado') next = { t:'Trabajo ', b:'terminado y cobrado', sub:'No queda nada pendiente.', bt:null };
 
@@ -8680,6 +8828,7 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
   if(q.aceptadoDesde) push(q.aceptadoDesde, 'Aceptado', 'por el cliente');
   pagos.forEach(function(p){ if(parseFloat(p.monto)>0) push(p.fecha, 'Cobro', ((p.moneda||'$')==='USD'?'US$ '+p.monto:$(p.monto))+(p.desc?(' · '+p.desc):''), ebcUserLabel(p.autor)); });
   acts.forEach(function(a){ push(a.fecha, a.estado==='hecho'?'Obra hecha':'Obra agendada', (a.titulo||'actividad')+(a.horasEst?(' · '+a.horasEst+' h'):'')); });
+  (function(){ var fs=(q.fotos||[]); if(!fs.length) return; var porDia={}; fs.forEach(function(f){ var d=String(f.at||'').slice(0,10); if(!d) return; var x=porDia[d]||(porDia[d]={n:0,at:f.at,autor:f.autor}); x.n++; }); Object.keys(porDia).forEach(function(d){ var x=porDia[d]; push(x.at, 'Fotos', x.n+(x.n===1?' subida':' subidas'), ebcUserLabel(x.autor)); }); })();
   ev.sort(function(a,b){ return b.f.localeCompare(a.f); });
 
   var cli = (clients||[]).find(function(x){ return (x.nombre||'').trim().toLowerCase()===(c.nombre||'').trim().toLowerCase(); });
@@ -8764,6 +8913,11 @@ function TrabajoFicha({ qid, quotes, pedidos, actividades, clients, personas, on
         ) : null
       ),
       h('div',null,
+        st==='aceptado' || (q.fotos||[]).length ? h('section',{className:'ebc-fi-blk',ref:fotosRef},
+          h('div',{className:'ebc-fi-h'}, h('h2',null,'Fotos ',h('b',null,'del trabajo'))),
+          obraHecha && ebcFaltanFotos(q) ? h('p',{className:'ebc-ft-falta'},'La obra está terminada y todavía no tiene fotos.') : null,
+          h(EbcFotosObra,{q:q, onFotos:onFotos})
+        ) : null,
         h('section',{className:'ebc-fi-blk'},
           h('div',{className:'ebc-fi-h'}, h('h2',null,h('b',null,'Cliente')), (c.nombre ? h('div',{className:'ebc-fi-lk'}, h('button',{type:'button',onClick:function(){ onGoToClient(c.nombre); }},'Ver en clientes')) : null)),
           kv('Nombre', c.nombre),
@@ -8850,6 +9004,8 @@ function App() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [plusOpen, setPlusOpen] = useState(false);
   const [fichaBack, setFichaBack] = useState("tracker");
+  const [fotosPide, setFotosPide] = useState(null);
+  React.useEffect(function(){ var f=function(e){ if(e && e.detail) setFotosPide(e.detail); }; window.addEventListener('ebc-fotos', f); var t=setTimeout(ebcFotosReintentar, 8000); return function(){ window.removeEventListener('ebc-fotos', f); clearTimeout(t); }; }, []);
   const openFicha = function(id){ setFichaBack(function(b){ return view==="trabajo" ? b : view; }); setFichaId(id); setView("trabajo"); };
   React.useEffect(function(){ try { localStorage.setItem("ebc-last-view", view); } catch(e){} }, [view]);
   React.useEffect(function(){ if(view!=="trabajo"||!fichaId) return; try{ var r=JSON.parse(localStorage.getItem("ebc-recientes")||"[]"); r=[fichaId].concat(r.filter(function(x){ return x!==fichaId; })).slice(0,6); localStorage.setItem("ebc-recientes", JSON.stringify(r)); }catch(e){} }, [view, fichaId]);
@@ -8933,6 +9089,11 @@ function App() {
     loadActividades().then(function(val){ if (Array.isArray(val)) setActividades(val); }).catch(function(){});
   }, []);
   const handleActividades = async (list) => {
+    try {
+      var _hecha = function(arr, qid){ var a=(arr||[]).filter(function(x){ return x && x.quoteId===qid; }); return a.length>0 && a.every(function(x){ return x.estado==='hecho'; }); };
+      var _ids = {}; (list||[]).forEach(function(x){ if(x && x.quoteId) _ids[x.quoteId]=1; });
+      Object.keys(_ids).forEach(function(qid){ if(_hecha(list,qid) && !_hecha(actividades,qid)) obraTerminada(qid); });
+    } catch(e) {}
     setActividades(list);
     saveActividades(list).catch(()=>{});
   };
@@ -9101,6 +9262,7 @@ function App() {
     await saveQ(u, allowDel);
   }, []);
   const patchQuote = useCallback((id, patch) => {
+    if (patch && patch.trabajoManual === 'hecho') { var _q0 = quotesRef.current.find(function(x){ return x.id===id; }); if (_q0 && _q0.trabajoManual !== 'hecho') { patch = Object.assign({}, patch, _q0.obraHechaAt ? {} : {obraHechaAt: new Date().toISOString()}); if (!(_q0.fotos||[]).length && !_q0.fotosOmitidas) setFotosPide(id); } }
     const cur = quotesRef.current;
     const nl = cur.map(q => q.id === id ? { ...q, ...patch } : q);
     setQuotes(nl);
@@ -9285,8 +9447,20 @@ function App() {
     await persist(upd.concat([dup]));
   }, [quotesRef, persist]);
   const handlePatch = useCallback(async (id, patch) => {
+    if (patch && patch.trabajoManual === 'hecho') { patchQuote(id, patch); return; }
     await persist(quotes.map(q => q.id === id ? Object.assign({}, q, patch) : q));
   }, [quotes, persist]);
+  // Fotos del trabajo: fn recibe la lista actual y devuelve la nueva (así dos subidas seguidas no se pisan)
+  const patchFotos = function(id, fn, extra){
+    var cur = quotesRef.current.find(function(x){ return x.id===id; }); if (!cur) return;
+    patchQuote(id, Object.assign({}, extra||{}, {fotos: fn((cur.fotos||[]).slice())}));
+  };
+  // La obra quedó terminada (todas sus actividades en Hecho): anota cuándo y pide las fotos
+  const obraTerminada = function(id){
+    var cur = quotesRef.current.find(function(x){ return x.id===id; }); if (!cur) return;
+    if (!cur.obraHechaAt) patchQuote(id, {obraHechaAt: new Date().toISOString()});
+    if (!(cur.fotos||[]).length && !cur.fotosOmitidas) setFotosPide(id);
+  };
   const handleStatus = useCallback(async (id, status) => {
     const extra = status === "espera" ? {
       esperaDesde: new Date().toISOString()
@@ -9532,7 +9706,9 @@ function App() {
     key: fichaId, qid: fichaId, quotes: quotes, pedidos: pedidos, actividades: actividades, clients: clients, personas: personas,
     onBack: function(){ setView(fichaBack || "tracker"); },
     onEdit: handleEdit, onPdf: function(q){ setPdfQuote(q); }, onUpdatePagos: handlePagos, onStatus: handleStatus,
-    onGoToPlan: goToPlan, onGoToClient: function(nombre){ setClientsFilter(nombre); setView("clients"); }, onDuplicate: handleDuplicate, onOpenFicha: openFicha, onPatch: handlePatch
+    onGoToPlan: goToPlan, onGoToClient: function(nombre){ setClientsFilter(nombre); setView("clients"); }, onDuplicate: handleDuplicate, onOpenFicha: openFicha, onPatch: handlePatch, onFotos: patchFotos
+  }), fotosPide && quotes.some(function(x){ return x.id===fotosPide; }) && React.createElement(FotosObraModal, {
+    key: 'fotos-'+fotosPide, q: quotes.find(function(x){ return x.id===fotosPide; }), onFotos: patchFotos, onClose: function(){ setFotosPide(null); }
   }), view === "tracker" && /*#__PURE__*/React.createElement(Tracker, {
     onOpenFicha: openFicha,
     quotes: quotes,
