@@ -13,15 +13,16 @@ const SB_KEY = 'sb_publishable_pMpGWXdigzfRKn2IBznFvg_4is9UlWp';
 // Va en la configuración del entorno, nunca en el código. Se manda solo a la app, no a otros sitios.
 const VERCEL_CLAVE = (process.env.VERCEL_AUTOMATION_BYPASS_SECRET || '').trim();
 const OUT = '/tmp/chequeo';
+// nombre, ruta, texto propio de la sección (prueba de que cambió de pantalla)
 const RUTAS = [
-  ['Inicio', '/'],
-  ['Presupuestos', '/trabajos/presupuestos'],
-  ['Por cotizar', '/trabajos/por-cotizar'],
-  ['Clientes', '/trabajos/clientes'],
-  ['Agenda', '/agenda'],
-  ['Finanzas', '/finanzas'],
-  ['Salud del negocio', '/finanzas/salud'],
-  ['Catálogo', '/catalogo/mano-de-obra'],
+  ['Inicio', '/', /esto es lo de hoy/i],
+  ['Presupuestos', '/trabajos/presupuestos', /Seguimiento de presupuestos/i],
+  ['Por cotizar', '/trabajos/por-cotizar', /Visitas por hacer, relevamientos por cotizar/i],
+  ['Clientes', '/trabajos/clientes', /Base de clientes con sus datos/i],
+  ['Agenda', '/agenda', /Agenda de obras/i],
+  ['Finanzas', '/finanzas', /Ingresos \/ Egresos/i],
+  ['Salud del negocio', '/finanzas/salud', /Salud del negocio\s+Salud del negocio|Evolución mensual/i],
+  ['Catálogo', '/catalogo/mano-de-obra', /Catálogo de mano de obra/i],
 ];
 const RUIDO = /favicon|Download the React DevTools|in-browser Babel transformer|bluelytics|nominatim|osrm|ERR_ABORTED/i;
 
@@ -76,20 +77,35 @@ async function sbGet(key) {
     return route.continue();
   });
 
-  for (const [nombre, ruta] of RUTAS) {
-    const page = await ctx.newPage();
-    const errs = [];
-    page.on('pageerror', (e) => errs.push('Error JS: ' + (e.message || e).toString().slice(0, 300)));
-    page.on('console', (m) => { if (m.type() === 'error' && !RUIDO.test(m.text())) errs.push('Consola: ' + m.text().slice(0, 300)); });
-    page.on('response', (r) => { if (r.status() >= 400 && !RUIDO.test(r.url()) && !r.url().startsWith(SB_URL + '/rest/v1/ebc_data?key=eq.ebc-')) errs.push(`HTTP ${r.status()} ${r.url().slice(0, 150)}`); });
+  // La app se abre una sola vez y las secciones se recorren desde adentro (sin recargar),
+  // para no pedirle a Vercel la página entera ocho veces seguidas.
+  const page = await ctx.newPage();
+  let errs = [];
+  page.on('pageerror', (e) => errs.push('Error JS: ' + (e.message || e).toString().slice(0, 300)));
+  page.on('console', (m) => { if (m.type() === 'error' && !RUIDO.test(m.text())) errs.push('Consola: ' + m.text().slice(0, 300)); });
+  page.on('response', (r) => { if (r.status() >= 400 && !RUIDO.test(r.url()) && !r.url().startsWith(SB_URL + '/rest/v1/ebc_data?key=eq.ebc-')) errs.push(`HTTP ${r.status()} ${r.url().slice(0, 150)}`); });
+
+  for (const [nombre, ruta, propio] of RUTAS) {
+    errs = [];
     const sec = { nombre, ruta, errores: errs };
     try {
-      const resp = await page.goto(BASE + ruta, { waitUntil: 'networkidle', timeout: 60000 });
-      sec.http = resp && resp.status();
+      if (ruta === '/') {
+        const resp = await page.goto(BASE + ruta, { waitUntil: 'networkidle', timeout: 60000 });
+        sec.http = resp && resp.status();
+        if (resp && resp.headers()['x-vercel-mitigated']) {
+          inf.bloqueadoPorVercel = true;
+          problema(`Vercel frenó al chequeo antes de abrir la app (HTTP ${sec.http}). No se pudo revisar ninguna sección; no indica que la app esté rota.`);
+          await page.screenshot({ path: `${OUT}/inicio.png` });
+          break;
+        }
+      } else {
+        await page.evaluate((r) => { history.pushState({}, '', r); dispatchEvent(new PopStateEvent('popstate')); }, ruta);
+      }
       await page.waitForTimeout(4000);
       const txt = await page.evaluate(() => document.body.innerText || '');
       sec.largoTexto = txt.length;
       sec.inicioTexto = txt.replace(/\s+/g, ' ').slice(0, 300);
+      if (!propio.test(txt)) problema(`${nombre}: no apareció el contenido de la sección.`);
       if (sec.http >= 400) problema(`${nombre}: la página respondió HTTP ${sec.http}.`);
       if (txt.trim().length < 80) problema(`${nombre}: la pantalla quedó vacía o casi vacía.`);
       if (/se rompi[oó]|algo sali[oó] mal|something went wrong/i.test(txt)) problema(`${nombre}: muestra un mensaje de error en pantalla.`);
@@ -106,7 +122,6 @@ async function sbGet(key) {
     } catch (e) { problema(`${nombre}: no terminó de cargar (${e.message.split('\n')[0]}).`); }
     errs.forEach((e) => problema(`${nombre}: ${e}`));
     inf.secciones.push(sec);
-    await page.close();
   }
   await browser.close();
   fs.writeFileSync(`${OUT}/informe.json`, JSON.stringify(inf, null, 2));
