@@ -9394,7 +9394,7 @@ function App() {
           if (!clientExists) {
             const newClient = {id: uid(), nombre: updated.cliente.nombre.trim(), empresa: updated.cliente.empresa||"", administracion: updated.cliente.administracion||"", telefono: updated.cliente.telefono||"", telefonoAdm: updated.cliente.telefonoAdm||"", tipo: "particular"};
             const newClients = [...prev, newClient];
-            saveC(newClients).catch(function(){});
+            saveCl(newClients).catch(function(){});
             return newClients;
           }
           return prev;
