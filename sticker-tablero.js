@@ -2062,7 +2062,9 @@ function pdf(paginas, recursos, titulo){
   var xr=out.length; out+='xref\n0 '+(o.length+1)+'\n0000000000 65535 f \n'+pos.map(function(p){ return ('0000000000'+p).slice(-10)+' 00000 n \n'; }).join('')+'trailer\n<</Size '+(o.length+1)+'/Root 1 0 R/Info 3 0 R>>\nstartxref\n'+xr+'\n%%EOF\n';
   return new Blob([out],{type:'application/pdf'});
 }
-function pdfSticker(cod){ return pdf([formas(cod).map(function(f){ return f[0].join(' ')+' k\n'+ops(f[1])+'f\n'; }).join('')],'','Sticker de tablero Electro BC 60x40 mm '+cod); }
+function pdfSticker(cods){ // un código o una lista: una página por sticker
+  cods=[].concat(cods); var hechas={};
+  return pdf(cods.map(function(cod){ return hechas[cod]||(hechas[cod]=formas(cod).map(function(f){ return f[0].join(' ')+' k\n'+ops(f[1])+'f\n'; }).join('')); }),'','Stickers de tablero Electro BC 60x40 mm'); }
 function pdfCorte(){ return pdf(['/CutContour CS 1 SCN .25 w\n'+ops(T.cut)+'S\n'],'/ColorSpace<</CutContour[/Separation/CutContour/DeviceCMYK<</FunctionType 2/Domain[0 1]/C0[0 0 0 0]/C1[0 1 0 0]/N 1>>]>>','Linea de corte 60x40 mm'); }
 function codigo(){ var A='23456789ABCDEFGHJKMNPQRSTVWXYZ', s=''; while(s.length<6){ var r=crypto.getRandomValues(new Uint8Array(1))[0]; if(r<240) s+=A[r%30]; } return s; }
 window.EbcSticker={url:url,svg:svg,pdfSticker:pdfSticker,pdfCorte:pdfCorte,codigo:codigo};
