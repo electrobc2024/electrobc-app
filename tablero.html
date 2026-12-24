@@ -38,7 +38,8 @@ a:focus-visible{outline:3px solid #EC6C0C;outline-offset:3px;border-radius:4px}
   var h=location.hostname.toLowerCase(), pfx=/testing|localhost|127\.0\.0\.1/.test(h)?'test:':'';
   var cod=((location.pathname.match(/^\/t\/([A-Za-z0-9]{4,12})\/?$/)||[])[1]||'').toUpperCase();
   var c=document.getElementById('c');
-  if(cod) document.getElementById('wa').href='https://wa.me/5492345653245?text='+encodeURIComponent('Hola Electro BC, les escribo por los tableros del código '+cod+'.');
+  function wsp(q){ document.getElementById('wa').href='https://wa.me/5492345653245?text='+encodeURIComponent('Hola Electro BC, les escribo por '+q+'.'); }
+  if(cod) wsp('los tableros del código '+cod);
   function el(t,cl,tx){ var e=document.createElement(t); if(cl) e.className=cl; if(tx) e.textContent=tx; return e; }
   function titulo(a,b){ var t=el('h1'); if(a) t.appendChild(document.createTextNode(a+' ')); t.appendChild(el('b','',b)); return t; }
   function aviso(a,b,txt){ c.textContent=''; c.appendChild(titulo(a,b)); c.appendChild(el('p','s',txt)); }
@@ -51,6 +52,7 @@ a:focus-visible{outline:3px solid #EC6C0C;outline-offset:3px;border-radius:4px}
     var t=d[0]&&d[0].value; if(typeof t==='string'){ try{ t=JSON.parse(t); }catch(e){ t=null; } }
     if(!t){ aviso('Código',cod,'Todavía no hay planos cargados para esta obra. Escribinos con ese código y te los pasamos.'); return; }
     if(/^https:\/\//i.test(t.abrir||'')){ location.replace(t.abrir); return; }
+    if(t.obra) wsp('la obra '+t.obra+(t.unidad?', '+t.unidad:'')+' (código '+cod+')');
     c.textContent=''; c.appendChild(t.obra?titulo('',t.obra):titulo('Planos','de la obra'));
     c.appendChild(el('p','s',(t.unidad?t.unidad+' · ':'')+'Código '+cod));
     var f=/^(\d{4})-(\d\d)-(\d\d)$/.exec(t.entrega||''); if(f) c.appendChild(el('p','s','Fecha de entrega: '+(+f[3])+'/'+(+f[2])+'/'+f[1]));
