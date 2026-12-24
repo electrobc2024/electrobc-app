@@ -4,12 +4,15 @@
     { "src": "index.html", "use": "@vercel/static" },
     { "src": "tablero.html", "use": "@vercel/static" },
     { "src": "sticker-tablero.js", "use": "@vercel/static" },
+    { "src": "novedades/*.json", "use": "@vercel/static" },
+    { "src": "novedades/*.pdf", "use": "@vercel/static" },
     { "src": "og-*.png", "use": "@vercel/static" },
     { "src": "og-*.html", "use": "@vercel/static" }
   ],
   "routes": [
     { "src": "/t/[A-Za-z0-9]+/?", "dest": "/tablero.html" },
     { "src": "/sticker-tablero.js", "dest": "/sticker-tablero.js" },
+    { "src": "/novedades/([a-z0-9-]+)\\.(json|pdf)", "dest": "/novedades/$1.$2" },
     { "src": "/og-(app|portal)\\.(png|html)", "dest": "/og-$1.$2" },
     { "src": "/", "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Pinterest|vkShare|OpenGraph|opengraph|iframely|Embedly).*" }, { "type": "query", "key": "portal" }], "dest": "/og-portal.html" },
     { "src": "/", "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Pinterest|vkShare|OpenGraph|opengraph|iframely|Embedly).*" }], "dest": "/og-app.html" },
