@@ -8812,7 +8812,7 @@ function FotosObraModal({ q, onFotos, onClose }){
 // ── Tableros de cada trabajo: planos en Drive y sticker con QR ──
 // Sofi, 24/12/2026: en edificios, un QR por tipo de departamento (los iguales comparten unifilar, plano y QR) y otro para los tableros comunes; en casas, uno solo.
 // q.planosCodigo = código de la obra (tableros comunes o casa). q.tableros=[{id,nombre,unifilar,propio,codigo,unidades}]: propio = tiene QR y código aparte, que abre directo los planos de ese tipo (el link de unifilar); unidades = deptos de ese tipo ('1A, 2A'), un sticker por cada uno.
-// q.planosObra=[{id,nombre,url}] (planos del QR de la obra); q.planosEntrega (AAAA-MM-DD), q.planosManual y q.planosMant (solo en el QR de la obra); q.planosTitulo (nombre de la obra que ve quien escanea).
+// q.planosObra=[{id,nombre,url}] (planos del QR de la obra); q.planosEntrega (AAAA-MM-DD), q.planosManual y q.planosMant (solo en el QR de la obra); q.planosTitulo y q.planosDir (nombre y dirección de la obra, los ve quien escanea).
 // Aparte se guarda una fila ebc-planos-<código> por QR con lo único que lee la página pública (tablero.html): nunca cliente, precios ni cobros.
 // Contenido del QR de la obra, definido por Sofi (24/12/2026): esquemas unifilares, planos de instalación, fecha de entrega, manual de uso y mantenimiento. Nada más.
 var EBC_TABLEROS={ edificio:['Servicios generales','Tablero de ascensores','Auxiliar de ascensor','Tablero de bomberos','Tablero de bombas','Tablero de SUM','Tablero de rampa','Tablero de subsuelo'],
@@ -8829,7 +8829,7 @@ function ebcLinkOk(u){ return !u || /^https:\/\/[^\s]+\.[^\s]+$/i.test(u); }
 // Filas públicas: la de la obra (sin los departamentos con QR propio) y una por departamento, sin nada de los demás.
 function ebcPlanosFilas(cod,d,viejos){
   var usados={}, upd=new Date().toISOString();
-  var filas=[['ebc-planos-'+cod, {v:1, obra:d.titulo, entrega:d.entrega, manual:d.manual, mantenimiento:d.mant, tableros:d.tableros.filter(function(x){ return !x.propio; }).map(function(x){ return {nombre:x.nombre,url:x.unifilar}; }), planos:d.docs.map(function(x){ return {nombre:x.nombre,url:x.url}; }), upd:upd}]];
+  var filas=[['ebc-planos-'+cod, {v:1, obra:d.titulo, dir:d.dir, entrega:d.entrega, manual:d.manual, mantenimiento:d.mant, tableros:d.tableros.filter(function(x){ return !x.propio; }).map(function(x){ return {nombre:x.nombre,url:x.unifilar}; }), planos:d.docs.map(function(x){ return {nombre:x.nombre,url:x.url}; }), upd:upd}]];
   d.tableros.forEach(function(x){ if(!x.propio) return; usados[x.codigo]=1; filas.push(['ebc-planos-'+x.codigo, {v:1, obra:d.titulo, unidad:x.nombre, abrir:x.unifilar, upd:upd}]); });
   // un tipo quitado (o que pasó al QR de la obra) deja de abrir sus planos
   (viejos||[]).forEach(function(x){ if(x.codigo && !usados[x.codigo]) filas.push(['ebc-planos-'+x.codigo,{v:1, obra:d.titulo, unidad:x.nombre, abrir:'', upd:upd}]); });
@@ -8845,7 +8845,7 @@ function EbcTablerosModal({ q, onGuardar, onClose }){
   var h=React.createElement;
   var c=q.cliente||{};
   var st=React.useState(function(){ return {
-    titulo: q.planosTitulo!=null ? q.planosTitulo : [c.calle,c.numero].filter(Boolean).join(' '),
+    titulo: q.planosTitulo||'', dir: q.planosDir!=null ? q.planosDir : [c.calle,c.numero].filter(Boolean).join(' '),
     entrega: q.planosEntrega||'', manual: q.planosManual||'', mant: q.planosMant||'',
     docs: (q.planosObra||[]).map(function(x){ return Object.assign({},x); }),
     tableros: (q.tableros||[]).length ? q.tableros.map(function(x){ return Object.assign({},x); }) : [] }; });
@@ -8869,7 +8869,7 @@ function EbcTablerosModal({ q, onGuardar, onClose }){
     if(guardando) return;
     if(!d.tableros.length && !q.planosCodigo){ setErr('Agregá al menos un tablero.'); return; }
     var t=function(v){ return String(v||'').trim(); };
-    var f={titulo:t(d.titulo), entrega:t(d.entrega), manual:t(d.manual), mant:t(d.mant), docs:d.docs.map(function(x){ return {id:x.id,nombre:t(x.nombre)||'Plano de instalación',url:t(x.url)}; }).filter(function(x){ return x.url; }),
+    var f={titulo:t(d.titulo)||t(d.dir), dir:t(d.dir), entrega:t(d.entrega), manual:t(d.manual), mant:t(d.mant), docs:d.docs.map(function(x){ return {id:x.id,nombre:t(x.nombre)||'Plano de instalación',url:t(x.url)}; }).filter(function(x){ return x.url; }),
       tableros:d.tableros.map(function(x,i){ var y={id:x.id,nombre:t(x.nombre)||('Tablero '+(i+1)),propio:!!x.propio,codigo:x.codigo||null,unidades:x.propio?ebcUnidades(x.unidades).join(', '):''}; y.unifilar=t(x.unifilar); return y; })};
     if([f.manual,f.mant].concat(f.docs.map(function(x){ return x.url; }),f.tableros.map(function(x){ return x.unifilar; })).some(function(u){ return !ebcLinkOk(u); })){ setErr('Hay un link incompleto. Revisá los marcados.'); return; }
     setErr(''); setGuardando(true);
@@ -8878,7 +8878,7 @@ function EbcTablerosModal({ q, onGuardar, onClose }){
       f.tableros.forEach(function(x){ if(x.propio && !x.codigo) x.codigo=S.codigo(); });
       return ebcPlanosGuardar(ebcPlanosFilas(cod,f,q.tableros)).then(function(ok){
         if(!ok) throw new Error('red');
-        onGuardar(q.id,{planosCodigo:cod, tableros:f.tableros, planosObra:f.docs, planosEntrega:f.entrega, planosManual:f.manual, planosMant:f.mant, planosTitulo:f.titulo}); onClose();
+        onGuardar(q.id,{planosCodigo:cod, tableros:f.tableros, planosObra:f.docs, planosEntrega:f.entrega, planosManual:f.manual, planosMant:f.mant, planosTitulo:f.titulo, planosDir:f.dir}); onClose();
       });
     }).catch(function(){ setGuardando(false); setErr('No se pudo guardar. Revisá la señal y probá de nuevo.'); });
   }
@@ -8888,6 +8888,7 @@ function EbcTablerosModal({ q, onGuardar, onClose }){
       h('div',{className:'ebc-qp-body'},
         h('p',{className:'ebc-qp-note'},'Cada tipo de departamento tiene su QR, que abre directo sus planos. Los tableros comunes comparten otro, con toda la documentación de la obra. En Drive, cada plano tiene que estar compartido como "Cualquier persona con el enlace".'),
         campo('Nombre de la obra (lo ve quien escanea)', d.titulo, function(v){ setD(function(o){ return Object.assign({},o,{titulo:v}); }); }, 'Ej: Edificio 42'),
+        campo('Dirección de la obra (lo ve quien escanea)', d.dir, function(v){ setD(function(o){ return Object.assign({},o,{dir:v}); }); }, 'Calle y número'),
         campo('Fecha de entrega de la obra', d.entrega, function(v){ setD(function(o){ return Object.assign({},o,{entrega:v}); }); }, '', false, 'date'),
         h('h3',null,'Tableros'),
         h('p',{className:'ebc-qp-note'},'Tocá los que tenga la obra:'),
@@ -9631,7 +9632,7 @@ function App() {
     var maxN = cur.reduce(function(m,q){return Math.max(m,parseInt(q.numero||0));},0);
     var nextNum = String(maxN+1).padStart(4,"0");
     var newId = Math.random().toString(36).slice(2,9);
-    var dup = Object.assign({},orig,{id:newId,numero:nextNum,status:"generado",fecha:new Date().toISOString(),pagos:[],esperaDesde:null,recotizadoDe:orig.numero,planosCodigo:null,tableros:[],planosObra:[],planosEntrega:'',planosManual:'',planosMant:'',planosTitulo:null});
+    var dup = Object.assign({},orig,{id:newId,numero:nextNum,status:"generado",fecha:new Date().toISOString(),pagos:[],esperaDesde:null,recotizadoDe:orig.numero,planosCodigo:null,tableros:[],planosObra:[],planosEntrega:'',planosManual:'',planosMant:'',planosTitulo:null,planosDir:null});
     var upd = cur.map(function(x){return x.id===orig.id?Object.assign({},x,{status:"recotizado",recotizadoPor:nextNum}):x;});
     await persist(upd.concat([dup]));
   }, [quotesRef, persist]);
