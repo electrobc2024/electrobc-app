@@ -52,7 +52,7 @@ a:focus-visible{outline:3px solid #EC6C0C;outline-offset:3px;border-radius:4px}
     var t=d[0]&&d[0].value; if(typeof t==='string'){ try{ t=JSON.parse(t); }catch(e){ t=null; } }
     if(!t){ aviso('Código',cod,'Todavía no hay planos cargados para esta obra. Escribinos con ese código y te los pasamos.'); return; }
     if(/^https:\/\//i.test(t.abrir||'')){ location.replace(t.abrir); return; }
-    var dir=t.dir&&t.dir!==t.obra?t.dir:'';
+    var dir=t.dir&&String(t.obra||'').toLowerCase().indexOf(t.dir.toLowerCase())<0?t.dir:''; // el nombre puede traer la dirección: no repetirla
     if(t.obra) wsp('la obra '+t.obra+(dir?', '+dir:'')+(t.unidad?', '+t.unidad:'')+' (código '+cod+')');
     c.textContent=''; c.appendChild(t.obra?titulo('',t.obra):titulo('Planos','de la obra'));
     if(dir) c.appendChild(el('p','s',dir));
