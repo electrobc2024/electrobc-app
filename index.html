@@ -8893,9 +8893,9 @@ function EbcTablerosModal({ q, onGuardar, onClose }){
         obra==='edificio' ? h('div',{className:'dp'}, campo('Departamentos, separados por coma', deptos, setDeptos, '1A, 1B, 1C, 2A'), h('button',{type:'button',className:'lk',disabled:!deptosLista(deptos).length,onClick:agregarDeptos},'Agregar')) : null,
         d.tableros.map(function(x,i){
           var ks=EBC_TB_DOCS.filter(function(k){ return k[0]!=='plano' || x.propio; }), n=ks.filter(function(k){ return String(x[k[0]]||'').trim(); }).length, mal=EBC_TB_DOCS.some(function(k){ return !ebcLinkOk(String(x[k[0]]||'').trim()); });
-          return h('details',{className:'it',key:x.id}, h('summary',null, h('b',null,x.nombre||'Tablero sin nombre'), h('span',{className:mal?'mal':''}, mal?'Link incompleto':n+' de '+ks.length+' documentos')),
+          return h('details',{className:'it',key:x.id}, h('summary',null, h('b',null,x.nombre||'Tablero sin nombre'), h('span',{className:mal?'mal':''}, mal?'Link incompleto':n?n+(n===1?' documento':' documentos'):'Sin documentos')),
             h('div',null, campo('Nombre', x.nombre, function(v){ cambia('tableros',i,'nombre',v); }, 'Ej: Tablero de pileta'),
-              ks.map(function(k){ return h(React.Fragment,{key:k[0]}, campo('Link: '+k[1].toLowerCase(), x[k[0]], function(v){ cambia('tableros',i,k[0],v); }, 'https://drive.google.com/…', true)); }),
+              ks.map(function(k){ return h(React.Fragment,{key:k[0]}, campo('Link: '+k[1].toLowerCase()+(k[0]==='mediciones'?' (solo si la obra las requiere)':''), x[k[0]], function(v){ cambia('tableros',i,k[0],v); }, 'https://drive.google.com/…', true)); }),
               obra==='edificio' || x.propio ? h('label',{className:'ck'}, h('input',{type:'checkbox',checked:!!x.propio,onChange:function(e){ cambia('tableros',i,'propio',e.target.checked); }}), 'Con su propio QR (departamento o local)') : null,
               h('button',{type:'button',className:'lk',onClick:function(){ saca('tableros',i); }},'Quitar tablero'))); }),
         h('button',{type:'button',className:'lk',onClick:function(){ suma('tableros',{id:uid(),nombre:'',unifilar:''}); }},'+ Agregar otro tablero'),
