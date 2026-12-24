@@ -55,8 +55,8 @@ a:focus-visible{outline:3px solid #EC6C0C;outline-offset:3px;border-radius:4px}
     c.appendChild(el('p','s',(t.unidad?t.unidad+' · ':'')+'Código '+cod));
     var f=/^(\d{4})-(\d\d)-(\d\d)$/.exec(t.entrega||''); if(f) c.appendChild(el('p','s','Fecha de entrega: '+(+f[3])+'/'+(+f[2])+'/'+f[1]));
     function docs(l,n){ return (l||[]).map(function(x){ return doc(x.nombre||n,x.url); }); }
-    var un=docs(t.tableros,'Tablero'), pl=docs(t.planos,'Plano de instalación'), uso=[doc('Manual de uso',t.manual),doc('Mantenimiento',t.mantenimiento)];
-    var n=lista('Esquemas unifilares',un)+lista('Documentación de la obra',pl.concat(uso));
+    var tb=(t.tableros||[]).filter(function(x){ return x.url; }), un=tb.map(function(x){ return doc('Esquema unifilar'+(tb.length>1||(t.tableros||[]).length>1?': '+(x.nombre||'Tablero'):''),x.url); }), pl=docs(t.planos,'Plano de instalación'), uso=[doc('Manual de uso',t.manual),doc('Mantenimiento',t.mantenimiento)];
+    var n=lista('Documentación de la obra',un.concat(pl,uso));
     if(!n) c.appendChild(el('p','s','Todavía no hay planos cargados para '+(t.unidad?'esta unidad':'esta obra')+'. Escribinos y te los pasamos.'));
     document.title=(t.unidad?t.unidad+' · ':'')+(t.obra||'Planos de la obra')+' · Electro BC';
   }).catch(function(){ aviso('No pudimos','cargar los planos.','Revisá la señal y volvé a intentar.'); });
