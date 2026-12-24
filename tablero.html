@@ -31,7 +31,7 @@ a:focus-visible{outline:3px solid #EC6C0C;outline-offset:3px;border-radius:4px}
 <a class="wa" id="wa" href="https://wa.me/5492345653245">Escribinos por WhatsApp</a>
 <div class="l"><a href="https://electrobc.com.ar">Web</a><a href="https://www.instagram.com/somoselectrobc/">Instagram</a></div></main>
 <script>
-// Página pública que abre el QR de los tableros (/t/<código>): el de la obra o el de un departamento, que muestra solo lo suyo.
+// Página pública que abre el QR de los tableros (/t/<código>): el de la obra muestra la documentación; el de un tipo de departamento abre directo sus planos.
 // Lee solo la fila ebc-planos-<código>, que escribe la app con los datos que se pueden mostrar.
 (function(){
   var SB='https://wdvzepyxlehmitncnxlv.supabase.co', K='sb_publishable_pMpGWXdigzfRKn2IBznFvg_4is9UlWp';
@@ -50,12 +50,13 @@ a:focus-visible{outline:3px solid #EC6C0C;outline-offset:3px;border-radius:4px}
   .then(function(d){
     var t=d[0]&&d[0].value; if(typeof t==='string'){ try{ t=JSON.parse(t); }catch(e){ t=null; } }
     if(!t){ aviso('Código',cod,'Todavía no hay planos cargados para esta obra. Escribinos con ese código y te los pasamos.'); return; }
+    if(/^https:\/\//i.test(t.abrir||'')){ location.replace(t.abrir); return; }
     c.textContent=''; c.appendChild(t.obra?titulo('',t.obra):titulo('Planos','de la obra'));
     c.appendChild(el('p','s',(t.unidad?t.unidad+' · ':'')+'Código '+cod));
     var f=/^(\d{4})-(\d\d)-(\d\d)$/.exec(t.entrega||''); if(f) c.appendChild(el('p','s','Fecha de entrega: '+(+f[3])+'/'+(+f[2])+'/'+f[1]));
     function docs(l,n){ return (l||[]).map(function(x){ return doc(x.nombre||n,x.url); }); }
     var un=docs(t.tableros,'Tablero'), pl=docs(t.planos,'Plano de instalación'), uso=[doc('Manual de uso',t.manual),doc('Mantenimiento',t.mantenimiento)];
-    var n=t.unidad ? lista('Documentación de tu instalación',un.concat(pl,uso)) : lista('Esquemas unifilares',un)+lista('Planos de instalación',pl)+lista('Uso y mantenimiento',uso);
+    var n=lista('Esquemas unifilares',un)+lista('Planos de instalación',pl)+lista('Uso y mantenimiento',uso);
     if(!n) c.appendChild(el('p','s','Todavía no hay planos cargados para '+(t.unidad?'esta unidad':'esta obra')+'. Escribinos y te los pasamos.'));
     document.title=(t.unidad?t.unidad+' · ':'')+(t.obra||'Planos de la obra')+' · Electro BC';
   }).catch(function(){ aviso('No pudimos','cargar los planos.','Revisá la señal y volvé a intentar.'); });
