@@ -20,16 +20,16 @@ h1{font-weight:300;font-size:36px;line-height:1.1;letter-spacing:-.02em;margin:0
 h2{font-size:16px;font-weight:700;margin:32px 0 0}
 .d{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid #E3E3E1;color:inherit;text-decoration:none;min-height:56px}
 .d span{overflow-wrap:anywhere;font-size:17px;font-weight:500}.d i{font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:4px}
-.wa{display:block;background:#EC6C0C;color:#151514;text-align:center;font-weight:700;border-radius:99px;padding:16px;margin-top:34px;text-decoration:none}
-.l{display:flex;justify-content:center;gap:28px;margin-top:20px}.l a{color:#151514;font-weight:600;text-underline-offset:4px}
+.wa{display:flex;justify-content:center;align-items:center;gap:10px;background:#EC6C0C;color:#151514;text-align:center;font-weight:700;border-radius:99px;padding:16px;margin-top:34px;text-decoration:none}
+.l{display:flex;justify-content:center;gap:28px;margin-top:20px}.l a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#151514;font-weight:600;text-decoration:none}.l span{text-decoration:underline;text-underline-offset:4px}
 a:focus-visible{outline:3px solid #EC6C0C;outline-offset:3px;border-radius:4px}
 </style>
 </head>
 <body>
 <header><div class="w"><a class="brand" href="https://electrobc.com.ar"><svg width="42" height="39" viewBox="0 0 341 320" aria-hidden="true"><path d="M 168.5 4.0 L 154.3 87.4 L 198.5 84.8 L 172.8 159.6 L 217.2 161.1 L 206.3 180.3 L 165.9 197.2 L 167.0 193.6 L 119.8 198.1 L 146.6 121.4 L 101.6 124.4 Z" fill="#EC6C0C"/><path d="M 180.6 224.1 L 127.4 316.3 L 154.9 233.4 Z" fill="#EC6C0C"/><path d="M 188.4 214.1 C 101.4 247.7 22.2 252.5 11.5 224.8 C 4.0 205.4 32.1 175.1 79.6 147.2 C 45.2 169.3 25.6 192.2 31.4 207.4 C 40.6 231.1 108.4 227.0 182.8 198.2 C 257.2 169.5 310.1 126.9 300.9 103.2 C 295.3 88.6 267.3 84.5 229.2 90.4 C 280.5 80.4 319.2 84.3 326.4 103.1 C 337.2 130.8 275.3 180.5 188.4 214.1" fill="#fff"/></svg><span><strong>ELECTRO BC</strong><small>Ingeniería y electricidad</small></span></a></div></header>
 <main class="w"><div id="c" aria-live="polite"><p class="s">Cargando los planos…</p></div>
-<a class="wa" id="wa" href="https://wa.me/5492345653245">Escribinos por WhatsApp</a>
-<div class="l"><a href="https://electrobc.com.ar">Web</a><a href="https://www.instagram.com/somoselectrobc/">Instagram</a></div></main>
+<a class="wa" id="wa" href="https://wa.me/5492345653245"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Escribinos por WhatsApp</a>
+<div class="l"><a href="https://electrobc.com.ar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 4 6 4 9.5s-1 6.5-4 9.5c-3-3-4-6-4-9.5s1-6.5 4-9.5z"/></svg><span>Web</span></a><a href="https://www.instagram.com/somoselectrobc/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><path d="M17.2 6.8h.01"/></svg><span>Instagram</span></a></div></main>
 <script>
 // Página pública que abre el QR de los tableros (/t/<código>): el de la obra muestra la documentación; el de un tipo de departamento abre directo sus planos.
 // Lee solo la fila ebc-planos-<código>, que escribe la app con los datos que se pueden mostrar.
