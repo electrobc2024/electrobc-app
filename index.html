@@ -328,6 +328,26 @@ html[data-theme=dark] .ebc-fi-next{background:#232321;border:1px solid #3A3A37}
 .ebc-qp-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10001;display:flex;align-items:center;justify-content:center}
 .ebc-qp{background:var(--sf);color:var(--ink);width:min(480px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:12px;overflow:hidden}
 @media (max-width:768px){.ebc-qp-bg{align-items:stretch}.ebc-qp{border-radius:0;width:100%;height:100%}}
+.ebc-nv-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px}
+.ebc-nv{background:var(--sf);color:var(--ink);width:min(460px,100%);max-height:100%;overflow-y:auto;border-radius:16px;padding:26px 26px 20px;box-sizing:border-box;outline:0}
+.ebc-nv-l{font-size:13px;font-weight:600;color:#EC6C0C;margin:0}
+.ebc-nv h2{font-size:28px;line-height:1.12;font-weight:300;letter-spacing:-.02em;margin:8px 0 0}.ebc-nv h2 b{font-weight:700}
+.ebc-nv p.r{font-size:15px;line-height:1.5;margin:12px 0 0;color:var(--ink)}
+.ebc-nv-i+.ebc-nv-i{border-top:1px solid var(--ln);margin-top:24px;padding-top:22px}.ebc-nv.varias h2{font-size:22px}
+.ebc-nv-i time{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.ebc-nv .pri{display:block;width:100%;background:var(--pri);color:var(--prit);border:0;border-radius:99px;padding:15px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-top:20px}
+.ebc-nv-2{display:flex;gap:10px;margin-top:10px}.ebc-nv-2>*{flex:1;box-sizing:border-box;border:1px solid var(--line2);border-radius:99px;background:none;color:var(--ink);padding:12px 10px;font:inherit;font-size:14px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
+.ebc-nv .no{display:block;margin:16px auto 0;background:none;border:0;padding:6px 10px;font:inherit;font-size:14px;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ebc-nv-n{font-size:12px;color:var(--mut);text-align:center;margin:4px 0 0}
+.ebc-nvg{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:min(560px,calc(100% - 40px));box-sizing:border-box;z-index:10002;background:#151514;color:#fff;border:1px solid #3A3A37;border-radius:14px;padding:14px 16px;display:flex;gap:16px;align-items:center}
+.ebc-nvg div{flex:1;min-width:0}.ebc-nvg small{display:block;font-size:12px;color:#B5B4AF;margin-bottom:2px}.ebc-nvg b{font-size:15px;font-weight:600;color:#fff}.ebc-nvg p{margin:2px 0 0;font-size:14px;line-height:1.4;color:#D9D8D4}
+.ebc-nvg nav{display:flex;flex-direction:column;gap:8px;align-items:center;flex-shrink:0}.ebc-nvg button{background:none;border:0;color:#D9D8D4;font:inherit;font-size:13px;padding:4px 6px;cursor:pointer}.ebc-nvg button.sg{background:#fff;color:#151514;border-radius:99px;font-size:14px;font-weight:600;padding:10px 18px}
+.ebc-nv button:focus-visible,.ebc-nv a:focus-visible,.ebc-nvg button:focus-visible{outline:2px solid #EC6C0C;outline-offset:2px}
+.ebc-nv-on{outline:2px solid #EC6C0C;outline-offset:14px;border-radius:4px}
+body:has(.ebc-nvg) .ebc-app>main{margin-bottom:var(--nvg,110px)}
+body:has(.ebc-nvg) .ebc-qp-bg{bottom:var(--nvg,110px)}
+@media (max-width:768px){.ebc-nv-bg{align-items:flex-end;padding:0}.ebc-nv{width:100%;border-radius:18px 18px 0 0;padding:24px 20px calc(18px + env(safe-area-inset-bottom))}
+.ebc-nvg{left:0;transform:none;width:100%;border-radius:0;border-width:1px 0 0;bottom:calc(64px + env(safe-area-inset-bottom))}body:has(.ebc-qp-bg) .ebc-nvg{bottom:0}.ebc-nv-on{outline-offset:8px}}
 .ebc-qp-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--ln)}.ebc-qp-hd b{font-size:16px}
 .ebc-qp-hd button{background:none;border:0;padding:0;font:inherit;font-size:15px;color:var(--mut);width:64px;text-align:left;cursor:pointer}
 .ebc-qp-body{padding:6px 20px 20px;overflow-y:auto;flex:1}
@@ -8990,7 +9010,7 @@ function EbcTableros({ q, onGuardar }){
   function fila(k,n,sub,u,falta){ return h('div',{className:'ebc-fi-kv ebc-tbr-f',key:k}, h('div',null,n,sub?h('small',null,sub):null), u?h('a',{href:u,target:'_blank',rel:'noopener'},'Abrir'):h('span',{className:'falta'},falta)); }
   function filaT(t){ var p=t.propio && t.codigo;
     return fila(t.id,t.nombre, p?'QR '+t.codigo+(ebcUnidades(t.unidades).length>1?' · '+t.unidades:''):'', t.unifilar, p?'Faltan los planos':'Falta el unifilar'); }
-  return h('section',{className:'ebc-fi-blk'},
+  return h('section',{className:'ebc-fi-blk',id:'ebc-tableros'},
     h('div',{className:'ebc-fi-h'}, h('h2',null,'Tableros ',h('b',null,'y planos')), cod?h('div',{className:'ebc-fi-lk'}, h('button',{type:'button',onClick:function(){ setAbierto(true); }},'Editar')):null),
     cod ? h('div',{className:'ebc-tbr'},
         listo ? h('span',{className:'ebc-tbr-st',dangerouslySetInnerHTML:{__html:S?S.svg(cod):''}}) : h('span',{className:'ebc-tbr-st no'}, h('b',null,(links.length-faltan.length)+' de '+links.length), 'links cargados'),
@@ -9243,7 +9263,113 @@ function QuickPedido({ onClose, onSave }){
     ));
 }
 
+// ── Novedades: qué se agregó a la app ──
+// Pedido de Sofi, 24/12/2026. Cada publicación suma una entrada a novedades/novedades.json (instrucciones en novedades/LEEME.md).
+// Cada persona la ve una vez: ebc-novedades-vistas-<usuario> = {id: fecha en que la vio}, en la base para que no se repita en la compu y en el celular.
+var EBC_NOV_DIAS=45; // las más viejas no saltan solas, quedan en "Novedades"
+function ebcNovLista(){
+  return fetch('/novedades/novedades.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(l){ return (Array.isArray(l)?l:[]).filter(function(x){ return x && x.id && Array.isArray(x.titulo) && x.ir; }).sort(function(a,b){ return String(b.fecha).localeCompare(String(a.fecha)); }); })
+    .catch(function(){ return null; });
+}
+function ebcNovClave(){ return 'ebc-novedades-vistas-'+(ebcUser()||'equipo'); }
+async function ebcNovVistas(){
+  var k=ebcNovClave(), l={}, n=null;
+  try{ l=JSON.parse(localStorage.getItem(k)||'{}')||{}; }catch(e){}
+  n=await sbGet(k);
+  return Object.assign({}, l, n && typeof n==='object' && !Array.isArray(n) ? n : {});
+}
+async function ebcNovMarcar(ids){
+  var k=ebcNovClave(), l={}, at=new Date().toISOString();
+  try{ l=JSON.parse(localStorage.getItem(k)||'{}')||{}; }catch(e){}
+  ids.forEach(function(id){ l[id]=l[id]||at; }); ebcLsSet(k,JSON.stringify(l));
+  var v=await ebcNovVistas(); if(_sbLeerFallo[k]) return; // sin señal queda en este dispositivo
+  sbSet(k,v);
+}
+function ebcNovPdf(x){ return '/novedades/'+x.id+'.pdf'; }
+// En el celular se comparte el PDF en sí (se elige WhatsApp y el contacto). En la compu WhatsApp no acepta archivos desde una página: va el link al PDF.
+function ebcNovTactil(){ try{ return window.matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } }
+function ebcNovMandar(x, archivo){
+  var link='https://wa.me/?text='+encodeURIComponent('Novedad en la app de Electro BC: '+x.titulo.join(' ')+'.\nInstructivo: https://app.electrobc.com.ar'+ebcNovPdf(x));
+  if(archivo) navigator.share({files:[archivo]}).catch(function(e){ if(!e || e.name!=='AbortError') window.location.href=link; });
+  else window.open(link,'_blank','noopener');
+}
+function EbcNovedad({ x, fecha, onIr }){
+  var h=React.createElement, ar=React.useState(null), archivo=ar[0];
+  // El PDF se baja antes de tocar el botón: el celular solo deja compartir en el mismo toque
+  React.useEffect(function(){
+    if(!x.pdf || !navigator.canShare || !ebcNovTactil()) return; var vivo=true;
+    fetch(ebcNovPdf(x)).then(function(r){ if(!r.ok || !/pdf/.test(r.headers.get('content-type')||'')) throw new Error('pdf'); return r.blob(); }).then(function(b){
+      var f=new File([b],'Instructivo - '+x.titulo.join(' ')+'.pdf',{type:'application/pdf'}); if(vivo && navigator.canShare({files:[f]})) ar[1](f); }).catch(function(){});
+    return function(){ vivo=false; };
+  },[x.id]);
+  return h('div',{className:'ebc-nv-i'},
+    fecha ? h('time',null,fmtFecha(x.fecha)) : null,
+    h('h2',null, x.titulo[0], x.titulo[1]?' ':null, x.titulo[1]?h('b',null,x.titulo[1]):null),
+    h('p',{className:'r'},x.resumen),
+    h('button',{type:'button',className:'pri',onClick:function(){ onIr(x); }},'Ir a probarlo'),
+    x.pdf ? h('div',{className:'ebc-nv-2'}, h('a',{href:ebcNovPdf(x),target:'_blank',rel:'noopener'},'Ver instructivo'), h('button',{type:'button',onClick:function(){ ebcNovMandar(x,archivo); }},'Mandar por WhatsApp')) : null);
+}
+function EbcNovedades({ view, abierta, onCerrar, onIr }){
+  var h=React.createElement;
+  var ls=React.useState(null), lista=ls[0];
+  var ns=React.useState([]), nuevas=ns[0], setNuevas=ns[1];
+  var gs=React.useState(null), guia=gs[0], setGuia=gs[1];
+  var conocidas=React.useRef(null), viewRef=React.useRef(view); viewRef.current=view;
+  var caja=React.useRef(null), barra=React.useRef(null);
+  function probar(x){
+    cerrar([x.id]);
+    // publicada con la app ya abierta: hay que recargar para tener la versión nueva
+    if(conocidas.current && !conocidas.current[x.id]){ window.location.href='/?novedad='+encodeURIComponent(x.id); return; }
+    onIr(x.ir); setGuia({x:x,i:0});
+  }
+  function cerrar(ids){ var t=nuevas.map(function(x){ return x.id; }).concat(ids||[]); if(t.length) ebcNovMarcar(t); setNuevas([]); onCerrar(); }
+  React.useEffect(function(){
+    var vivo=true, ultima=0;
+    var sp=new URLSearchParams(window.location.search), pide=sp.get('novedad');
+    if(pide){ sp.delete('novedad'); var qs=sp.toString(); try{ window.history.replaceState(window.history.state,'',window.location.pathname+(qs?'?'+qs:'')); }catch(e){} }
+    async function mirar(){
+      ultima=Date.now();
+      var r=await Promise.all([ebcNovLista(), ebcNovVistas()]); if(!vivo || !r[0]) return;
+      var primera=!conocidas.current; if(primera){ conocidas.current={}; r[0].forEach(function(x){ conocidas.current[x.id]=1; }); }
+      ls[1](r[0]);
+      if(primera && pide){ var x=r[0].find(function(y){ return y.id===pide; }); if(x){ ebcNovMarcar([x.id]); onIr(x.ir); setGuia({x:x,i:0}); return; } }
+      if(_ebcCopiaVieja || (!primera && (viewRef.current==='form' || document.querySelector('.ebc-qp-bg,.ebc-nv-bg,.ebc-nvg')))) return; // no interrumpir
+      setNuevas(r[0].filter(function(y){ return !r[1][y.id] && Date.now()-new Date(y.fecha+'T00:00:00').getTime() < EBC_NOV_DIAS*864e5; }));
+    }
+    mirar();
+    var f=function(){ if(document.visibilityState==='visible' && Date.now()-ultima>600000) mirar(); };
+    document.addEventListener('visibilitychange',f);
+    return function(){ vivo=false; document.removeEventListener('visibilitychange',f); };
+  },[]);
+  var items=abierta ? (lista||[]) : nuevas, hay=abierta || nuevas.length>0;
+  React.useEffect(function(){ if(!hay) return; var antes=document.activeElement; if(caja.current) caja.current.focus();
+    var k=function(e){ if(e.key==='Escape') cerrar(); }; document.addEventListener('keydown',k);
+    return function(){ document.removeEventListener('keydown',k); if(antes && antes.focus) antes.focus({preventScroll:true}); }; },[hay]);
+  // Lleva hasta lo nuevo y lo marca mientras dura la guía
+  React.useEffect(function(){
+    if(!guia || !guia.x.marca) return; var el=null, n=0;
+    var t=setInterval(function(){ el=document.querySelector(guia.x.marca); if(!el && ++n<40) return; clearInterval(t); if(el){ el.classList.add('ebc-nv-on'); el.scrollIntoView({block:'center'}); } },150);
+    return function(){ clearInterval(t); if(el) el.classList.remove('ebc-nv-on'); };
+  },[guia && guia.x]);
+  React.useLayoutEffect(function(){ if(barra.current) document.documentElement.style.setProperty('--nvg',(barra.current.offsetHeight+(window.innerWidth>768?40:0))+'px'); },[guia]);
+  if(hay) return h('div',{className:'ebc-nv-bg no-print',onClick:function(e){ if(e.target===e.currentTarget) cerrar(); }},
+    h('div',{className:'ebc-nv'+(items.length>1?' varias':''),role:'dialog','aria-modal':true,'aria-label':'Novedades de la app',tabIndex:-1,ref:caja},
+      h('p',{className:'ebc-nv-l',style:items.length>1?{marginBottom:18}:null}, abierta?'Novedades de la app':items.length>1?'Hay '+items.length+' novedades en la app':'Novedad en la app'),
+      items.map(function(x){ return h(EbcNovedad,{key:x.id,x:x,fecha:abierta,onIr:probar}); }),
+      abierta && !items.length ? h('p',{className:'r'},lista?'Todavía no hay novedades.':'No se pudieron cargar. Revisá la señal y probá de nuevo.') : null,
+      h('button',{type:'button',className:'no',onClick:function(){ cerrar(); }},abierta?'Cerrar':'Ahora no'),
+      abierta ? null : h('p',{className:'ebc-nv-n'},(items.length>1?'Las':'La')+' volvés a encontrar en "Novedades".')));
+  if(!guia) return null;
+  var ps=guia.x.pasos||[], p=ps[guia.i], fin=guia.i>=ps.length-1; if(!p) return null;
+  return h('div',{className:'ebc-nvg no-print',role:'region','aria-label':'Guía para probar la novedad',ref:barra},
+    h('div',{'aria-live':'polite'}, h('small',null,'Paso '+(guia.i+1)+' de '+ps.length), h('b',null,p[0]), h('p',null,p[1])),
+    h('nav',null, h('button',{type:'button',className:'sg',onClick:function(){ setGuia(fin?null:{x:guia.x,i:guia.i+1}); }},fin?'Listo':'Siguiente'),
+      guia.i>0 ? h('button',{type:'button',onClick:function(){ setGuia({x:guia.x,i:guia.i-1}); }},'Volver') : h('button',{type:'button',onClick:function(){ setGuia(null); }},'Cerrar')));
+}
+
 function App() {
+  const [novAbierta, setNovAbierta] = React.useState(false);
   const _pgTk = React.useState(0); React.useEffect(function(){ var f=function(){ _pgTk[1](function(n){ return n+1; }); }; window.addEventListener('ebc-pg',f); return function(){ window.removeEventListener('ebc-pg',f); }; },[]);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [navDrop, setNavDrop] = React.useState(null);
@@ -9803,6 +9929,12 @@ function App() {
   ];
   const grpAct = NAVG.find(function(g){ return g.v.indexOf(view)>=0; }) || NAVG[0];
   const goView = function(v){ setView(v); setMenuOpen(false); setNavDrop(null); setPlusOpen(false); };
+  const novIr = function(ir){
+    if (ir.v==="trabajo") {
+      var ac = quotes.filter(function(q){ return effectiveStatus(q)==="aceptado"; }).sort(function(a,b){ return (parseInt(b.numero,10)||0)-(parseInt(a.numero,10)||0); })[0];
+      setMenuOpen(false); if (ac) openFicha(ac.id); else goView("tracker");
+    } else goView(ir.v);
+  };
   const navMain = navVisible.concat(navCatalogo);
   const navFin = navMas;
   const nav = [...navMain, ...navFin];
@@ -9819,6 +9951,7 @@ function App() {
       : React.createElement("span",{className:"ebc-tb-l"}, "Gestión interna · La Plata"),
     React.createElement("div",{className:"ebc-tb-r"},
       React.createElement("button",{type:"button",className:"ebc-nav-desktop ebc-tb-btn",onClick:function(){ setQuickOpen(true); }},"+ Pedido rápido"),
+      React.createElement("button",{type:"button",className:"ebc-nav-desktop ebc-tb-btn",onClick:function(){ setNovAbierta(true); }},"Novedades"),
       React.createElement("a",{href:"https://electrobc.com.ar",target:"_blank",rel:"noopener",className:"ebc-nav-desktop"},"Ver la web →"),
       React.createElement(ThemeToggle, null),
       React.createElement("button", { type:"button", className:"ebc-usr", title:"Cerrar sesión", onClick: ebcLogout }, ebcUserLabel(), " · Salir")
@@ -9865,6 +9998,7 @@ function App() {
         React.createElement("button",{ type:"button", className:"ebc-mm-big"+(grpAct.k===g.k?" on":""), onClick:function(){ goView(g.def); } }, g.l, (g.k==="trabajos" && nPorCotizar>0) ? React.createElement("span",{className:"ebc-cnt"}, nPorCotizar) : null),
         g.subs ? React.createElement("div",{className:"ebc-mm-subs"}, g.subs.map(function(x){ return React.createElement("button",{key:x[0],type:"button",className:view===x[0]?"on":"",onClick:function(){ goView(x[0]); }}, x[1]); })) : null);
     }).concat([
+      React.createElement("button",{key:"nov",type:"button",className:"ebc-mm-sm",onClick:function(){setMenuOpen(false);setNovAbierta(true);}},"Novedades"),
       React.createElement("button",{key:"cons",type:"button",className:"ebc-mm-sm",onClick:function(){setMenuOpen(false);setShowConsol(true);}},"Descargar consolidado"),
       React.createElement("a",{key:"web",href:"https://electrobc.com.ar",target:"_blank",rel:"noopener",className:"ebc-mm-sm"},"Ver la web →")
     ])
@@ -9883,6 +10017,7 @@ function App() {
       React.createElement("button",{type:"button",onClick:function(){ goView("planificacion"); }}, React.createElement("b",null,"Actividad en la agenda"), React.createElement("span",null,"Abre Planificación."))
     )),
   quickOpen && React.createElement(QuickPedido,{ onClose:function(){ setQuickOpen(false); }, onSave:function(p){ handlePedidos([p].concat(pedidos||[])); } }),
+  React.createElement(EbcNovedades,{ view:view, abierta:novAbierta, onCerrar:function(){ setNovAbierta(false); }, onIr:novIr }),
   (window.__ebcView=view, null),
   /*#__PURE__*/React.createElement("main", {
     style: {

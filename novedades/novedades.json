@@ -1,0 +1,19 @@
+[
+  {
+    "id": "tableros-y-planos",
+    "fecha": "2026-12-24",
+    "titulo": ["Tableros", "y planos"],
+    "resumen": "Cada trabajo aceptado puede tener sus planos cargados y un sticker con QR para pegar en los tableros. Quien lo escanea ve la documentación de la obra.",
+    "ir": { "v": "trabajo" },
+    "marca": "#ebc-tableros",
+    "pasos": [
+      ["Abrí un trabajo aceptado", "En su ficha está la sección \"Tableros y planos\"."],
+      ["Tocá \"Cargar tableros\"", "Elegí el tipo de obra y tocá los tableros que tiene. Si ya hay cargados, el botón se llama \"Editar\"."],
+      ["Pegá el link de cada plano", "En Drive, compartilo como \"Cualquier persona con el enlace\". Si solo estás probando, salí con \"Cancelar\" y no se guarda nada."],
+      ["Tocá \"Guardar\"", "Se puede completar de a poco. La ficha te dice qué links faltan."],
+      ["Bajá el sticker", "El botón se habilita cuando están todos los links. Sale un PDF listo para la imprenta."],
+      ["Escanealo antes de imprimir", "Probá el QR con el celular desde la pantalla y fijate que abra los planos correctos."]
+    ],
+    "pdf": true
+  }
+]
