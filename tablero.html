@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#151514">
-<title>Planos del tablero · Electro BC</title>
+<title>Planos de la obra · Electro BC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&display=swap">
 <style>
@@ -31,35 +31,32 @@ a:focus-visible{outline:3px solid #EC6C0C;outline-offset:3px;border-radius:4px}
 <a class="wa" id="wa" href="https://wa.me/5492345653245">Escribinos por WhatsApp</a>
 <div class="l"><a href="https://electrobc.com.ar">Web</a><a href="https://www.instagram.com/somoselectrobc/">Instagram</a></div></main>
 <script>
-// Página pública que abre el QR del sticker de cada tablero (/t/<código>).
-// Lee solo la fila ebc-tablero-<código>, que escribe la app con los datos que se pueden mostrar.
+// Página pública que abre el QR de los tableros de una obra (/t/<código>).
+// Lee solo la fila ebc-planos-<código>, que escribe la app con los datos que se pueden mostrar.
 (function(){
   var SB='https://wdvzepyxlehmitncnxlv.supabase.co', K='sb_publishable_pMpGWXdigzfRKn2IBznFvg_4is9UlWp';
   var h=location.hostname.toLowerCase(), pfx=/testing|localhost|127\.0\.0\.1/.test(h)?'test:':'';
   var cod=((location.pathname.match(/^\/t\/([A-Za-z0-9]{4,12})\/?$/)||[])[1]||'').toUpperCase();
   var c=document.getElementById('c');
-  if(cod) document.getElementById('wa').href='https://wa.me/5492345653245?text='+encodeURIComponent('Hola Electro BC, les escribo por el tablero '+cod+'.');
+  if(cod) document.getElementById('wa').href='https://wa.me/5492345653245?text='+encodeURIComponent('Hola Electro BC, les escribo por los tableros del código '+cod+'.');
   function el(t,cl,tx){ var e=document.createElement(t); if(cl) e.className=cl; if(tx) e.textContent=tx; return e; }
   function titulo(a,b){ var t=el('h1'); if(a) t.appendChild(document.createTextNode(a+' ')); t.appendChild(el('b','',b)); return t; }
   function aviso(a,b,txt){ c.textContent=''; c.appendChild(titulo(a,b)); c.appendChild(el('p','s',txt)); }
   function doc(n,u){ if(!/^https:\/\//i.test(u||'')) return null; var a=el('a','d'); a.href=u; a.target='_blank'; a.rel='noopener noreferrer'; a.appendChild(el('span','',n)); a.appendChild(el('i','','Abrir')); return a; }
   function lista(t,ds){ ds=ds.filter(Boolean); if(!ds.length) return 0; c.appendChild(el('h2','',t)); ds.forEach(function(d){ c.appendChild(d); }); return ds.length; }
-  if(!cod){ aviso('No encontramos','este tablero.','Revisá que el link esté completo o volvé a escanear el QR.'); return; }
-  fetch(SB+'/rest/v1/ebc_data?key=eq.'+encodeURIComponent(pfx+'ebc-tablero-'+cod)+'&select=value',{headers:{apikey:K,Authorization:'Bearer '+K}})
+  if(!cod){ aviso('No encontramos','esta obra.','Revisá que el link esté completo o volvé a escanear el QR.'); return; }
+  fetch(SB+'/rest/v1/ebc_data?key=eq.'+encodeURIComponent(pfx+'ebc-planos-'+cod)+'&select=value',{headers:{apikey:K,Authorization:'Bearer '+K}})
   .then(function(r){ if(!r.ok) throw 0; return r.json(); })
   .then(function(d){
     var t=d[0]&&d[0].value; if(typeof t==='string'){ try{ t=JSON.parse(t); }catch(e){ t=null; } }
-    if(!t||t.baja){ aviso('Tablero',cod,'Todavía no hay planos cargados para este tablero. Escribinos con ese código y te los pasamos.'); return; }
-    c.textContent=''; c.appendChild(titulo('',t.nombre||'Tablero'));
+    if(!t){ aviso('Código',cod,'Todavía no hay planos cargados para esta obra. Escribinos con ese código y te los pasamos.'); return; }
+    c.textContent=''; c.appendChild(t.obra?titulo('',t.obra):titulo('Planos','de la obra'));
     var f=t.upd?new Date(t.upd):null;
-    if(t.obra) c.appendChild(el('p','s',t.obra));
-    var p=el('p','s','Tablero '+cod+(f&&!isNaN(f)?' · actualizado el '+f.toLocaleDateString('es-AR',{day:'numeric',month:'numeric',year:'numeric',timeZone:'America/Argentina/Buenos_Aires'}):'')); if(t.obra) p.style.marginTop='2px'; c.appendChild(p);
-    var n=lista('Este tablero',[doc('Plano unifilar',t.unifilar)]);
-    n+=lista('Toda la instalación',(t.docs||[]).map(function(x){ return doc(x.nombre||'Plano',x.url); })
-      .concat((t.otros||[]).map(function(x){ return doc('Unifilar · '+(x.nombre||'otro tablero'),x.url); }))
-      .concat([doc('Carpeta completa',t.carpeta)]));
-    if(!n) c.appendChild(el('p','s','Todavía no hay planos cargados para este tablero. Escribinos y te los pasamos.'));
-    document.title=(t.nombre||'Tablero')+' · Electro BC';
+    c.appendChild(el('p','s','Código '+cod+(f&&!isNaN(f)?' · actualizado el '+f.toLocaleDateString('es-AR',{day:'numeric',month:'numeric',year:'numeric',timeZone:'America/Argentina/Buenos_Aires'}):'')));
+    var n=lista('Unifilares',(t.tableros||[]).map(function(x){ return doc(x.nombre||'Tablero',x.url); }));
+    n+=lista('Planos de la obra',(t.docs||[]).map(function(x){ return doc(x.nombre||'Plano',x.url); }).concat([doc('Carpeta completa',t.carpeta)]));
+    if(!n) c.appendChild(el('p','s','Todavía no hay planos cargados para esta obra. Escribinos y te los pasamos.'));
+    document.title=(t.obra||'Planos de la obra')+' · Electro BC';
   }).catch(function(){ aviso('No pudimos','cargar los planos.','Revisá la señal y volvé a intentar.'); });
 })();
 </script>
